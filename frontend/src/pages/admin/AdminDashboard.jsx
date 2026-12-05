@@ -1,9 +1,24 @@
-import React from 'react';
-import { BarChart3, ExternalLink } from 'lucide-react';
+import React, { useState } from 'react';
+import { BarChart3, ExternalLink, RefreshCw } from 'lucide-react';
 import AdminLayout from '../../features/admin/AdminLayout.jsx';
+
+const buildEmbedUrl = (rawUrl) => {
+  if (!rawUrl) return '';
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.hostname.endsWith('.streamlit.app') && !parsed.searchParams.has('embed')) {
+      parsed.searchParams.set('embed', 'true');
+    }
+    return parsed.toString();
+  } catch {
+    return rawUrl;
+  }
+};
 
 export default function AdminDashboard() {
   const dashboardUrl = import.meta.env.VITE_DASHBOARD_URL;
+  const [reloadKey, setReloadKey] = useState(0);
+  const embedUrl = buildEmbedUrl(dashboardUrl);
 
   return (
     <AdminLayout title="Dasbor penjualan">
@@ -15,10 +30,20 @@ export default function AdminDashboard() {
         {dashboardUrl ? (
           <div className="overflow-hidden border border-[#ded2c1] bg-[#fffdf8]">
             <div className="flex flex-col gap-4 border-b border-[#ded2c1] bg-[#eee5d8] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-              <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#4f6d52]">Data penjualan</p><p className="mt-1 text-sm text-[#6b625b]">Dashboard Streamlit terhubung</p></div>
-              <a href={dashboardUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-xs font-bold uppercase tracking-[0.08em] text-[#b5532c] transition hover:text-[#8c3f25]"><ExternalLink className="h-4 w-4" aria-hidden="true" /> Buka di tab baru</a>
+              <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#4f6d52]">Data penjualan</p><p className="mt-1 text-sm text-[#6b625b]">Dashboard Streamlit terhubung ({dashboardUrl})</p></div>
+              <div className="flex flex-wrap items-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => setReloadKey((k) => k + 1)}
+                  className="inline-flex min-h-11 items-center gap-2 text-xs font-bold uppercase tracking-[0.08em] text-[#281a13] transition hover:text-[#b5532c]"
+                >
+                  <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                  Muat ulang
+                </button>
+                <a href={dashboardUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-xs font-bold uppercase tracking-[0.08em] text-[#b5532c] transition hover:text-[#8c3f25]"><ExternalLink className="h-4 w-4" aria-hidden="true" /> Buka di tab baru</a>
+              </div>
             </div>
-            <iframe src={dashboardUrl} title="Dasbor penjualan Himar Coffee" loading="lazy" className="h-[min(75vh,52rem)] w-full border-0" />
+            <iframe key={reloadKey} src={embedUrl} title="Dasbor penjualan Himar Coffee" loading="lazy" className="h-[min(78vh,56rem)] w-full border-0" />
           </div>
         ) : (
           <div className="mx-auto max-w-xl border-y border-[#ded2c1] py-16 text-center">

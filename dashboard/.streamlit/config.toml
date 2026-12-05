@@ -1,0 +1,16 @@
+[server]
+port = 8501
+headless = true
+enableCORS = false
+enableXsrfProtection = false
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#B5532C"
+backgroundColor = "#F7F2E9"
+secondaryBackgroundColor = "#FFFDF8"
+textColor = "#281A13"
+font = "sans serif"
