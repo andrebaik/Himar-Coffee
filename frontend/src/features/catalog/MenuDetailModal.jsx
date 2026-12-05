@@ -47,16 +47,16 @@ export default function MenuDetailModal({ menu, onClose }) {
 
       <div
         ref={dialogRef}
-        className="relative z-10 grid max-h-[94dvh] w-full overflow-y-auto border border-[#ded2c1] bg-[#fffdf8] shadow-[0_24px_70px_rgba(40,26,19,0.22)] md:max-w-4xl md:grid-cols-[0.9fr_1.1fr]"
+        className="relative z-10 grid max-h-[94dvh] w-full overflow-y-auto border border-[#1a110c]/20 bg-[#fbf7f0] shadow-[0_24px_70px_rgba(26,17,12,0.28)] md:max-w-4xl md:grid-cols-[0.95fr_1.05fr]"
         role="dialog"
         aria-modal="true"
         aria-labelledby="menu-detail-title"
         tabIndex={-1}
       >
-        <div className="image-frame min-h-[15rem] md:min-h-full">
+        <div className="image-frame min-h-[16rem] bg-[#e6dac6] md:min-h-full">
           <ImageWithFallback
             src={getMenuImage(menu)}
-            alt={`Visual ${menu.name}`}
+            alt={`Foto ${menu.name}`}
             aspectRatio="h-full w-full"
             fallbackLabel="Foto menu belum tersedia"
             className="h-full"
@@ -65,7 +65,7 @@ export default function MenuDetailModal({ menu, onClose }) {
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
-            className="absolute right-4 top-4 inline-flex min-h-11 min-w-11 items-center justify-center bg-[#fffdf8] text-[#281a13] transition hover:bg-[#b5532c] hover:text-white"
+            className="absolute right-4 top-4 inline-flex min-h-11 min-w-11 items-center justify-center bg-[#1a110c] text-[#fbf7f0] transition hover:bg-[#b5451d]"
             aria-label="Tutup detail menu"
           >
             <X className="h-5 w-5" aria-hidden="true" />
@@ -75,12 +75,12 @@ export default function MenuDetailModal({ menu, onClose }) {
         <div className="flex min-h-0 flex-col">
           <div className="flex-1 space-y-8 overflow-y-auto p-6 md:p-10">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#4f6d52]">{menu.category}</p>
+              <p className="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-[#38533b]">{menu.category}</p>
               <div className="mt-3 flex items-start justify-between gap-5">
-                <h2 id="menu-detail-title" className="max-w-md text-4xl leading-[0.96] md:text-5xl">{menu.name}</h2>
-                <span className="pt-1 text-sm font-semibold text-[#b5532c]">{formatRupiah(menu.price)}</span>
+                <h2 id="menu-detail-title" className="max-w-md text-4xl font-medium leading-[0.95] text-[#1a110c] md:text-5xl">{menu.name}</h2>
+                <span className="pt-1 font-serif text-xl font-medium text-[#b5451d]">{formatRupiah(menu.price)}</span>
               </div>
-              {menu.description && <p className="mt-5 max-w-lg text-sm leading-7 text-[#6b625b]">{menu.description}</p>}
+              {menu.description && <p className="mt-5 max-w-lg text-sm leading-7 text-[#594d44]">{menu.description}</p>}
             </div>
 
             {variants.length > 0 && (
@@ -135,15 +135,15 @@ export default function MenuDetailModal({ menu, onClose }) {
             </div>
           </div>
 
-          <div className="flex flex-col gap-4 border-t border-[#ded2c1] bg-[#f7f2e9] p-5 sm:flex-row sm:items-center sm:justify-between md:p-7">
+          <div className="flex flex-col gap-4 border-t border-[#d3c3ad] bg-[#f3ece0] p-5 sm:flex-row sm:items-center sm:justify-between md:p-7">
             <div>
-              <p className="text-xs uppercase tracking-[0.12em] text-[#6b625b]">Total pesanan</p>
-              <p className="mt-1 font-serif text-2xl text-[#b5532c]">{formatRupiah(totalPrice)}</p>
+              <p className="text-[0.65rem] font-bold uppercase tracking-[0.16em] text-[#594d44]">Total pesanan</p>
+              <p className="mt-1 font-serif text-2xl font-medium text-[#b5451d]">{formatRupiah(totalPrice)}</p>
             </div>
             <button
               type="button"
               onClick={handleAddToCart}
-              className="inline-flex min-h-12 items-center justify-center gap-2 bg-[#b5532c] px-5 text-xs font-bold uppercase tracking-[0.1em] text-white transition hover:bg-[#8c3f25]"
+              className="inline-flex min-h-12 items-center justify-center gap-2.5 bg-[#b5451d] px-6 text-xs font-bold uppercase tracking-[0.14em] text-[#fbf7f0] transition hover:bg-[#873012]"
             >
               <ShoppingBag className="h-4 w-4" aria-hidden="true" />
               Tambah ke pesanan

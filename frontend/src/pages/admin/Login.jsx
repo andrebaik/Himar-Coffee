@@ -31,14 +31,14 @@ export default function Login() {
   };
 
   return (
-    <div className="grid min-h-screen bg-[#f7f2e9] lg:grid-cols-[0.9fr_1.1fr]">
-      <div className="hidden bg-[#281a13] p-10 text-[#fffdf8] lg:flex lg:flex-col lg:justify-between lg:p-16">
+    <div className="grid min-h-screen bg-[#f3ece0] lg:grid-cols-[0.9fr_1.1fr]">
+      <div className="hidden bg-[#1a110c] p-10 text-[#fbf7f0] lg:flex lg:flex-col lg:justify-between lg:p-16">
         <div>
-          <Link to="/" className="inline-flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center bg-[#b5532c] font-serif text-xl">H</span>
+          <Link to="/" className="inline-flex items-center gap-4">
+            <img src="/logo/himar-emblem.webp" alt="Logo Himar Coffee" className="h-12 w-12 object-contain" />
             <span>
               <span className="block font-serif text-2xl leading-none">Himar Coffee</span>
-              <span className="mt-2 block text-[0.62rem] font-bold uppercase tracking-[0.16em] text-[#b9c9af]">Garut</span>
+              <span className="mt-2 block text-[0.62rem] font-bold uppercase tracking-[0.2em] text-[#e08b65]">Tarogong Kidul · Garut</span>
             </span>
           </Link>
         </div>

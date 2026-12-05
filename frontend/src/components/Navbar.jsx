@@ -30,49 +30,58 @@ export default function Navbar() {
   }, [isMenuOpen]);
 
   const isActive = (path) => location.pathname === path;
-
   const closeMenu = () => setIsMenuOpen(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#ded2c1] bg-[#f7f2e9]">
-      <div className="editorial-container flex min-h-[4.5rem] items-center justify-between gap-5">
-        <Link to="/" className="group inline-flex min-h-11 items-center gap-3" onClick={closeMenu}>
-          <span className="flex h-9 w-9 items-center justify-center bg-[#281a13] font-serif text-lg text-[#fffdf8] transition group-hover:bg-[#b5532c]">
-            H
+    <header className="sticky top-0 z-40 border-b border-[#d3c3ad] bg-[#f3ece0]/95 backdrop-blur-sm">
+      <div className="editorial-container flex min-h-[4.75rem] items-center justify-between gap-6">
+        <Link to="/" className="group inline-flex min-h-11 items-center gap-3.5" onClick={closeMenu}>
+          <span className="flex h-10 w-10 items-center justify-center bg-[#1a110c] p-1 transition group-hover:bg-[#b5451d]">
+            <img
+              src="/logo/himar-emblem.webp"
+              alt="Logo Himar Coffee Garut"
+              className="h-full w-full object-contain"
+            />
           </span>
           <span className="leading-none">
-            <span className="block font-serif text-xl tracking-[-0.04em] text-[#281a13]">Himar Coffee</span>
-            <span className="mt-1 block text-[0.62rem] font-bold uppercase tracking-[0.18em] text-[#4f6d52]">Garut</span>
+            <span className="block font-serif text-xl font-medium tracking-[-0.04em] text-[#1a110c]">
+              Himar Coffee
+            </span>
+            <span className="mt-1 block text-[0.6rem] font-bold uppercase tracking-[0.22em] text-[#38533b]">
+              Garut · Est. Priangan
+            </span>
           </span>
         </Link>
 
-        <nav id="public-navigation" className="hidden items-center gap-7 lg:flex" aria-label="Navigasi utama">
+        <nav id="public-navigation" className="hidden items-center gap-9 lg:flex" aria-label="Navigasi utama">
           {navLinks.map((link) => (
             <Link
               key={link.path}
               to={link.path}
               onClick={closeMenu}
-              className={`relative inline-flex min-h-11 items-center text-xs font-bold uppercase tracking-[0.1em] transition ${
-                isActive(link.path) ? 'text-[#b5532c]' : 'text-[#6b625b] hover:text-[#281a13]'
+              className={`relative inline-flex min-h-11 items-center text-[0.7rem] font-bold uppercase tracking-[0.16em] transition ${
+                isActive(link.path) ? 'text-[#b5451d]' : 'text-[#594d44] hover:text-[#1a110c]'
               }`}
             >
               {link.name}
-              {isActive(link.path) && <span className="absolute bottom-1 left-0 h-px w-5 bg-[#b5532c]" aria-hidden="true" />}
+              {isActive(link.path) && (
+                <span className="absolute bottom-1.5 left-0 h-[2px] w-full bg-[#b5451d]" aria-hidden="true" />
+              )}
             </Link>
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={() => setIsOpen(true)}
-            className="relative inline-flex min-h-11 items-center gap-2 border border-[#281a13] px-3 text-xs font-bold uppercase tracking-[0.08em] text-[#281a13] transition hover:bg-[#281a13] hover:text-[#fffdf8]"
+            className="relative inline-flex min-h-11 items-center gap-2.5 border border-[#1a110c] bg-[#fbf7f0] px-4 text-[0.7rem] font-bold uppercase tracking-[0.14em] text-[#1a110c] transition hover:bg-[#1a110c] hover:text-[#fbf7f0]"
             aria-label="Buka keranjang pesanan"
           >
             <ShoppingBag className="h-4 w-4" aria-hidden="true" />
             <span className="hidden sm:inline">Pesanan</span>
             {totalQuantity > 0 && (
-              <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center bg-[#b5532c] px-1 text-[0.62rem] font-bold text-white">
+              <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center bg-[#b5451d] px-1 text-[0.62rem] font-bold text-[#fbf7f0]">
                 {totalQuantity > 99 ? '99+' : totalQuantity}
               </span>
             )}
@@ -81,7 +90,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => setIsMenuOpen((open) => !open)}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center border border-[#ded2c1] text-[#281a13] lg:hidden"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center border border-[#1a110c]/25 text-[#1a110c] lg:hidden"
             aria-label={isMenuOpen ? 'Tutup menu' : 'Buka menu'}
             aria-expanded={isMenuOpen}
             aria-controls="mobile-navigation"
@@ -92,18 +101,21 @@ export default function Navbar() {
       </div>
 
       {isMenuOpen && (
-        <div id="mobile-navigation" className="border-t border-[#ded2c1] bg-[#fffdf8] lg:hidden">
-          <nav className="editorial-container grid gap-1 py-3" aria-label="Navigasi mobile">
-            {navLinks.map((link) => (
+        <div id="mobile-navigation" className="border-t border-[#d3c3ad] bg-[#1a110c] text-[#fbf7f0] lg:hidden">
+          <nav className="editorial-container grid divide-y divide-[#f3ece0]/15 py-2" aria-label="Navigasi mobile">
+            {navLinks.map((link, idx) => (
               <Link
                 key={link.path}
                 to={link.path}
                 onClick={closeMenu}
-                className={`flex min-h-12 items-center justify-between border-b border-[#ded2c1] text-lg ${
-                  isActive(link.path) ? 'font-semibold text-[#b5532c]' : 'text-[#281a13]'
+                className={`flex min-h-14 items-center justify-between font-serif text-2xl transition ${
+                  isActive(link.path) ? 'italic text-[#e08b65]' : 'text-[#fbf7f0] hover:text-[#e08b65]'
                 }`}
               >
                 <span>{link.name}</span>
+                <span className="font-sans text-[0.62rem] font-bold uppercase tracking-[0.2em] text-[#f3ece0]/45">
+                  0{idx + 1}
+                </span>
               </Link>
             ))}
           </nav>

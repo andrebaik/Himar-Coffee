@@ -1,36 +1,36 @@
 @import "tailwindcss";
 
 @theme {
-  --color-cream: #f7f2e9;
-  --color-espresso: #281a13;
-  --color-terracotta: #b5532c;
-  --color-terracotta-dark: #8c3f25;
-  --color-sage: #4f6d52;
-  --color-surface: #fffdf8;
-  --color-border: #ded2c1;
-  --color-muted: #6b625b;
+  --color-cream: #f3ece0;
+  --color-espresso: #1a110c;
+  --color-terracotta: #b5451d;
+  --color-terracotta-dark: #873012;
+  --color-sage: #38533b;
+  --color-surface: #fbf7f0;
+  --color-border: #d3c3ad;
+  --color-muted: #594d44;
 
   --font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
 :root {
-  --paper: #f7f2e9;
-  --paper-deep: #eee5d8;
-  --surface: #fffdf8;
-  --ink: #281a13;
-  --ink-soft: #6b625b;
-  --accent: #b5532c;
-  --accent-dark: #8c3f25;
-  --community: #4f6d52;
-  --line: #ded2c1;
-  --focus: #8c3f25;
-  --content-width: 1280px;
-  --page-gutter: clamp(1.125rem, 3vw, 3.25rem);
-  --section-space: clamp(4.75rem, 10vw, 9rem);
-  --radius-card: 1.25rem;
-  --radius-control: 0.65rem;
-  --shadow-overlay: 0 24px 70px rgba(40, 26, 19, 0.16);
+  --paper: #f3ece0;
+  --paper-deep: #e6dac6;
+  --surface: #fbf7f0;
+  --ink: #1a110c;
+  --ink-soft: #594d44;
+  --accent: #b5451d;
+  --accent-dark: #873012;
+  --community: #38533b;
+  --line: #d3c3ad;
+  --focus: #873012;
+  --content-width: 1320px;
+  --page-gutter: clamp(1.25rem, 4vw, 3.75rem);
+  --section-space: clamp(5.5rem, 11vw, 9.5rem);
+  --radius-card: 0px;
+  --radius-control: 0px;
+  --shadow-overlay: 0 24px 70px rgba(26, 17, 12, 0.22);
 }
 
 * {
@@ -133,10 +133,23 @@ p {
 }
 
 .display-title {
-  max-width: 12ch;
+  max-width: 13ch;
   color: var(--ink);
-  font-size: clamp(2.65rem, 6vw, 5.8rem);
-  line-height: 0.98;
+  font-size: clamp(3rem, 7vw, 6.4rem);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 0.93;
+}
+
+.editorial-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  line-height: 1.2;
+  text-transform: uppercase;
 }
 
 .editorial-link {

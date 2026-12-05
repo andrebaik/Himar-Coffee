@@ -103,21 +103,23 @@ export default function CartDrawer() {
       <button type="button" className="absolute inset-0 cursor-default bg-[#281a13]/65" onClick={() => setIsOpen(false)} aria-label="Tutup keranjang" />
 
       <aside
-        className="relative z-10 flex h-full w-full max-w-xl flex-col border-l border-[#ded2c1] bg-[#fffdf8] shadow-[0_24px_70px_rgba(40,26,19,0.22)]"
+        className="relative z-10 flex h-full w-full max-w-xl flex-col border-l border-[#1a110c]/20 bg-[#fbf7f0] shadow-[0_24px_70px_rgba(26,17,12,0.28)]"
         role="dialog"
         aria-modal="true"
         aria-labelledby="cart-title"
       >
-        <header className="flex items-start justify-between border-b border-[#ded2c1] px-5 py-5 md:px-8">
+        <header className="flex items-start justify-between border-b border-[#f3ece0]/15 bg-[#1a110c] px-5 py-6 text-[#fbf7f0] md:px-8">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#4f6d52]">Pesananmu</p>
-            <h2 id="cart-title" className="mt-2 text-3xl leading-none text-[#281a13]">Keranjang</h2>
+            <p className="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-[#e08b65]">Pesananmu</p>
+            <h2 id="cart-title" className="mt-2 font-serif text-3xl font-medium leading-none text-[#fbf7f0]">
+              Keranjang
+            </h2>
           </div>
           <button
             ref={closeButtonRef}
             type="button"
             onClick={() => setIsOpen(false)}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center border border-[#ded2c1] text-[#281a13] transition hover:border-[#281a13] hover:bg-[#f7f2e9]"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center border border-[#f3ece0]/25 text-[#fbf7f0] transition hover:border-[#e08b65] hover:bg-[#b5451d]"
             aria-label="Tutup keranjang"
           >
             <X className="h-5 w-5" aria-hidden="true" />
@@ -219,15 +221,15 @@ export default function CartDrawer() {
         </div>
 
         {items.length > 0 && (
-          <footer className="border-t border-[#ded2c1] bg-[#f7f2e9] px-5 py-5 md:px-8">
+          <footer className="border-t border-[#d3c3ad] bg-[#f3ece0] px-5 py-5 md:px-8">
             <div className="flex items-end justify-between gap-4">
               <div>
-                <p className="text-xs uppercase tracking-[0.12em] text-[#6b625b]">Perkiraan total</p>
-                <p className="mt-1 font-serif text-3xl text-[#b5532c]">{formatRupiah(estimatedTotal)}</p>
+                <p className="text-[0.65rem] font-bold uppercase tracking-[0.16em] text-[#594d44]">Perkiraan total</p>
+                <p className="mt-1 font-serif text-3xl font-medium text-[#b5451d]">{formatRupiah(estimatedTotal)}</p>
               </div>
-              <p className="max-w-[12rem] text-right text-xs leading-5 text-[#6b625b]">Harga final dihitung ulang oleh server saat checkout.</p>
+              <p className="max-w-[12rem] text-right text-xs leading-5 text-[#594d44]">Harga final dihitung ulang oleh server saat checkout.</p>
             </div>
-            <button type="button" onClick={handleGoToCheckout} className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 bg-[#b5532c] px-5 text-xs font-bold uppercase tracking-[0.1em] text-white transition hover:bg-[#8c3f25]">
+            <button type="button" onClick={handleGoToCheckout} className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 bg-[#b5451d] px-5 text-xs font-bold uppercase tracking-[0.14em] text-[#fbf7f0] transition hover:bg-[#873012]">
               <CreditCard className="h-4 w-4" aria-hidden="true" />
               Lanjut ke Checkout
             </button>

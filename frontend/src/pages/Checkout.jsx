@@ -169,32 +169,47 @@ export default function Checkout() {
 
   if (items.length === 0) {
     return (
-      <div className="mx-auto max-w-3xl px-5 py-20 text-center">
-        <ShoppingBag className="mx-auto mb-4 h-10 w-10 text-[#b5532c]" aria-hidden="true" />
-        <h1 className="font-serif text-4xl text-[#281a13]">Tidak ada yang bisa di-checkout</h1>
-        <p className="mx-auto mt-4 max-w-md text-sm leading-7 text-[#6b625b]">
-          Keranjangmu masih kosong. Pilih menu favoritmu dulu, termasuk menu signature yang dihitung ganda untuk Himar Delivery.
-        </p>
-        <button
-          type="button"
-          onClick={() => navigate('/menu')}
-          className="mt-8 inline-flex min-h-12 items-center justify-center bg-[#b5532c] px-6 text-xs font-bold uppercase tracking-[0.1em] text-white transition hover:bg-[#8c3f25]"
-        >
-          Lihat Menu
-        </button>
+      <div className="bg-[#f3ece0] py-24">
+        <div className="editorial-container max-w-2xl text-center">
+          <ShoppingBag className="mx-auto mb-5 h-10 w-10 text-[#b5451d]" aria-hidden="true" />
+          <p className="editorial-kicker justify-center text-[#38533b]">Keranjang Kosong</p>
+          <h1 className="mt-4 font-serif text-4xl font-medium leading-[0.98] text-[#1a110c] md:text-5xl">
+            Belum ada pesanan untuk di-checkout.
+          </h1>
+          <p className="mx-auto mt-5 max-w-md text-sm leading-7 text-[#594d44]">
+            Pilih racikan favoritmu dari katalog — termasuk menu Signature Coffee yang dihitung 2× untuk Himar Delivery.
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate('/menu')}
+            className="mt-8 inline-flex min-h-12 items-center justify-center bg-[#b5451d] px-7 text-xs font-bold uppercase tracking-[0.14em] text-[#fbf7f0] transition hover:bg-[#873012]"
+          >
+            Buka Katalog Menu
+          </button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-12 md:py-16">
-      <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#4f6d52]">Checkout</p>
-      <h1 className="mt-3 font-serif text-4xl leading-none text-[#281a13] md:text-5xl">Selesaikan pesananmu</h1>
+    <div className="bg-[#f3ece0]">
+      <section className="bg-[#1a110c] text-[#fbf7f0]">
+        <div className="editorial-container py-12 md:py-16">
+          <p className="editorial-kicker text-[#e08b65]">
+            <span className="h-px w-7 bg-[#e08b65]" aria-hidden="true" />
+            Checkout Online · Midtrans
+          </p>
+          <h1 className="mt-4 font-serif text-4xl font-medium leading-[0.96] tracking-[-0.04em] text-[#fbf7f0] md:text-5xl">
+            Selesaikan <em className="font-normal italic text-[#e08b65]">pesananmu.</em>
+          </h1>
+        </div>
+      </section>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
-        {/* Form pelanggan & metode */}
-        <section aria-label="Data pemesan">
-          <h2 className="font-serif text-2xl text-[#281a13]">Data Pemesan</h2>
+      <div className="editorial-container py-12 md:py-16">
+        <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr]">
+          {/* Form pelanggan & metode */}
+          <section aria-label="Data pemesan">
+            <h2 className="font-serif text-3xl font-medium text-[#1a110c]">Data Pemesan</h2>
 
           <div className="mt-6 grid gap-5">
             <div>
@@ -352,8 +367,8 @@ export default function Checkout() {
         </section>
 
         {/* Ringkasan pesanan */}
-        <section aria-label="Ringkasan pesanan" className="h-fit border border-[#ded2c1] bg-[#fffdf8] p-6 md:p-8">
-          <h2 className="font-serif text-2xl text-[#281a13]">Ringkasan Pesanan</h2>
+        <section aria-label="Ringkasan pesanan" className="h-fit border border-[#1a110c]/15 bg-[#fbf7f0] p-6 md:p-8">
+          <h2 className="font-serif text-3xl font-medium text-[#1a110c]">Ringkasan Pesanan</h2>
 
           <div className="mt-5 divide-y divide-[#ded2c1] border-y border-[#ded2c1]">
             {sortedItems.map((item) => {
@@ -424,15 +439,16 @@ export default function Checkout() {
             type="button"
             onClick={handlePay}
             disabled={isSubmitting || (isDelivery && deliveryShortage > 0)}
-            className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 bg-[#b5532c] px-5 text-xs font-bold uppercase tracking-[0.1em] text-white transition hover:bg-[#8c3f25] disabled:cursor-not-allowed disabled:bg-[#6b625b]"
+            className="mt-6 inline-flex min-h-13 w-full items-center justify-center gap-2.5 bg-[#b5451d] px-6 text-xs font-bold uppercase tracking-[0.14em] text-[#fbf7f0] transition hover:bg-[#873012] disabled:cursor-not-allowed disabled:bg-[#594d44]"
           >
             <CreditCard className="h-4 w-4" aria-hidden="true" />
             {isSubmitting ? 'Menyiapkan pembayaran…' : `Bayar ${formatRupiah(grandTotal)}`}
           </button>
-          <p className="mt-3 text-center text-[0.65rem] leading-4 text-[#6b625b]">
+          <p className="mt-3 text-center text-[0.68rem] leading-5 text-[#594d44]">
             Pembayaran aman via Midtrans (QRIS, e-wallet, VA, kartu). Status pesanan hanya dianggap lunas setelah konfirmasi dari Midtrans.
           </p>
         </section>
+      </div>
       </div>
     </div>
   );

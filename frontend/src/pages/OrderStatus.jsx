@@ -158,21 +158,33 @@ export default function OrderStatus() {
     : meta.description;
 
   return (
-    <div className="mx-auto max-w-3xl px-5 py-12 md:py-16">
-      <div className={`border p-6 md:p-8 ${meta.tone}`} role="status" aria-live="polite">
-        <div className="flex items-start gap-4">
-          <StatusIcon className="h-8 w-8 shrink-0" aria-hidden="true" />
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.14em]">Kode Pesanan: {order.order_code}</p>
-            <h1 className="mt-2 font-serif text-3xl leading-none md:text-4xl">{meta.label}</h1>
-            <p className="mt-3 text-sm leading-6">{statusHeadline}</p>
-            {order.status === 'pending' && (
-              <p className="mt-2 inline-flex items-center gap-2 text-xs font-semibold">
-                <RefreshCw className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                Memeriksa status pembayaran otomatis…
-              </p>
-            )}
-          </div>
+    <div className="bg-[#f3ece0]">
+      <section className="bg-[#1a110c] text-[#fbf7f0]">
+        <div className="editorial-container max-w-4xl py-10 md:py-14">
+          <p className="editorial-kicker text-[#e08b65]">
+            <span className="h-px w-7 bg-[#e08b65]" aria-hidden="true" />
+            Pelacakan Pesanan · {order.order_code}
+          </p>
+          <h1 className="mt-4 font-serif text-4xl font-medium leading-[0.96] tracking-[-0.04em] text-[#fbf7f0] md:text-5xl">
+            {meta.label}
+          </h1>
+          <p className="mt-4 max-w-2xl text-sm leading-7 text-[#f3ece0]/74">{statusHeadline}</p>
+          {order.status === 'pending' && (
+            <p className="mt-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#e08b65]">
+              <RefreshCw className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              Memeriksa status pembayaran otomatis…
+            </p>
+          )}
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-4xl px-5 py-10 md:py-14">
+      <div className={`border p-5 md:p-6 ${meta.tone}`} role="status" aria-live="polite">
+        <div className="flex items-center gap-3.5">
+          <StatusIcon className="h-6 w-6 shrink-0" aria-hidden="true" />
+          <p className="text-xs font-bold uppercase tracking-[0.14em]">
+            Kode Pesanan: {order.order_code} · Status: {meta.label}
+          </p>
         </div>
       </div>
 
@@ -328,10 +340,11 @@ export default function OrderStatus() {
         <button
           type="button"
           onClick={() => navigate('/menu')}
-          className="inline-flex min-h-12 items-center justify-center border border-[#281a13] px-6 text-xs font-bold uppercase tracking-[0.1em] text-[#281a13] transition hover:bg-[#281a13] hover:text-white"
+          className="inline-flex min-h-12 items-center justify-center border border-[#1a110c] px-6 text-xs font-bold uppercase tracking-[0.12em] text-[#1a110c] transition hover:bg-[#1a110c] hover:text-[#fbf7f0]"
         >
           Pesan Lagi
         </button>
+      </div>
       </div>
     </div>
   );

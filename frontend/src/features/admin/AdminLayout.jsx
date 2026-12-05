@@ -31,10 +31,13 @@ export default function AdminLayout({ children, title = 'Panel admin' }) {
 
   return (
     <div className="min-h-screen bg-[#f7f2e9] text-[#281a13] md:flex">
-      <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between border-b border-[#ded2c1] bg-[#281a13] px-4 text-[#fffdf8] md:hidden">
-        <div>
-          <p className="font-serif text-xl leading-none">Himar Coffee</p>
-          <p className="mt-1 text-[0.6rem] font-bold uppercase tracking-[0.14em] text-[#b9c9af]">Ruang kerja admin</p>
+      <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between border-b border-[#d3c3ad] bg-[#1a110c] px-4 text-[#fbf7f0] md:hidden">
+        <div className="flex items-center gap-3">
+          <img src="/logo/himar-emblem.webp" alt="Logo Himar Coffee" className="h-9 w-9 object-contain" />
+          <div>
+            <p className="font-serif text-xl leading-none">Himar Coffee</p>
+            <p className="mt-1 text-[0.6rem] font-bold uppercase tracking-[0.16em] text-[#e08b65]">Ruang kerja admin</p>
+          </div>
         </div>
         <button type="button" onClick={() => setIsSidebarOpen((open) => !open)} className="inline-flex min-h-11 min-w-11 items-center justify-center border border-[#fffdf8]/25" aria-label={isSidebarOpen ? 'Tutup navigasi admin' : 'Buka navigasi admin'} aria-expanded={isSidebarOpen} aria-controls="admin-sidebar">
           {isSidebarOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
@@ -43,13 +46,13 @@ export default function AdminLayout({ children, title = 'Panel admin' }) {
 
       {isSidebarOpen && <button type="button" className="fixed inset-0 z-40 bg-[#281a13]/60 md:hidden" onClick={() => setIsSidebarOpen(false)} aria-label="Tutup navigasi admin" />}
 
-      <aside id="admin-sidebar" className={`fixed inset-y-0 left-0 z-50 flex w-[18rem] flex-col bg-[#281a13] text-[#fffdf8] transition-transform duration-200 md:sticky md:top-0 md:h-screen md:translate-x-0 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-        <div className="border-b border-[#fffdf8]/12 px-6 py-7">
-          <Link to="/admin/menus" className="flex items-start gap-3" onClick={() => setIsSidebarOpen(false)}>
-            <span className="flex h-9 w-9 items-center justify-center bg-[#b5532c] font-serif text-lg text-white">H</span>
+      <aside id="admin-sidebar" className={`fixed inset-y-0 left-0 z-50 flex w-[18rem] flex-col bg-[#1a110c] text-[#fbf7f0] transition-transform duration-200 md:sticky md:top-0 md:h-screen md:translate-x-0 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <div className="border-b border-[#f3ece0]/15 px-6 py-7">
+          <Link to="/admin/orders" className="flex items-center gap-3.5" onClick={() => setIsSidebarOpen(false)}>
+            <img src="/logo/himar-emblem.webp" alt="Logo Himar Coffee" className="h-11 w-11 shrink-0 object-contain" />
             <span>
               <span className="block font-serif text-xl leading-none">Himar Coffee</span>
-              <span className="mt-2 block text-[0.6rem] font-bold uppercase tracking-[0.16em] text-[#b9c9af]">Ruang kerja admin</span>
+              <span className="mt-2 block text-[0.6rem] font-bold uppercase tracking-[0.18em] text-[#e08b65]">Ruang kerja admin</span>
             </span>
           </Link>
         </div>

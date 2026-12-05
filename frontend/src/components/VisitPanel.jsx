@@ -6,7 +6,7 @@ const whatsappUrl = 'https://wa.me/62895620019593';
 
 export default function VisitPanel() {
   return (
-    <section className="bg-[#4f6d52] text-[#fffdf8]">
+    <section className="bg-[#38533b] text-[#fbf7f0]">
       <div className="editorial-container grid gap-10 py-16 md:grid-cols-[1fr_auto] md:items-end md:py-20">
         <div className="max-w-2xl space-y-5">
           <span className="eyebrow text-[#e5eedf]">Datang dan duduk</span>
@@ -38,14 +38,14 @@ export default function VisitPanel() {
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 w-fit items-center gap-2 border border-[#fffdf8]/50 px-4 py-3 text-xs font-bold uppercase tracking-[0.1em] transition hover:bg-[#fffdf8] hover:text-[#4f6d52]"
+              className="inline-flex min-h-11 w-fit items-center gap-2 border border-[#fbf7f0]/50 px-4 py-3 text-xs font-bold uppercase tracking-[0.1em] transition hover:bg-[#fbf7f0] hover:text-[#38533b]"
             >
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
               Tanya sebelum datang
             </a>
             <Link
               to="/kunjungi"
-              className="inline-flex min-h-11 w-fit items-center border border-[#fffdf8]/50 px-4 py-3 text-xs font-bold uppercase tracking-[0.1em] transition hover:bg-[#fffdf8] hover:text-[#4f6d52]"
+              className="inline-flex min-h-11 w-fit items-center border border-[#fbf7f0]/50 px-4 py-3 text-xs font-bold uppercase tracking-[0.1em] transition hover:bg-[#fbf7f0] hover:text-[#38533b]"
             >
               Detail kunjungan
             </Link>
