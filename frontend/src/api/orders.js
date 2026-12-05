@@ -17,3 +17,20 @@ export const createWhatsappOrderLink = async (payload) => {
   const res = await client.post('/orders/whatsapp-link', payload);
   return res.data.data;
 };
+
+export const getAdminOrders = async (params = {}) => {
+  const res = await client.get('/admin/orders', { params });
+  return res.data.data;
+};
+
+export const updateOrderFulfillment = async (orderId, fulfillmentStatus) => {
+  const res = await client.patch(`/admin/orders/${orderId}/fulfillment`, {
+    fulfillment_status: fulfillmentStatus,
+  });
+  return res.data.data;
+};
+
+export const cancelAdminOrder = async (orderId) => {
+  const res = await client.patch(`/admin/orders/${orderId}/cancel`);
+  return res.data.data;
+};

@@ -73,3 +73,47 @@ export const chatLogQuerySchema = Joi.object({
   limit: Joi.number().integer().min(1).max(100).default(20),
   intent: Joi.string().trim().optional(),
 });
+
+export const orderIdSchema = Joi.object({
+  id: Joi.string().uuid().required().messages({
+    'string.guid': 'ID pesanan harus berformat UUID valid',
+    'any.required': 'ID pesanan wajib diisi',
+  }),
+});
+
+export const adminOrderQuerySchema = Joi.object({
+  page: Joi.number().integer().min(1).default(1),
+  limit: Joi.number().integer().min(1).max(100).default(20),
+  status: Joi.string()
+    .valid('pending', 'paid', 'failed', 'expired', 'cancelled')
+    .allow('')
+    .optional()
+    .messages({
+      'any.only': 'Filter status pembayaran tidak valid',
+    }),
+  fulfillment_type: Joi.string()
+    .valid('pickup', 'delivery')
+    .allow('')
+    .optional()
+    .messages({
+      'any.only': 'Filter tipe pemenuhan harus pickup atau delivery',
+    }),
+  fulfillment_status: Joi.string()
+    .valid('waiting', 'preparing', 'ready', 'delivering', 'completed')
+    .allow('')
+    .optional()
+    .messages({
+      'any.only': 'Filter progres pemenuhan tidak valid',
+    }),
+  q: Joi.string().trim().max(100).allow('').optional(),
+});
+
+export const orderFulfillmentSchema = Joi.object({
+  fulfillment_status: Joi.string()
+    .valid('waiting', 'preparing', 'ready', 'delivering', 'completed')
+    .required()
+    .messages({
+      'any.only': 'Status pemenuhan harus salah satu: waiting, preparing, ready, delivering, completed',
+      'any.required': 'Status pemenuhan wajib diisi',
+    }),
+});

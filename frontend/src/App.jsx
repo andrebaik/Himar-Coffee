@@ -11,6 +11,7 @@ import Checkout from './pages/Checkout.jsx';
 import OrderStatus from './pages/OrderStatus.jsx';
 import NotFound from './pages/NotFound.jsx';
 import Login from './pages/admin/Login.jsx';
+import AdminOrders from './pages/admin/AdminOrders.jsx';
 import AdminMenus from './pages/admin/AdminMenus.jsx';
 import AdminEvents from './pages/admin/AdminEvents.jsx';
 import AdminDashboard from './pages/admin/AdminDashboard.jsx';
@@ -73,7 +74,15 @@ function App() {
 
           {/* Admin Routes */}
           <Route path="/admin/login" element={<Login />} />
-          <Route path="/admin" element={<Navigate to="/admin/menus" replace />} />
+          <Route path="/admin" element={<Navigate to="/admin/orders" replace />} />
+          <Route
+            path="/admin/orders"
+            element={
+              <ProtectedRoute>
+                <AdminOrders />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/admin/menus"
             element={

@@ -185,3 +185,20 @@ Authorization: Bearer ACCESS_TOKEN_HERE
 ### Admin: Riwayat Chat - Filter Intent
 GET http://localhost:4000/api/v1/admin/chat-logs?intent=tanya_menu
 Authorization: Bearer ACCESS_TOKEN_HERE
+
+### Admin: Daftar Pesanan Masuk
+GET http://localhost:4000/api/v1/admin/orders?page=1&limit=15&status=paid
+Authorization: Bearer ACCESS_TOKEN_HERE
+
+### Admin: Perbarui Progres Pesanan (ganti UUID dan token)
+PATCH http://localhost:4000/api/v1/admin/orders/UUID_HERE/fulfillment
+Authorization: Bearer ACCESS_TOKEN_HERE
+Content-Type: application/json
+
+{
+  "fulfillment_status": "preparing"
+}
+
+### Admin: Batalkan Pesanan Pending (ganti UUID dan token)
+PATCH http://localhost:4000/api/v1/admin/orders/UUID_HERE/cancel
+Authorization: Bearer ACCESS_TOKEN_HERE

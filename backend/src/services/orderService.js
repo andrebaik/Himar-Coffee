@@ -232,9 +232,7 @@ export const createOrder = async (payload) => {
 export const getOrderByCode = async (orderCode) => {
   const { data, error } = await supabaseAdmin
     .from('orders')
-    .select(
-      'order_code, customer_name, fulfillment_type, delivery_address, delivery_map_url, note, items, subtotal, delivery_fee, total, status, midtrans_payment_type, created_at, paid_at'
-    )
+    .select('*')
     .eq('order_code', orderCode)
     .maybeSingle();
 
@@ -242,7 +240,202 @@ export const getOrderByCode = async (orderCode) => {
     throw new AppError('NOT_FOUND', 404, 'Pesanan tidak ditemukan');
   }
 
-  return data;
+  return {
+    order_code: data.order_code,
+    customer_name: data.customer_name,
+    fulfillment_type: data.fulfillment_type,
+    fulfillment_status: data.fulfillment_status || 'waiting',
+    delivery_address: data.delivery_address,
+    delivery_map_url: data.delivery_map_url,
+    note: data.note,
+    items: data.items,
+    subtotal: data.subtotal,
+    delivery_fee: data.delivery_fee,
+    total: data.total,
+    status: data.status,
+    midtrans_payment_type: data.midtrans_payment_type,
+    created_at: data.created_at,
+    paid_at: data.paid_at,
+  };
+};
+
+const escapeIlike = (str) => str.replace(/[%_\\]/g, '\\$&');
+
+const normalizeAdminOrder = (row) => ({
+  ...row,
+  fulfillment_status: row.fulfillment_status || 'waiting',
+});
+
+/**
+ * Daftar pesanan untuk panel Admin dengan filter & paginasi.
+ */
+export const getAdminOrders = async ({
+  page = 1,
+  limit = 20,
+  status,
+  fulfillment_type,
+  fulfillment_status,
+  q,
+}) => {
+  const offset = (page - 1) * limit;
+
+  let query = supabaseAdmin.from('orders').select('*', { count: 'exact' });
+
+  if (status) {
+    query = query.eq('status', status);
+  }
+  if (fulfillment_type) {
+    query = query.eq('fulfillment_type', fulfillment_type);
+  }
+  if (fulfillment_status) {
+    query = query.eq('fulfillment_status', fulfillment_status);
+  }
+  if (q && q.trim()) {
+    const trimmed = q.trim();
+    const pattern = `%${escapeIlike(trimmed)}%`;
+    if (/^himar[-_]?/i.test(trimmed)) {
+      query = query.ilike('order_code', pattern);
+    } else {
+      query = query.ilike('customer_name', pattern);
+    }
+  }
+
+  query = query.order('created_at', { ascending: false }).range(offset, offset + limit - 1);
+
+  const { data, count, error } = await query;
+
+  if (error) {
+    if (error.code === '42703' || error.code === 'PGRST204') {
+      throw new AppError(
+        'INTERNAL_ERROR',
+        500,
+        'Kolom fulfillment_status belum tersedia di database. Jalankan migrasi SQL di docs/schema.sql terlebih dahulu.'
+      );
+    }
+    throw new AppError('INTERNAL_ERROR', 500, 'Gagal mengambil daftar pesanan');
+  }
+
+  return {
+    items: (data || []).map(normalizeAdminOrder),
+    page,
+    limit,
+    total: count || 0,
+  };
+};
+
+/**
+ * Ubah status progres dapur/pengantaran pesanan (hanya untuk pesanan berstatus paid).
+ */
+export const updateOrderFulfillment = async (orderId, fulfillmentStatus) => {
+  const { data: existing, error: fetchError } = await supabaseAdmin
+    .from('orders')
+    .select('*')
+    .eq('id', orderId)
+    .maybeSingle();
+
+  if (fetchError || !existing) {
+    throw new AppError('NOT_FOUND', 404, 'Pesanan tidak ditemukan');
+  }
+
+  if (existing.status !== 'paid') {
+    throw new AppError(
+      'VALIDATION_ERROR',
+      400,
+      'Hanya pesanan yang sudah dibayar yang dapat diperbarui progres pemenuhannya',
+      [{ field: 'fulfillment_status', message: 'Pesanan belum berstatus paid' }]
+    );
+  }
+
+  if (fulfillmentStatus === 'delivering' && existing.fulfillment_type !== 'delivery') {
+    throw new AppError(
+      'VALIDATION_ERROR',
+      400,
+      'Status pengantaran (delivering) hanya berlaku untuk pesanan Himar Delivery',
+      [{ field: 'fulfillment_status', message: 'Pesanan ini bertipe ambil di kedai (pickup)' }]
+    );
+  }
+
+  if (fulfillmentStatus === 'ready' && existing.fulfillment_type !== 'pickup') {
+    throw new AppError(
+      'VALIDATION_ERROR',
+      400,
+      'Status siap diambil (ready) hanya berlaku untuk pesanan ambil di kedai (pickup)',
+      [{ field: 'fulfillment_status', message: 'Pesanan ini bertipe Himar Delivery' }]
+    );
+  }
+
+  const { data: updated, error: updateError } = await supabaseAdmin
+    .from('orders')
+    .update({
+      fulfillment_status: fulfillmentStatus,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', orderId)
+    .select('*')
+    .single();
+
+  if (updateError || !updated) {
+    if (updateError && (updateError.code === '42703' || updateError.code === 'PGRST204')) {
+      throw new AppError(
+        'INTERNAL_ERROR',
+        500,
+        'Kolom fulfillment_status belum tersedia di database. Jalankan migrasi SQL di docs/schema.sql terlebih dahulu.'
+      );
+    }
+    throw new AppError('INTERNAL_ERROR', 500, 'Gagal memperbarui progres pesanan');
+  }
+
+  return normalizeAdminOrder(updated);
+};
+
+/**
+ * Batalkan pesanan yang masih menunggu pembayaran (pending).
+ * Pesanan berstatus paid tidak dapat dibatalkan dari endpoint ini.
+ */
+export const cancelPendingOrder = async (orderId) => {
+  const { data: existing, error: fetchError } = await supabaseAdmin
+    .from('orders')
+    .select('*')
+    .eq('id', orderId)
+    .maybeSingle();
+
+  if (fetchError || !existing) {
+    throw new AppError('NOT_FOUND', 404, 'Pesanan tidak ditemukan');
+  }
+
+  if (existing.status === 'paid') {
+    throw new AppError(
+      'VALIDATION_ERROR',
+      400,
+      'Pesanan yang sudah dibayar tidak dapat dibatalkan dari panel ini',
+      [{ field: 'status', message: 'Pesanan sudah berstatus paid' }]
+    );
+  }
+
+  if (existing.status !== 'pending') {
+    throw new AppError(
+      'VALIDATION_ERROR',
+      400,
+      `Pesanan berstatus "${existing.status}" tidak dapat dibatalkan`,
+      [{ field: 'status', message: `Status saat ini: ${existing.status}` }]
+    );
+  }
+
+  const { data: updated, error: updateError } = await supabaseAdmin
+    .from('orders')
+    .update({
+      status: 'cancelled',
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', orderId)
+    .select('*')
+    .single();
+
+  if (updateError || !updated) {
+    throw new AppError('INTERNAL_ERROR', 500, 'Gagal membatalkan pesanan');
+  }
+
+  return normalizeAdminOrder(updated);
 };
 
 const mapTransactionStatus = (transactionStatus, fraudStatus) => {

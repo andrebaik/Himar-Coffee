@@ -4,6 +4,11 @@ import { AppError } from '../utils/AppError.js';
 import { triggerReindex } from '../services/aiClient.js';
 import { uploadImage, deleteImage } from '../services/uploadService.js';
 import { getChatLogs } from '../services/logService.js';
+import {
+  getAdminOrders,
+  updateOrderFulfillment,
+  cancelPendingOrder,
+} from '../services/orderService.js';
 
 // ===== MENUS =====
 
@@ -196,6 +201,35 @@ export const getChatLogsHandler = async (req, res, next) => {
   try {
     const data = await getChatLogs(req.query);
     return success(res, data);
+  } catch (err) {
+    next(err);
+  }
+};
+
+// ===== ORDERS =====
+
+export const getOrdersHandler = async (req, res, next) => {
+  try {
+    const data = await getAdminOrders(req.query);
+    return success(res, data);
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const updateOrderFulfillmentHandler = async (req, res, next) => {
+  try {
+    const data = await updateOrderFulfillment(req.params.id, req.body.fulfillment_status);
+    return success(res, data, 'Progres pesanan berhasil diperbarui');
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const cancelOrderHandler = async (req, res, next) => {
+  try {
+    const data = await cancelPendingOrder(req.params.id);
+    return success(res, data, 'Pesanan berhasil dibatalkan');
   } catch (err) {
     next(err);
   }

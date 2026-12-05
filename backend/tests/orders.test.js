@@ -33,17 +33,53 @@ const h = vi.hoisted(() => {
         return { data: q.selectCols ? rows[0] || null : null, error: null };
       }
 
-      const rows = state.orders.filter((o) =>
-        Object.entries(q.eqFilters).every(([col, val]) => o[col] === val)
-      );
-      return { data: rows[0] || null, error: null };
+      const filtered = state.orders.filter((o) => {
+        const eqMatch = Object.entries(q.eqFilters).every(([col, val]) => o[col] === val);
+        if (!eqMatch) return false;
+        if (q.ilikeFilter) {
+          const needle = q.ilikeFilter.pattern.replace(/%/g, '').toLowerCase();
+          const fieldVal = String(o[q.ilikeFilter.col] || '').toLowerCase();
+          if (!fieldVal.includes(needle)) return false;
+        }
+        return true;
+      });
+
+      if (q.isSingle) {
+        return { data: filtered[0] || null, error: null };
+      }
+
+      const sorted = [...filtered];
+      if (q.orderBy) {
+        const { col, ascending } = q.orderBy;
+        sorted.sort((a, b) => {
+          if (a[col] === b[col]) return 0;
+          return ascending ? (a[col] > b[col] ? 1 : -1) : a[col] < b[col] ? 1 : -1;
+        });
+      }
+
+      const paged = q.rangeBounds
+        ? sorted.slice(q.rangeBounds.from, q.rangeBounds.to + 1)
+        : sorted;
+
+      return { data: paged, count: sorted.length, error: null };
     }
 
     return { data: null, error: null };
   };
 
   const makeBuilder = (table) => {
-    const q = { table, op: null, payload: null, eqFilters: {}, inFilter: null, selectCols: null };
+    const q = {
+      table,
+      op: null,
+      payload: null,
+      eqFilters: {},
+      inFilter: null,
+      ilikeFilter: null,
+      orderBy: null,
+      rangeBounds: null,
+      selectCols: null,
+      isSingle: false,
+    };
     const builder = {
       select(cols) {
         q.selectCols = cols;
@@ -57,6 +93,18 @@ const h = vi.hoisted(() => {
         q.eqFilters[col] = val;
         return builder;
       },
+      ilike(col, pattern) {
+        q.ilikeFilter = { col, pattern };
+        return builder;
+      },
+      order(col, opts = {}) {
+        q.orderBy = { col, ascending: Boolean(opts.ascending) };
+        return builder;
+      },
+      range(from, to) {
+        q.rangeBounds = { from, to };
+        return builder;
+      },
       insert(payload) {
         q.op = 'insert';
         q.payload = payload;
@@ -68,9 +116,11 @@ const h = vi.hoisted(() => {
         return builder;
       },
       maybeSingle() {
+        q.isSingle = true;
         return builder;
       },
       single() {
+        q.isSingle = true;
         return builder;
       },
       then(resolve, reject) {
@@ -86,10 +136,14 @@ const h = vi.hoisted(() => {
     return builder;
   };
 
-  const supabaseAdmin = { from: (table) => makeBuilder(table) };
+  const getUser = vi.fn();
+  const supabaseAdmin = {
+    from: (table) => makeBuilder(table),
+    auth: { getUser },
+  };
   const createTransaction = vi.fn();
 
-  return { state, supabaseAdmin, createTransaction };
+  return { state, supabaseAdmin, createTransaction, getUser };
 });
 
 vi.mock('../src/config/supabase.js', () => ({
@@ -463,5 +517,146 @@ describe('POST /api/v1/payments/notifications (Webhook Midtrans)', () => {
     expect(res.body.data.processed).toBe(true);
     expect(res.body.data.status).toBe('expired');
     expect(h.state.orders[0].paid_at).toBeFalsy();
+  });
+});
+
+describe('Admin Orders Management (/api/v1/admin/orders)', () => {
+  const ORDER_PAID_DELIVERY_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const ORDER_PAID_PICKUP_ID = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+  const ORDER_PENDING_ID = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+
+  beforeEach(() => {
+    seedState();
+    const adminEmail = (process.env.ADMIN_EMAILS || 'himar@admin.com').split(',')[0].trim();
+    h.getUser.mockResolvedValue({
+      data: { user: { id: 'admin-1', email: adminEmail } },
+      error: null,
+    });
+
+    h.state.orders = [
+      {
+        id: ORDER_PAID_DELIVERY_ID,
+        order_code: 'HIMAR-DLV00001',
+        customer_name: 'Rina Garut',
+        customer_phone: '081234567890',
+        fulfillment_type: 'delivery',
+        fulfillment_status: 'waiting',
+        delivery_address: 'Jl. Pembangunan No. 12',
+        delivery_map_url: 'https://www.google.com/maps?q=-7.21,107.90',
+        items: [{ menu_id: LOST_SHEEP_ID, name: 'The Lost Sheep', quantity: 1, unit_price: 32000 }],
+        subtotal: 32000,
+        delivery_fee: 8000,
+        total: 40000,
+        status: 'paid',
+        midtrans_payment_type: 'qris',
+        created_at: '2026-11-27T10:00:00.000Z',
+        paid_at: '2026-11-27T10:01:00.000Z',
+      },
+      {
+        id: ORDER_PAID_PICKUP_ID,
+        order_code: 'HIMAR-PKP00002',
+        customer_name: 'Budi Tarogong',
+        customer_phone: '089876543210',
+        fulfillment_type: 'pickup',
+        fulfillment_status: 'preparing',
+        delivery_address: null,
+        delivery_map_url: null,
+        items: [{ menu_id: AMERICANO_ID, name: 'Americano', quantity: 2, unit_price: 22000 }],
+        subtotal: 44000,
+        delivery_fee: 0,
+        total: 44000,
+        status: 'paid',
+        midtrans_payment_type: 'gopay',
+        created_at: '2026-11-27T09:30:00.000Z',
+        paid_at: '2026-11-27T09:31:00.000Z',
+      },
+      {
+        id: ORDER_PENDING_ID,
+        order_code: 'HIMAR-PND00003',
+        customer_name: 'Citra',
+        customer_phone: '081111222333',
+        fulfillment_type: 'pickup',
+        fulfillment_status: 'waiting',
+        delivery_address: null,
+        delivery_map_url: null,
+        items: [{ menu_id: AMERICANO_ID, name: 'Americano', quantity: 1, unit_price: 22000 }],
+        subtotal: 22000,
+        delivery_fee: 0,
+        total: 22000,
+        status: 'pending',
+        created_at: '2026-11-27T10:05:00.000Z',
+      },
+    ];
+  });
+
+  it('menolak akses tanpa token admin (401)', async () => {
+    const res = await request(app).get('/api/v1/admin/orders');
+    expect(res.status).toBe(401);
+    expect(res.body.error.code).toBe('UNAUTHORIZED');
+  });
+
+  it('mengembalikan daftar pesanan dengan filter status dan pencarian kode', async () => {
+    const res = await request(app)
+      .get('/api/v1/admin/orders?status=paid&q=HIMAR-DLV')
+      .set('Authorization', 'Bearer admin-token');
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.total).toBe(1);
+    expect(res.body.data.items[0].order_code).toBe('HIMAR-DLV00001');
+  });
+
+  it('memperbarui progres pemenuhan pesanan delivery yang sudah paid dan terlihat di halaman publik', async () => {
+    const patchRes = await request(app)
+      .patch(`/api/v1/admin/orders/${ORDER_PAID_DELIVERY_ID}/fulfillment`)
+      .set('Authorization', 'Bearer admin-token')
+      .send({ fulfillment_status: 'delivering' });
+
+    expect(patchRes.status).toBe(200);
+    expect(patchRes.body.data.fulfillment_status).toBe('delivering');
+
+    const publicRes = await request(app).get('/api/v1/orders/HIMAR-DLV00001');
+    expect(publicRes.status).toBe(200);
+    expect(publicRes.body.data.fulfillment_status).toBe('delivering');
+    expect(publicRes.body.data.customer_phone).toBeUndefined();
+  });
+
+  it('menolak perubahan progres pemenuhan untuk pesanan yang belum dibayar (pending)', async () => {
+    const res = await request(app)
+      .patch(`/api/v1/admin/orders/${ORDER_PENDING_ID}/fulfillment`)
+      .set('Authorization', 'Bearer admin-token')
+      .send({ fulfillment_status: 'preparing' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
+  });
+
+  it('menolak status delivering untuk pesanan pickup dan status ready untuk pesanan delivery', async () => {
+    const pickupRes = await request(app)
+      .patch(`/api/v1/admin/orders/${ORDER_PAID_PICKUP_ID}/fulfillment`)
+      .set('Authorization', 'Bearer admin-token')
+      .send({ fulfillment_status: 'delivering' });
+    expect(pickupRes.status).toBe(400);
+
+    const deliveryRes = await request(app)
+      .patch(`/api/v1/admin/orders/${ORDER_PAID_DELIVERY_ID}/fulfillment`)
+      .set('Authorization', 'Bearer admin-token')
+      .send({ fulfillment_status: 'ready' });
+    expect(deliveryRes.status).toBe(400);
+  });
+
+  it('membatalkan pesanan pending menjadi cancelled tetapi menolak pembatalan pesanan paid', async () => {
+    const cancelPending = await request(app)
+      .patch(`/api/v1/admin/orders/${ORDER_PENDING_ID}/cancel`)
+      .set('Authorization', 'Bearer admin-token');
+
+    expect(cancelPending.status).toBe(200);
+    expect(cancelPending.body.data.status).toBe('cancelled');
+
+    const cancelPaid = await request(app)
+      .patch(`/api/v1/admin/orders/${ORDER_PAID_PICKUP_ID}/cancel`)
+      .set('Authorization', 'Bearer admin-token');
+
+    expect(cancelPaid.status).toBe(400);
+    expect(cancelPaid.body.error.code).toBe('VALIDATION_ERROR');
   });
 });

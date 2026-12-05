@@ -12,7 +12,7 @@ export default function Login() {
   const [errorMessage, setErrorMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  if (user) return <Navigate to="/admin/menus" replace />;
+  if (user) return <Navigate to="/admin/orders" replace />;
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -26,7 +26,7 @@ export default function Login() {
     const result = await login(email.trim(), password);
     setIsSubmitting(false);
 
-    if (result.success) navigate('/admin/menus');
+    if (result.success) navigate('/admin/orders');
     else setErrorMessage(result.error);
   };
 
@@ -45,7 +45,7 @@ export default function Login() {
         <div className="max-w-md">
           <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#b9c9af]">Ruang kerja admin</p>
           <h1 className="mt-5 text-6xl leading-[0.95]">Atur apa yang pelanggan temukan di Himar.</h1>
-          <p className="mt-6 text-sm leading-7 text-[#fffdf8]/65">Kelola menu, jadwal event, dan percakapan pelanggan dari satu tempat.</p>
+          <p className="mt-6 text-sm leading-7 text-[#fffdf8]/65">Pantau pesanan masuk, kelola menu, jadwal event, dan percakapan pelanggan dari satu tempat.</p>
         </div>
         <p className="text-xs text-[#fffdf8]/42">Gunakan akun admin yang sudah terdaftar di Supabase Auth.</p>
       </div>

@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { NavLink, useNavigate, Link } from 'react-router-dom';
-import { Coffee, CalendarDays, BarChart3, MessageSquare, LogOut, Menu, X, ExternalLink } from 'lucide-react';
+import { Coffee, CalendarDays, BarChart3, MessageSquare, ReceiptText, LogOut, Menu, X, ExternalLink } from 'lucide-react';
 import { useAuth } from './AuthProvider.jsx';
 
 const navItems = [
+  { name: 'Pesanan masuk', path: '/admin/orders', icon: ReceiptText },
   { name: 'Katalog menu', path: '/admin/menus', icon: Coffee },
   { name: 'Jadwal event', path: '/admin/events', icon: CalendarDays },
   { name: 'Dasbor penjualan', path: '/admin/dashboard', icon: BarChart3 },

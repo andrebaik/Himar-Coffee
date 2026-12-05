@@ -59,6 +59,8 @@ CREATE TABLE IF NOT EXISTS orders (
   customer_name TEXT NOT NULL,
   customer_phone TEXT NOT NULL,
   fulfillment_type TEXT NOT NULL CHECK (fulfillment_type IN ('pickup','delivery')),
+  fulfillment_status TEXT NOT NULL DEFAULT 'waiting'
+    CHECK (fulfillment_status IN ('waiting','preparing','ready','delivering','completed')),
   delivery_address TEXT,
   delivery_map_url TEXT,
   note TEXT,
@@ -74,6 +76,11 @@ CREATE TABLE IF NOT EXISTS orders (
   created_at TIMESTAMPTZ DEFAULT now(),
   updated_at TIMESTAMPTZ DEFAULT now()
 );
+
+-- Migrasi inkremental v2.5 (jalankan di SQL Editor Supabase bila tabel orders sudah dibuat sebelumnya):
+ALTER TABLE orders
+  ADD COLUMN IF NOT EXISTS fulfillment_status TEXT NOT NULL DEFAULT 'waiting'
+  CHECK (fulfillment_status IN ('waiting','preparing','ready','delivering','completed'));
 
 -- RLS aktif di semua tabel; backend memakai secret key (bypass RLS)
 -- Storage: bucket publik 'menu-images'

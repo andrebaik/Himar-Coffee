@@ -1264,6 +1264,51 @@ curl "http://localhost:4000/api/v1/admin/chat-logs?intent=tanya_menu" \
 
 ---
 
+### 4.10 Daftar Pesanan Masuk (Admin)
+
+```
+GET /api/v1/admin/orders
+```
+
+Menampilkan daftar pesanan online untuk panel barista/admin dengan filter dan paginasi.
+
+**Query Parameters:**
+
+| Parameter | Tipe | Deskripsi |
+|-----------|------|-----------|
+| `page` | integer | Halaman (default `1`) |
+| `limit` | integer | Jumlah per halaman (default `20`, max `100`) |
+| `status` | string | Filter status bayar: `pending`, `paid`, `failed`, `expired`, `cancelled` |
+| `fulfillment_type` | string | Filter metode: `pickup` atau `delivery` |
+| `fulfillment_status` | string | Filter progres: `waiting`, `preparing`, `ready`, `delivering`, `completed` |
+| `q` | string | Pencarian kode pesanan (`HIMAR-...`) atau nama pelanggan |
+
+**Respons 200:** `{ "success": true, "data": { "items": [...], "page": 1, "limit": 20, "total": 12 } }`
+
+---
+
+### 4.11 Perbarui Progres Pemenuhan Pesanan (Admin)
+
+```
+PATCH /api/v1/admin/orders/:id/fulfillment
+```
+
+Memperbarui status progres dapur/pengantaran. Hanya berlaku untuk pesanan berstatus `paid`. Status `ready` khusus `pickup`, sedangkan `delivering` khusus `delivery`.
+
+**Body (JSON):** `{ "fulfillment_status": "waiting | preparing | ready | delivering | completed" }`
+
+---
+
+### 4.12 Batalkan Pesanan Pending (Admin)
+
+```
+PATCH /api/v1/admin/orders/:id/cancel
+```
+
+Membatalkan pesanan yang masih menunggu pembayaran (`status = 'pending'` → `'cancelled'`). Pesanan `paid` ditolak (`400 VALIDATION_ERROR`).
+
+---
+
 ## 5. Kontrak ai-service (FastAPI)
 
 Layanan AI dibangun tim AI menggunakan FastAPI. Backend Express berkomunikasi dengan ai-service melalui HTTP. Jika `AI_MOCK=true`, backend menggunakan mock internal dan tidak menghubungi ai-service.
