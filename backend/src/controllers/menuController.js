@@ -19,6 +19,15 @@ export const getCategories = async (req, res, next) => {
   }
 };
 
+export const getBestSellers = async (req, res, next) => {
+  try {
+    const data = await menuService.getBestSellers(req.query.limit);
+    return success(res, data);
+  } catch (err) {
+    next(err);
+  }
+};
+
 export const getMenuById = async (req, res, next) => {
   try {
     const data = await menuService.getMenuById(req.params.id);

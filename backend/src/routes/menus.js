@@ -7,6 +7,7 @@ const router = Router();
 
 router.get('/', validate(menuQuerySchema, 'query'), menuController.getMenus);
 router.get('/categories', menuController.getCategories);
+router.get('/bestsellers', menuController.getBestSellers);
 router.get('/:id', validate(menuIdSchema, 'params'), menuController.getMenuById);
 
 export default router;

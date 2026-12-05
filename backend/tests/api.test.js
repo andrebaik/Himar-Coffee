@@ -1,7 +1,10 @@
 import { describe, it, expect, vi } from 'vitest';
 import request from 'supertest';
-import app from '../src/app.js';
-import { supabaseAdmin } from '../src/config/supabase.js';
+
+process.env.AI_MOCK = 'true';
+
+const { default: app } = await import('../src/app.js');
+const { supabaseAdmin } = await import('../src/config/supabase.js');
 
 describe('Public API Endpoints', () => {
   it('GET /api/v1/health returns 200 with status ok', async () => {
