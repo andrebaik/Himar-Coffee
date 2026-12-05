@@ -128,10 +128,16 @@ export default function CartDrawer() {
 
         <div className="flex-1 overflow-y-auto px-5 py-6 md:px-8">
           {items.length === 0 ? (
-            <div className="border-y border-[#ded2c1] py-16 text-center">
-              <ShoppingBag className="mx-auto mb-4 h-8 w-8 text-[#b5532c]" aria-hidden="true" />
-              <h3 className="text-2xl leading-none text-[#281a13]">Keranjang masih kosong</h3>
-              <p className="mx-auto mt-3 max-w-xs text-sm leading-7 text-[#6b625b]">Pilih menu dari katalog untuk mulai menyiapkan pesanan.</p>
+            <div className="flex min-h-[48vh] flex-col items-center justify-center border-y border-[#ded2c1] px-4 py-12 text-center">
+              <span className="mb-5 inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#f3ece0]">
+                <ShoppingBag className="h-6 w-6 text-[#b5532c]" aria-hidden="true" />
+              </span>
+              <h3 className="text-balance font-serif text-2xl font-medium leading-tight text-[#281a13]">
+                Keranjang masih kosong
+              </h3>
+              <p className="mx-auto mt-3 max-w-[18rem] text-balance text-sm leading-6 text-[#6b625b]">
+                Pilih menu dari katalog untuk mulai menyiapkan pesanan.
+              </p>
             </div>
           ) : (
             <div className="space-y-8">

@@ -28,9 +28,54 @@ const noteSchema = Joi.string().trim().max(200).optional().allow('', null).messa
   'string.max': 'Catatan maksimal 200 karakter',
 });
 
+const phoneSchema = Joi.string()
+  .trim()
+  .custom((value, helpers) => {
+    const digits = value.replace(/\D/g, '');
+    if (digits.length < 9 || digits.length > 16 || !/^(0|62|8)\d+$/.test(digits)) {
+      return helpers.error('format');
+    }
+    return value;
+  })
+  .messages({ format: 'Nomor HP tidak valid (contoh: 081234567890)' });
+
 export const orderWhatsappSchema = Joi.object({
   items: itemsSchema,
   note: noteSchema,
+  order_type: Joi.string().valid('regular', 'out_of_town').optional().default('regular'),
+  customer_name: Joi.when('order_type', {
+    is: 'out_of_town',
+    then: Joi.string().trim().min(2).max(60).required(),
+    otherwise: Joi.string().trim().min(2).max(60).optional(),
+  }),
+  customer_phone: Joi.when('order_type', {
+    is: 'out_of_town',
+    then: phoneSchema.required(),
+    otherwise: phoneSchema.optional(),
+  }),
+  delivery_address: Joi.when('order_type', {
+    is: 'out_of_town',
+    then: Joi.string().trim().min(5).max(250).required(),
+    otherwise: Joi.string().trim().max(250).optional().allow('', null),
+  }),
+  delivery_province: Joi.when('order_type', {
+    is: 'out_of_town',
+    then: Joi.string()
+      .valid('Banten', 'DKI Jakarta', 'Jawa Barat', 'Jawa Tengah', 'DI Yogyakarta', 'Jawa Timur')
+      .required(),
+    otherwise: Joi.string().optional().allow('', null),
+  }),
+  delivery_map_url: Joi.string()
+    .trim()
+    .max(500)
+    .uri({ scheme: ['http', 'https'] })
+    .optional()
+    .allow('', null),
+  courier: Joi.when('order_type', {
+    is: 'out_of_town',
+    then: Joi.string().valid('jne', 'jnt', 'pos_indonesia', 'other').required(),
+    otherwise: Joi.string().optional().allow('', null),
+  }),
 });
 
 export const createOrderSchema = Joi.object({

@@ -1,15 +1,24 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CreditCard, MapPin, ShoppingBag, Star, Store, Truck, AlertCircle } from 'lucide-react';
 import { useCart } from '../features/cart/CartContext.jsx';
-import { createOrder } from '../api/orders.js';
+import { createOrder, createWhatsappOrderLink } from '../api/orders.js';
 import { normalizeError } from '../api/client.js';
 import { formatRupiah } from '../lib/format.js';
 import ImageWithFallback from '../components/ImageWithFallback.jsx';
 import toast from 'react-hot-toast';
 
+const DeliveryLocationPicker = lazy(() => import('../features/checkout/DeliveryLocationPicker.jsx'));
+
 const DELIVERY_FEE = 8000;
 const DELIVERY_MIN_ORDER = 30000;
+const OUT_OF_TOWN_PROVINCES = ['Banten', 'DKI Jakarta', 'Jawa Barat', 'Jawa Tengah', 'DI Yogyakarta', 'Jawa Timur'];
+const OUT_OF_TOWN_COURIERS = [
+  { value: 'jne', label: 'JNE' },
+  { value: 'jnt', label: 'J&T' },
+  { value: 'pos_indonesia', label: 'POS Indonesia' },
+  { value: 'other', label: 'Kurir lain' },
+];
 const SNAP_SANDBOX_URL = 'https://app.sandbox.midtrans.com/snap/snap.js';
 const SNAP_PRODUCTION_URL = 'https://app.midtrans.com/snap/snap.js';
 
@@ -38,10 +47,14 @@ export default function Checkout() {
     customer_name: '',
     customer_phone: '',
     fulfillment_type: 'pickup',
+    delivery_scope: 'local',
     delivery_address: '',
+    delivery_province: '',
     delivery_map_url: '',
+    courier: '',
   });
   const [geoStatus, setGeoStatus] = useState('idle'); // idle | loading | error
+  const [deliveryPosition, setDeliveryPosition] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [snapError, setSnapError] = useState(null);
@@ -55,9 +68,15 @@ export default function Checkout() {
   }, [items]);
 
   const isDelivery = form.fulfillment_type === 'delivery';
-  const deliveryFee = isDelivery ? DELIVERY_FEE : 0;
+  const isOutOfTown = isDelivery && form.delivery_scope === 'out_of_town';
+  const signatureCount = items.reduce(
+    (total, item) => total + (item.category === 'Signature Coffee' ? item.quantity : 0),
+    0
+  );
+  const hasNonSignatureItems = items.some((item) => item.category !== 'Signature Coffee');
+  const deliveryFee = isDelivery && !isOutOfTown ? DELIVERY_FEE : 0;
   const grandTotal = estimatedTotal + deliveryFee;
-  const deliveryShortage = isDelivery ? Math.max(0, DELIVERY_MIN_ORDER - effectiveTotal) : 0;
+  const deliveryShortage = isDelivery && !isOutOfTown ? Math.max(0, DELIVERY_MIN_ORDER - effectiveTotal) : 0;
 
   useEffect(() => {
     document.title = 'Checkout — Himar Coffee Garut';
@@ -68,8 +87,17 @@ export default function Checkout() {
     setFieldErrors((prev) => ({ ...prev, [name]: undefined }));
   };
 
-  // Ambil titik lokasi dari GPS perangkat, simpan sebagai link Google Maps.
-  const handleSetMaps = () => {
+  const setDeliveryLocation = (latitude, longitude) => {
+    const lat = Number(latitude.toFixed(6));
+    const lng = Number(longitude.toFixed(6));
+    const mapsUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+    setDeliveryPosition([lat, lng]);
+    setField('delivery_map_url', mapsUrl);
+    setGeoStatus('idle');
+  };
+
+  // Optional GPS shortcut; customers can also place or drag the pin manually.
+  const handleLocateMe = () => {
     if (!navigator.geolocation) {
       setGeoStatus('error');
       return;
@@ -78,9 +106,7 @@ export default function Checkout() {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const { latitude, longitude } = pos.coords;
-        const url = `https://www.google.com/maps?q=${latitude.toFixed(6)},${longitude.toFixed(6)}`;
-        setField('delivery_map_url', url);
-        setGeoStatus('idle');
+        setDeliveryLocation(latitude, longitude);
       },
       () => setGeoStatus('error'),
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
@@ -102,9 +128,44 @@ export default function Checkout() {
     if (isDelivery && !form.delivery_address.trim()) {
       errors.delivery_address = 'Alamat pengiriman wajib diisi untuk Himar Delivery';
     }
+    if (isOutOfTown && !form.delivery_province) errors.delivery_province = 'Pilih provinsi tujuan';
+    if (isOutOfTown && !form.courier) errors.courier = 'Pilih kurir';
+    if (isOutOfTown && hasNonSignatureItems) {
+      errors.items = 'Pengiriman luar kota hanya dapat berisi menu Signature Coffee';
+    }
+    if (isOutOfTown && signatureCount < 6) {
+      errors.items = `Minimal 6 menu Signature Coffee. Saat ini ${signatureCount}.`;
+    }
 
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
+  };
+
+  const handleOutOfTownOrder = async () => {
+    if (items.length === 0 || isSubmitting || !validateForm()) return;
+    setIsSubmitting(true);
+    try {
+      const result = await createWhatsappOrderLink({
+        order_type: 'out_of_town',
+        items: items.map((item) => ({
+          menu_id: item.menu_id,
+          quantity: item.quantity,
+          variant: item.variant || undefined,
+        })),
+        note: note ? note.trim() : undefined,
+        customer_name: form.customer_name.trim(),
+        customer_phone: form.customer_phone.trim(),
+        delivery_address: form.delivery_address.trim(),
+        delivery_province: form.delivery_province,
+        delivery_map_url: form.delivery_map_url || undefined,
+        courier: form.courier,
+      });
+      window.location.href = result.url;
+    } catch (err) {
+      const normalized = normalizeError(err);
+      toast.error(normalized.message || 'Gagal menyiapkan pesanan luar kota');
+      setIsSubmitting(false);
+    }
   };
 
   const handlePay = async () => {
@@ -195,10 +256,10 @@ export default function Checkout() {
     <div className="bg-[#f3ece0]">
       <section className="bg-[#1a110c] text-[#fbf7f0]">
         <div className="editorial-container py-12 md:py-16">
-          <p className="editorial-kicker text-[#e08b65]">
-            <span className="h-px w-7 bg-[#e08b65]" aria-hidden="true" />
-            Checkout Online · Midtrans
-          </p>
+            <p className="editorial-kicker text-[#e08b65]">
+              <span className="h-px w-7 bg-[#e08b65]" aria-hidden="true" />
+              {isOutOfTown ? 'Pengiriman Luar Kota · Konfirmasi WhatsApp' : 'Checkout Online · Midtrans'}
+            </p>
           <h1 className="mt-4 font-serif text-4xl font-medium leading-[0.96] tracking-[-0.04em] text-[#fbf7f0] md:text-5xl">
             Selesaikan <em className="font-normal italic text-[#e08b65]">pesananmu.</em>
           </h1>
@@ -290,6 +351,64 @@ export default function Checkout() {
 
           {isDelivery && (
             <div className="mt-5">
+              <fieldset>
+                <legend className="text-xs font-bold uppercase tracking-[0.12em] text-[#281a13]">Area pengiriman</legend>
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    onClick={() => setField('delivery_scope', 'local')}
+                    aria-pressed={!isOutOfTown}
+                    className={`border p-4 text-left transition ${!isOutOfTown ? 'border-[#b5532c] bg-[#fff8f3]' : 'border-[#ded2c1] hover:border-[#b5532c]'}`}
+                  >
+                    <span className="block text-sm font-bold text-[#281a13]">Dalam kota</span>
+                    <span className="mt-1 block text-xs leading-5 text-[#6b625b]">Himar Delivery lokal · ongkir flat {formatRupiah(DELIVERY_FEE)}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setField('delivery_scope', 'out_of_town')}
+                    aria-pressed={isOutOfTown}
+                    className={`border p-4 text-left transition ${isOutOfTown ? 'border-[#b5532c] bg-[#fff8f3]' : 'border-[#ded2c1] hover:border-[#b5532c]'}`}
+                  >
+                    <span className="block text-sm font-bold text-[#281a13]">Luar kota · Pulau Jawa</span>
+                    <span className="mt-1 block text-xs leading-5 text-[#6b625b]">Khusus Signature Coffee · minimal 6 menu · ongkir dikonfirmasi admin</span>
+                  </button>
+                </div>
+              </fieldset>
+
+              {isOutOfTown && (
+                <div className="mt-5 grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="delivery_province" className="text-xs font-bold uppercase tracking-[0.12em] text-[#281a13]">Provinsi tujuan</label>
+                    <select
+                      id="delivery_province"
+                      value={form.delivery_province}
+                      onChange={(event) => setField('delivery_province', event.target.value)}
+                      className={`mt-2 min-h-12 w-full border bg-[#fbf7f0] px-3 text-sm text-[#281a13] focus:outline-none ${fieldErrors.delivery_province ? 'border-[#b5532c]' : 'border-[#ded2c1] focus:border-[#b5532c]'}`}
+                    >
+                      <option value="">Pilih provinsi di Pulau Jawa</option>
+                      {OUT_OF_TOWN_PROVINCES.map((province) => <option key={province} value={province}>{province}</option>)}
+                    </select>
+                    {fieldErrors.delivery_province && <p className="mt-2 text-xs text-[#b5532c]">{fieldErrors.delivery_province}</p>}
+                  </div>
+                  <div>
+                    <label htmlFor="courier" className="text-xs font-bold uppercase tracking-[0.12em] text-[#281a13]">Kurir pilihan</label>
+                    <select
+                      id="courier"
+                      value={form.courier}
+                      onChange={(event) => setField('courier', event.target.value)}
+                      className={`mt-2 min-h-12 w-full border bg-[#fbf7f0] px-3 text-sm text-[#281a13] focus:outline-none ${fieldErrors.courier ? 'border-[#b5532c]' : 'border-[#ded2c1] focus:border-[#b5532c]'}`}
+                    >
+                      <option value="">Pilih kurir</option>
+                      {OUT_OF_TOWN_COURIERS.map((courier) => <option key={courier.value} value={courier.value}>{courier.label}</option>)}
+                    </select>
+                    {fieldErrors.courier && <p className="mt-2 text-xs text-[#b5532c]">{fieldErrors.courier}</p>}
+                  </div>
+                  <p className="border border-[#6f8f72]/30 bg-[#f2f6f2] p-4 text-xs leading-5 text-[#38533b] sm:col-span-2">
+                    Ongkir belum ditambahkan ke total. Admin akan mengecek tarif kurir dari alamat tujuan dan mengirim total akhir melalui WhatsApp sebelum pembayaran.
+                  </p>
+                </div>
+              )}
+
               <label htmlFor="delivery_address" className="text-xs font-bold uppercase tracking-[0.12em] text-[#281a13]">
                 <MapPin className="mr-1 inline h-4 w-4" aria-hidden="true" />
                 Alamat pengiriman
@@ -298,7 +417,7 @@ export default function Checkout() {
                 id="delivery_address"
                 value={form.delivery_address}
                 onChange={(e) => setField('delivery_address', e.target.value)}
-                placeholder="Nama jalan, nomor rumah, patokan, kelurahan/kecamatan (area Garut)"
+                placeholder={isOutOfTown ? 'Nama jalan, nomor rumah, kelurahan, kecamatan, kota/kabupaten, kode pos' : 'Nama jalan, nomor rumah, patokan, kelurahan/kecamatan (area Garut)'}
                 rows={3}
                 maxLength={250}
                 className={`mt-2 w-full resize-none border bg-transparent p-3 text-sm leading-6 text-[#281a13] placeholder:text-[#6b625b]/70 focus:outline-none ${
@@ -311,32 +430,41 @@ export default function Checkout() {
                 ) : <span />}
                 <span>{form.delivery_address.length}/250</span>
               </div>
+              {isOutOfTown && (
+                <div className={`mt-3 border p-3 text-xs leading-5 ${hasNonSignatureItems || signatureCount < 6 ? 'border-[#b5532c]/40 bg-[#fff8f3] text-[#873012]' : 'border-[#6f8f72]/30 bg-[#f2f6f2] text-[#38533b]'}`}>
+                  <p className="font-semibold">Signature di keranjang: {signatureCount}/6</p>
+                  {hasNonSignatureItems && <p>Hapus semua menu non-signature sebelum memilih pengiriman luar kota.</p>}
+                  {!hasNonSignatureItems && signatureCount < 6 && <p>Tambahkan {6 - signatureCount} menu Signature Coffee lagi. Rasa boleh dicampur.</p>}
+                  {fieldErrors.items && <p className="mt-1">{fieldErrors.items}</p>}
+                </div>
+              )}
 
-              {/* Titik lokasi: GPS perangkat atau tempel link Google Maps */}
+              {/* Pin lokasi interaktif; alamat tertulis tetap menjadi keterangan utama. */}
               <div className="mt-4 border border-dashed border-[#ded2c1] bg-[#faf6ef] p-4">
                 <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#281a13]">
-                  Titik lokasi (Google Maps)
+                  Titik lokasi pengiriman
                 </p>
                 <p className="mt-1 text-xs text-[#6b625b]">
-                  Bantu kurir menemukan titik tepatnya. Opsional, tapi sangat membantu.
+                  Pilih lokasi rumah di peta. Alamat tertulis tetap diperlukan sebagai petunjuk kurir.
                 </p>
-                <button
-                  type="button"
-                  onClick={handleSetMaps}
-                  disabled={geoStatus === 'loading'}
-                  className="mt-3 inline-flex items-center gap-2 border border-[#281a13] bg-[#281a13] px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-[#f5efe4] transition hover:opacity-90 disabled:opacity-60"
-                >
-                  <MapPin className="h-4 w-4" aria-hidden="true" />
-                  {geoStatus === 'loading' ? 'Mencari lokasi…' : 'Set di Google Maps'}
-                </button>
+                <div className="mt-4">
+                  <Suspense fallback={<div className="flex h-72 items-center justify-center bg-[#e6dac6] text-sm text-[#594d44]">Memuat peta lokasi…</div>}>
+                    <DeliveryLocationPicker
+                      position={deliveryPosition}
+                      onSelect={setDeliveryLocation}
+                      onLocate={handleLocateMe}
+                      locating={geoStatus === 'loading'}
+                    />
+                  </Suspense>
+                </div>
                 {geoStatus === 'error' && (
                   <p className="mt-2 text-xs text-[#b5532c]">
-                    Gagal mengambil lokasi GPS. Izinkan akses lokasi, atau tempel link Google Maps manual di bawah.
+                    Lokasi perangkat tidak tersedia. Pilih titik langsung pada peta atau izinkan akses lokasi.
                   </p>
                 )}
-                {form.delivery_map_url && (
+                {deliveryPosition && (
                   <p className="mt-2 text-xs text-[#6b625b]">
-                    Titik tersimpan —{' '}
+                    Pin tersimpan ({deliveryPosition[0].toFixed(6)}, {deliveryPosition[1].toFixed(6)}) —{' '}
                     <a
                       href={form.delivery_map_url}
                       target="_blank"
@@ -347,17 +475,6 @@ export default function Checkout() {
                     </a>
                   </p>
                 )}
-                <input
-                  type="url"
-                  value={form.delivery_map_url}
-                  onChange={(e) => {
-                    setGeoStatus('idle');
-                    setField('delivery_map_url', e.target.value);
-                  }}
-                  placeholder="atau tempel link Google Maps di sini"
-                  maxLength={500}
-                  className="mt-3 w-full border bg-transparent p-2.5 text-sm text-[#281a13] placeholder:text-[#6b625b]/70 focus:border-[#b5532c] focus:outline-none"
-                />
                 {fieldErrors.delivery_map_url && (
                   <p className="mt-1 text-xs text-[#b5532c]">{fieldErrors.delivery_map_url}</p>
                 )}
@@ -408,17 +525,29 @@ export default function Checkout() {
               <dt className="text-[#6b625b]">Subtotal</dt>
               <dd className="font-semibold text-[#281a13]">{formatRupiah(estimatedTotal)}</dd>
             </div>
-            <div className="flex justify-between">
-              <dt className="text-[#6b625b]">Ongkir {isDelivery ? '(Himar Delivery)' : '(pickup)'}</dt>
-              <dd className="font-semibold text-[#281a13]">{deliveryFee > 0 ? formatRupiah(deliveryFee) : 'Gratis'}</dd>
-            </div>
-            <div className="flex justify-between border-t border-[#ded2c1] pt-3 text-base">
-              <dt className="font-bold text-[#281a13]">Total bayar</dt>
-              <dd className="font-serif text-2xl text-[#b5532c]">{formatRupiah(grandTotal)}</dd>
-            </div>
+            {!isOutOfTown ? (
+              <>
+                <div className="flex justify-between">
+                  <dt className="text-[#6b625b]">Ongkir {isDelivery ? '(Himar Delivery)' : '(pickup)'}</dt>
+                  <dd className="font-semibold text-[#281a13]">{deliveryFee > 0 ? formatRupiah(deliveryFee) : 'Gratis'}</dd>
+                </div>
+                <div className="flex justify-between border-t border-[#ded2c1] pt-3 text-base">
+                  <dt className="font-bold text-[#281a13]">Total bayar</dt>
+                  <dd className="font-serif text-2xl text-[#b5532c]">{formatRupiah(grandTotal)}</dd>
+                </div>
+              </>
+            ) : (
+              <div className="border-t border-[#ded2c1] pt-3">
+                <div className="flex justify-between text-base">
+                  <dt className="font-bold text-[#281a13]">Subtotal produk</dt>
+                  <dd className="font-serif text-2xl text-[#b5532c]">{formatRupiah(estimatedTotal)}</dd>
+                </div>
+                <p className="mt-2 text-xs leading-5 text-[#6b625b]">Ongkir kurir belum termasuk. Total akhir dikonfirmasi admin lewat WhatsApp.</p>
+              </div>
+            )}
           </dl>
 
-          {isDelivery && deliveryShortage > 0 && (
+          {isDelivery && !isOutOfTown && deliveryShortage > 0 && (
             <div className="mt-5 flex items-start gap-3 border border-[#b5532c]/45 bg-[#fff8f3] p-4 text-xs leading-5 text-[#6b625b]">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#b5532c]" aria-hidden="true" />
               <p>
@@ -435,18 +564,37 @@ export default function Checkout() {
             </div>
           )}
 
-          <button
-            type="button"
-            onClick={handlePay}
-            disabled={isSubmitting || (isDelivery && deliveryShortage > 0)}
-            className="mt-6 inline-flex min-h-13 w-full items-center justify-center gap-2.5 bg-[#b5451d] px-6 text-xs font-bold uppercase tracking-[0.14em] text-[#fbf7f0] transition hover:bg-[#873012] disabled:cursor-not-allowed disabled:bg-[#594d44]"
-          >
-            <CreditCard className="h-4 w-4" aria-hidden="true" />
-            {isSubmitting ? 'Menyiapkan pembayaran…' : `Bayar ${formatRupiah(grandTotal)}`}
-          </button>
-          <p className="mt-3 text-center text-[0.68rem] leading-5 text-[#594d44]">
-            Pembayaran aman via Midtrans (QRIS, e-wallet, VA, kartu). Status pesanan hanya dianggap lunas setelah konfirmasi dari Midtrans.
-          </p>
+          {isOutOfTown ? (
+            <>
+              <button
+                type="button"
+                onClick={handleOutOfTownOrder}
+                disabled={isSubmitting || hasNonSignatureItems || signatureCount < 6}
+                className="mt-6 inline-flex min-h-13 w-full items-center justify-center gap-2.5 bg-[#b5451d] px-6 text-xs font-bold uppercase tracking-[0.14em] text-[#fbf7f0] transition hover:bg-[#873012] disabled:cursor-not-allowed disabled:bg-[#594d44]"
+              >
+                <Truck className="h-4 w-4" aria-hidden="true" />
+                {isSubmitting ? 'Menyiapkan pesanan…' : 'Kirim pesanan untuk konfirmasi ongkir'}
+              </button>
+              <p className="mt-3 text-center text-[0.68rem] leading-5 text-[#594d44]">
+                Pesanan akan dibuka di WhatsApp. Belum ada pembayaran sampai admin mengonfirmasi ongkir dan total akhir.
+              </p>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={handlePay}
+                disabled={isSubmitting || (isDelivery && deliveryShortage > 0)}
+                className="mt-6 inline-flex min-h-13 w-full items-center justify-center gap-2.5 bg-[#b5451d] px-6 text-xs font-bold uppercase tracking-[0.14em] text-[#fbf7f0] transition hover:bg-[#873012] disabled:cursor-not-allowed disabled:bg-[#594d44]"
+              >
+                <CreditCard className="h-4 w-4" aria-hidden="true" />
+                {isSubmitting ? 'Menyiapkan pembayaran…' : `Bayar ${formatRupiah(grandTotal)}`}
+              </button>
+              <p className="mt-3 text-center text-[0.68rem] leading-5 text-[#594d44]">
+                Pembayaran aman via Midtrans (QRIS, e-wallet, VA, kartu). Status pesanan hanya dianggap lunas setelah konfirmasi dari Midtrans.
+              </p>
+            </>
+          )}
         </section>
       </div>
       </div>

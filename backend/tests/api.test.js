@@ -244,6 +244,71 @@ describe('Orders WhatsApp Link Endpoint', () => {
     expect(res.body.success).toBe(false);
     expect(res.body.error.code).toBe('VALIDATION_ERROR');
   });
+
+  it('accepts Java out-of-town signature orders and confirms shipping manually', async () => {
+    const menusRes = await request(app).get('/api/v1/menus?category=Signature%20Coffee');
+    const signature = menusRes.body.data[0];
+    expect(signature).toBeDefined();
+
+    const res = await request(app)
+      .post('/api/v1/orders/whatsapp-link')
+      .send({
+        order_type: 'out_of_town',
+        items: [{ menu_id: signature.id, quantity: 6 }],
+        customer_name: 'Budi Santoso',
+        customer_phone: '081234567890',
+        delivery_address: 'Jl. Malioboro No. 1, Yogyakarta, 55213',
+        delivery_province: 'DI Yogyakarta',
+        courier: 'jne',
+      });
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.order_type).toBe('out_of_town');
+    expect(res.body.data.shipping_pending).toBe(true);
+    expect(res.body.data.text).toContain('minimum 6');
+    expect(res.body.data.text).toContain('Ongkir: mohon cek dan konfirmasi');
+    expect(res.body.data.text).toContain('total akhir');
+  });
+
+  it('rejects out-of-town orders with fewer than six signature items', async () => {
+    const menusRes = await request(app).get('/api/v1/menus?category=Signature%20Coffee');
+    const signature = menusRes.body.data[0];
+
+    const res = await request(app)
+      .post('/api/v1/orders/whatsapp-link')
+      .send({
+        order_type: 'out_of_town',
+        items: [{ menu_id: signature.id, quantity: 5 }],
+        customer_name: 'Budi Santoso',
+        customer_phone: '081234567890',
+        delivery_address: 'Jl. Malioboro No. 1, Yogyakarta, 55213',
+        delivery_province: 'DI Yogyakarta',
+        courier: 'jne',
+      });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.message).toContain('Minimal pemesanan luar kota');
+  });
+
+  it('rejects non-signature items for out-of-town orders', async () => {
+    const menusRes = await request(app).get('/api/v1/menus');
+    const americano = menusRes.body.data.find((menu) => menu.name === 'Americano');
+
+    const res = await request(app)
+      .post('/api/v1/orders/whatsapp-link')
+      .send({
+        order_type: 'out_of_town',
+        items: [{ menu_id: americano.id, quantity: 6 }],
+        customer_name: 'Budi Santoso',
+        customer_phone: '081234567890',
+        delivery_address: 'Jl. Malioboro No. 1, Yogyakarta, 55213',
+        delivery_province: 'DI Yogyakarta',
+        courier: 'jne',
+      });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.message).toContain('hanya tersedia untuk menu Signature Coffee');
+  });
 });
 
 describe('Chat Endpoint & Mock AI', () => {
