@@ -19,7 +19,11 @@ export default function MenuCard({ menu, onSelect }) {
           alt={`Foto ${menu.name}`}
           aspectRatio="h-full w-full"
           fallbackLabel="Foto menu belum tersedia"
-          className="h-full transition duration-700 ease-out group-hover:scale-[1.05]"
+          className="h-full transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.06]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#1a110c]/45 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"
         />
 
         {menu.is_featured && (
@@ -45,10 +49,10 @@ export default function MenuCard({ menu, onSelect }) {
               e.stopPropagation();
               onSelect(menu);
             }}
-            className="absolute bottom-4 right-4 inline-flex h-11 w-11 items-center justify-center bg-[#fbf7f0] text-[#1a110c] transition group-hover:bg-[#b5451d] group-hover:text-[#fbf7f0]"
+            className="absolute bottom-4 right-4 inline-flex h-11 w-11 items-center justify-center bg-[#fbf7f0] text-[#1a110c] shadow-sm transition-all duration-300 ease-[var(--ease-spring)] group-hover:scale-105 group-hover:bg-[#b5451d] group-hover:text-[#fbf7f0] active:scale-95"
             aria-label={`Tambah ${menu.name} ke pesanan`}
           >
-            <Plus className="h-4 w-4" aria-hidden="true" />
+            <Plus className="h-4 w-4 transition-transform duration-300 group-hover:rotate-90" aria-hidden="true" />
           </button>
         )}
       </div>

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X, Plus, Minus, ShoppingBag } from 'lucide-react';
 import ImageWithFallback from '../../components/ImageWithFallback.jsx';
+import { usePresence } from '../../components/Motion.jsx';
 import { formatRupiah } from '../../lib/format.js';
 import { getMenuImage } from '../../lib/media.js';
 import { useCart } from '../cart/CartContext.jsx';
@@ -9,9 +10,20 @@ export default function MenuDetailModal({ menu, onClose }) {
   const { addToCart } = useCart();
   const dialogRef = useRef(null);
   const closeButtonRef = useRef(null);
-  const variants = Array.isArray(menu?.variants) ? menu.variants : [];
-  const [selectedVariant, setSelectedVariant] = useState(variants.length > 0 ? variants[0] : null);
+  const [cachedMenu, setCachedMenu] = useState(menu);
+  const [selectedVariant, setSelectedVariant] = useState(null);
   const [quantity, setQuantity] = useState(1);
+
+  const { shouldRender, isEntered } = usePresence(Boolean(menu), 340);
+
+  useEffect(() => {
+    if (menu) {
+      setCachedMenu(menu);
+      const list = Array.isArray(menu.variants) ? menu.variants : [];
+      setSelectedVariant(list.length > 0 ? list[0] : null);
+      setQuantity(1);
+    }
+  }, [menu]);
 
   useEffect(() => {
     if (!menu) return undefined;
@@ -30,24 +42,40 @@ export default function MenuDetailModal({ menu, onClose }) {
     };
   }, [menu, onClose]);
 
-  if (!menu) return null;
+  const activeMenu = menu || cachedMenu;
+  if (!shouldRender || !activeMenu) return null;
 
+  const variants = Array.isArray(activeMenu.variants) ? activeMenu.variants : [];
   const extraPrice = selectedVariant?.extra_price || 0;
-  const unitPrice = menu.price + extraPrice;
+  const unitPrice = activeMenu.price + extraPrice;
   const totalPrice = unitPrice * quantity;
 
   const handleAddToCart = () => {
-    addToCart(menu, selectedVariant, quantity);
+    addToCart(activeMenu, selectedVariant, quantity);
     onClose();
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#281a13]/65 p-0 md:items-center md:p-6" role="presentation">
-      <button type="button" className="absolute inset-0 cursor-default" onClick={onClose} aria-label="Tutup detail menu" />
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center p-0 md:items-center md:p-6"
+      role="presentation"
+    >
+      <button
+        type="button"
+        className={`absolute inset-0 cursor-default bg-[#1a110c]/65 backdrop-blur-[3px] transition-opacity duration-300 ${
+          isEntered ? 'opacity-100' : 'opacity-0'
+        }`}
+        onClick={onClose}
+        aria-label="Tutup detail menu"
+      />
 
       <div
         ref={dialogRef}
-        className="relative z-10 grid max-h-[94dvh] w-full overflow-y-auto border border-[#1a110c]/20 bg-[#fbf7f0] shadow-[0_24px_70px_rgba(26,17,12,0.28)] md:max-w-4xl md:grid-cols-[0.95fr_1.05fr]"
+        className={`relative z-10 grid max-h-[94dvh] w-full overflow-y-auto border border-[#1a110c]/20 bg-[#fbf7f0] shadow-[0_24px_70px_rgba(26,17,12,0.28)] transition-all duration-350 ease-[var(--ease-out-expo)] md:max-w-4xl md:grid-cols-[0.95fr_1.05fr] ${
+          isEntered
+            ? 'translate-y-0 opacity-100 md:scale-100'
+            : 'translate-y-8 opacity-0 md:translate-y-5 md:scale-[0.96]'
+        }`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="menu-detail-title"
@@ -55,8 +83,8 @@ export default function MenuDetailModal({ menu, onClose }) {
       >
         <div className="image-frame min-h-[16rem] bg-[#e6dac6] md:min-h-full">
           <ImageWithFallback
-            src={getMenuImage(menu)}
-            alt={`Foto ${menu.name}`}
+            src={getMenuImage(activeMenu)}
+            alt={`Foto ${activeMenu.name}`}
             aspectRatio="h-full w-full"
             fallbackLabel="Foto menu belum tersedia"
             className="h-full"
@@ -65,7 +93,7 @@ export default function MenuDetailModal({ menu, onClose }) {
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
-            className="absolute right-4 top-4 inline-flex min-h-11 min-w-11 items-center justify-center bg-[#1a110c] text-[#fbf7f0] transition hover:bg-[#b5451d]"
+            className="absolute right-4 top-4 inline-flex min-h-11 min-w-11 items-center justify-center bg-[#1a110c] text-[#fbf7f0] transition-colors duration-200 hover:bg-[#b5451d]"
             aria-label="Tutup detail menu"
           >
             <X className="h-5 w-5" aria-hidden="true" />
@@ -75,17 +103,30 @@ export default function MenuDetailModal({ menu, onClose }) {
         <div className="flex min-h-0 flex-col">
           <div className="flex-1 space-y-8 overflow-y-auto p-6 md:p-10">
             <div>
-              <p className="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-[#38533b]">{menu.category}</p>
+              <p className="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-[#38533b]">
+                {activeMenu.category}
+              </p>
               <div className="mt-3 flex items-start justify-between gap-5">
-                <h2 id="menu-detail-title" className="max-w-md text-4xl font-medium leading-[0.95] text-[#1a110c] md:text-5xl">{menu.name}</h2>
-                <span className="pt-1 font-serif text-xl font-medium text-[#b5451d]">{formatRupiah(menu.price)}</span>
+                <h2
+                  id="menu-detail-title"
+                  className="max-w-md text-4xl font-medium leading-[0.95] text-[#1a110c] md:text-5xl"
+                >
+                  {activeMenu.name}
+                </h2>
+                <span className="pt-1 font-serif text-xl font-medium text-[#b5451d]">
+                  {formatRupiah(activeMenu.price)}
+                </span>
               </div>
-              {menu.description && <p className="mt-5 max-w-lg text-sm leading-7 text-[#594d44]">{menu.description}</p>}
+              {activeMenu.description && (
+                <p className="mt-5 max-w-lg text-sm leading-7 text-[#594d44]">{activeMenu.description}</p>
+              )}
             </div>
 
             {variants.length > 0 && (
               <fieldset>
-                <legend className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-[#281a13]">Pilih varian</legend>
+                <legend className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-[#1a110c]">
+                  Pilih varian
+                </legend>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {variants.map((variant) => {
                     const isSelected = selectedVariant?.name === variant.name;
@@ -94,13 +135,17 @@ export default function MenuDetailModal({ menu, onClose }) {
                         key={variant.name}
                         type="button"
                         onClick={() => setSelectedVariant(variant)}
-                        className={`flex min-h-12 items-center justify-between border px-4 text-left text-sm transition ${
-                          isSelected ? 'border-[#b5532c] bg-[#eee5d8] text-[#b5532c]' : 'border-[#ded2c1] text-[#281a13] hover:border-[#b5532c]'
+                        className={`flex min-h-12 items-center justify-between border px-4 text-left text-sm transition-all duration-200 active:scale-[0.98] ${
+                          isSelected
+                            ? 'border-[#b5451d] bg-[#e6dac6] font-semibold text-[#b5451d]'
+                            : 'border-[#d3c3ad] text-[#1a110c] hover:border-[#b5451d]'
                         }`}
                         aria-pressed={isSelected}
                       >
                         <span>{variant.name}</span>
-                        {variant.extra_price > 0 && <span className="text-xs text-[#6b625b]">+{formatRupiah(variant.extra_price)}</span>}
+                        {variant.extra_price > 0 && (
+                          <span className="text-xs text-[#594d44]">+{formatRupiah(variant.extra_price)}</span>
+                        )}
                       </button>
                     );
                   })}
@@ -109,41 +154,49 @@ export default function MenuDetailModal({ menu, onClose }) {
             )}
 
             <div>
-              <span className="mb-3 block text-xs font-bold uppercase tracking-[0.12em] text-[#281a13]">Jumlah</span>
+              <span className="mb-3 block text-xs font-bold uppercase tracking-[0.12em] text-[#1a110c]">
+                Jumlah
+              </span>
               <div className="flex items-center gap-5">
-                <div className="flex min-h-12 items-center border border-[#281a13]">
+                <div className="flex min-h-12 items-center border border-[#1a110c]">
                   <button
                     type="button"
                     onClick={() => setQuantity((value) => Math.max(1, value - 1))}
-                    className="inline-flex min-h-11 min-w-11 items-center justify-center text-[#281a13] transition hover:bg-[#eee5d8]"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center text-[#1a110c] transition-colors duration-200 hover:bg-[#e6dac6]"
                     aria-label="Kurangi jumlah"
                   >
                     <Minus className="h-4 w-4" aria-hidden="true" />
                   </button>
-                  <span className="min-w-10 text-center text-sm font-semibold" aria-live="polite">{quantity}</span>
+                  <span className="min-w-10 text-center text-sm font-semibold" aria-live="polite">
+                    {quantity}
+                  </span>
                   <button
                     type="button"
                     onClick={() => setQuantity((value) => Math.min(50, value + 1))}
-                    className="inline-flex min-h-11 min-w-11 items-center justify-center text-[#281a13] transition hover:bg-[#eee5d8]"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center text-[#1a110c] transition-colors duration-200 hover:bg-[#e6dac6]"
                     aria-label="Tambah jumlah"
                   >
                     <Plus className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
-                <p className="text-sm text-[#6b625b]">Total sementara <strong className="text-[#281a13]">{formatRupiah(totalPrice)}</strong></p>
+                <p className="text-sm text-[#594d44]">
+                  Total sementara <strong className="text-[#1a110c]">{formatRupiah(totalPrice)}</strong>
+                </p>
               </div>
             </div>
           </div>
 
           <div className="flex flex-col gap-4 border-t border-[#d3c3ad] bg-[#f3ece0] p-5 sm:flex-row sm:items-center sm:justify-between md:p-7">
             <div>
-              <p className="text-[0.65rem] font-bold uppercase tracking-[0.16em] text-[#594d44]">Total pesanan</p>
+              <p className="text-[0.65rem] font-bold uppercase tracking-[0.16em] text-[#594d44]">
+                Total pesanan
+              </p>
               <p className="mt-1 font-serif text-2xl font-medium text-[#b5451d]">{formatRupiah(totalPrice)}</p>
             </div>
             <button
               type="button"
               onClick={handleAddToCart}
-              className="inline-flex min-h-12 items-center justify-center gap-2.5 bg-[#b5451d] px-6 text-xs font-bold uppercase tracking-[0.14em] text-[#fbf7f0] transition hover:bg-[#873012]"
+              className="btn-editorial-primary inline-flex min-h-12 items-center justify-center gap-2.5 bg-[#b5451d] px-6 text-xs font-bold uppercase tracking-[0.14em] text-[#fbf7f0]"
             >
               <ShoppingBag className="h-4 w-4" aria-hidden="true" />
               Tambah ke pesanan

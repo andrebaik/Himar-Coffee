@@ -7,8 +7,8 @@ export default function MessageBubble({ message, onRetry, onClosePanel }) {
 
   if (message.sender === 'user') {
     return (
-      <div className="mb-4 flex justify-end">
-        <div className="max-w-[84%] bg-[#b5532c] px-4 py-3 text-sm leading-6 text-white whitespace-pre-wrap">
+      <div className="bubble-enter mb-4 flex justify-end">
+        <div className="max-w-[84%] bg-[#b5451d] px-4 py-3 text-sm leading-6 text-[#fbf7f0] whitespace-pre-wrap">
           {message.text}
         </div>
       </div>
@@ -17,14 +17,14 @@ export default function MessageBubble({ message, onRetry, onClosePanel }) {
 
   if (message.sender === 'error') {
     return (
-      <div className="mb-4 flex justify-start">
-        <div className="max-w-[88%] border-l-2 border-[#b5532c] bg-[#fff8f3] px-4 py-3 text-sm leading-6 text-[#281a13]">
+      <div className="bubble-enter mb-4 flex justify-start">
+        <div className="max-w-[88%] border-l-2 border-[#b5451d] bg-[#fff8f3] px-4 py-3 text-sm leading-6 text-[#1a110c]">
           <div className="flex items-start gap-3">
-            <AlertCircle className="mt-1 h-4 w-4 shrink-0 text-[#b5532c]" aria-hidden="true" />
+            <AlertCircle className="mt-1 h-4 w-4 shrink-0 text-[#b5451d]" aria-hidden="true" />
             <span className="whitespace-pre-wrap">{message.text}</span>
           </div>
           {message.retryText && (
-            <button type="button" onClick={() => onRetry(message.retryText)} className="mt-3 inline-flex min-h-11 items-center gap-2 border border-[#281a13] px-3 text-xs font-bold uppercase tracking-[0.08em] text-[#281a13] transition hover:bg-[#281a13] hover:text-white">
+            <button type="button" onClick={() => onRetry(message.retryText)} className="mt-3 inline-flex min-h-11 items-center gap-2 border border-[#1a110c] px-3 text-xs font-bold uppercase tracking-[0.08em] text-[#1a110c] transition hover:bg-[#1a110c] hover:text-[#fbf7f0]">
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
               Coba lagi
             </button>
@@ -35,12 +35,12 @@ export default function MessageBubble({ message, onRetry, onClosePanel }) {
   }
 
   return (
-    <div className="mb-4 flex items-start gap-3">
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center border border-[#4f6d52] text-[#4f6d52]">
+    <div className="bubble-enter mb-4 flex items-start gap-3">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center border border-[#38533b] text-[#38533b]">
         <Coffee className="h-4 w-4" aria-hidden="true" />
       </div>
       <div className="max-w-[88%] space-y-3">
-        <div className="border border-[#ded2c1] bg-[#fffdf8] px-4 py-3 text-sm leading-6 text-[#281a13] whitespace-pre-wrap">
+        <div className="border border-[#d3c3ad] bg-[#fbf7f0] px-4 py-3 text-sm leading-6 text-[#1a110c] whitespace-pre-wrap">
           {message.text}
         </div>
 

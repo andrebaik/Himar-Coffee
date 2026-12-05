@@ -10,7 +10,7 @@ export default function EventCard({ event, featured = false, compact = false }) 
 
   if (compact) {
     return (
-      <article className="grid gap-4 border-b border-[#d3c3ad] pb-6 sm:grid-cols-[8rem_1fr] sm:items-start">
+      <article className="grid gap-4 border-b border-[#d3c3ad] pb-6 transition-all duration-300 ease-[var(--ease-out-quart)] hover:pl-2 sm:grid-cols-[8rem_1fr] sm:items-start">
         <div className="border-l-2 border-[#b5451d] pl-3.5">
           <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-[#38533b]">
             {isPast ? 'Arsip' : 'Mendatang'}
@@ -32,7 +32,7 @@ export default function EventCard({ event, featured = false, compact = false }) 
 
   return (
     <article
-      className={`group overflow-hidden border border-[#1a110c]/15 bg-[#fbf7f0] ${
+      className={`group overflow-hidden border border-[#1a110c]/15 bg-[#fbf7f0] transition-all duration-500 ease-[var(--ease-out-quart)] hover:-translate-y-1 hover:border-[#1a110c]/30 hover:shadow-[0_20px_45px_rgba(26,17,12,0.09)] ${
         featured ? 'grid md:grid-cols-[1.2fr_0.8fr]' : 'flex flex-col'
       }`}
     >

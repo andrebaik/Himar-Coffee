@@ -8,6 +8,7 @@ import CategoryFilter from '../features/catalog/CategoryFilter.jsx';
 import { MenuCardSkeleton } from '../components/Skeleton.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import EmptyState from '../components/EmptyState.jsx';
+import { Reveal } from '../components/Motion.jsx';
 
 export default function Menu() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -87,7 +88,7 @@ export default function Menu() {
         </div>
 
         <div className="editorial-container grid gap-8 py-14 md:py-20 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
-          <div>
+          <Reveal variant="up">
             <p className="editorial-kicker text-[#e08b65]">
               <span className="h-px w-7 bg-[#e08b65]" aria-hidden="true" />
               Daftar Sajian
@@ -96,16 +97,16 @@ export default function Menu() {
               Minuman untuk pagi, sore, dan{' '}
               <em className="font-normal italic text-[#e08b65]">percakapan panjang.</em>
             </h1>
-          </div>
+          </Reveal>
 
-          <div className="space-y-4 border-t border-[#f3ece0]/15 pt-6 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+          <Reveal variant="up" delay={120} className="space-y-4 border-t border-[#f3ece0]/15 pt-6 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
             <p className="text-sm leading-7 text-[#f3ece0]/72">
               Klik foto menu untuk memilih varian Hot atau Cold. Harga dasar tertera di katalog; tambahan varian dan total final dihitung otomatis saat checkout.
             </p>
             <p className="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-[#e08b65]">
               {loading ? 'Memuat koleksi…' : `${menus.length} menu ditampilkan`}
             </p>
-          </div>
+          </Reveal>
         </div>
       </section>
 
@@ -192,9 +193,18 @@ export default function Menu() {
                 }
               />
             ) : (
-              <div className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-                {menus.map((menu) => (
-                  <MenuCard key={menu.id} menu={menu} onSelect={setSelectedMenu} />
+              <div
+                key={`${selectedCategory}-${debouncedQuery}`}
+                className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3"
+              >
+                {menus.map((menu, idx) => (
+                  <div
+                    key={menu.id}
+                    className="card-cascade"
+                    style={{ '--stagger-delay': `${Math.min(idx, 11) * 45}ms` }}
+                  >
+                    <MenuCard menu={menu} onSelect={setSelectedMenu} />
+                  </div>
                 ))}
               </div>
             )}
@@ -202,7 +212,7 @@ export default function Menu() {
         </div>
       </section>
 
-      {selectedMenu && <MenuDetailModal menu={selectedMenu} onClose={() => setSelectedMenu(null)} />}
+      <MenuDetailModal menu={selectedMenu} onClose={() => setSelectedMenu(null)} />
     </div>
   );
 }

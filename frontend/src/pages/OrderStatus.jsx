@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { CheckCircle2, XCircle, Clock, MapPin, Store, RefreshCw, ReceiptText, Coffee, Truck, PackageCheck } from 'lucide-react';
 import { getOrderStatus } from '../api/orders.js';
 import { formatRupiah } from '../lib/format.js';
+import { Reveal } from '../components/Motion.jsx';
 import toast from 'react-hot-toast';
 
 const POLL_INTERVAL_MS = 3000;
@@ -179,6 +180,7 @@ export default function OrderStatus() {
       </section>
 
       <div className="mx-auto max-w-4xl px-5 py-10 md:py-14">
+      <Reveal variant="up">
       <div className={`border p-5 md:p-6 ${meta.tone}`} role="status" aria-live="polite">
         <div className="flex items-center gap-3.5">
           <StatusIcon className="h-6 w-6 shrink-0" aria-hidden="true" />
@@ -187,8 +189,10 @@ export default function OrderStatus() {
           </p>
         </div>
       </div>
+      </Reveal>
 
       {isPaid && (
+        <Reveal variant="up" delay={90}>
         <section
           aria-label="Progres pemenuhan pesanan"
           className="mt-6 border border-[#ded2c1] bg-[#fffdf8] p-6 md:p-8"
@@ -213,9 +217,9 @@ export default function OrderStatus() {
               return (
                 <li
                   key={step.key}
-                  className={`border p-4 transition ${
+                  className={`border p-4 transition-all duration-500 ease-[var(--ease-out-expo)] ${
                     isCurrent
-                      ? 'border-[#b5532c] bg-[#fff8f3]'
+                      ? 'border-[#b5532c] bg-[#fff8f3] shadow-xs'
                       : isDone
                         ? 'border-[#6f8f72]/60 bg-[#f2f6f2]'
                         : 'border-[#ded2c1] bg-transparent opacity-60'
@@ -245,8 +249,10 @@ export default function OrderStatus() {
             })}
           </ol>
         </section>
+        </Reveal>
       )}
 
+      <Reveal variant="up" delay={160}>
       <section aria-label="Detail pesanan" className="mt-8 border border-[#ded2c1] bg-[#fffdf8] p-6 md:p-8">
         <h2 className="flex items-center gap-2 font-serif text-2xl text-[#281a13]">
           <ReceiptText className="h-5 w-5 text-[#b5532c]" aria-hidden="true" />
@@ -325,6 +331,7 @@ export default function OrderStatus() {
           {order.note && <p className="sm:col-span-2">Catatan: {order.note}</p>}
         </div>
       </section>
+      </Reveal>
 
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
         <button

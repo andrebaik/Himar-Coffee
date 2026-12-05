@@ -19,10 +19,10 @@ export default function EditorialFeature({
 
   return (
     <article
-      className={`group grid overflow-hidden border ${
+      className={`group grid overflow-hidden border transition-all duration-500 ease-[var(--ease-out-quart)] hover:-translate-y-1 hover:shadow-[0_22px_50px_rgba(26,17,12,0.1)] ${
         isDark
           ? 'border-[#f3ece0]/15 bg-[#1a110c] text-[#fbf7f0]'
-          : 'border-[#1a110c]/15 bg-[#fbf7f0] text-[#1a110c]'
+          : 'border-[#1a110c]/15 bg-[#fbf7f0] text-[#1a110c] hover:border-[#1a110c]/30'
       } ${reverse ? 'md:grid-cols-[0.92fr_1.35fr]' : 'md:grid-cols-[1.35fr_0.92fr]'}`}
     >
       <div
@@ -35,7 +35,7 @@ export default function EditorialFeature({
           src={imageSrc}
           alt={imageAlt || title}
           aspectRatio="aspect-[4/3] md:aspect-auto md:h-full"
-          className="h-full transition duration-700 ease-out group-hover:scale-[1.03]"
+          className="h-full transition-transform duration-1000 ease-[var(--ease-out-expo)] group-hover:scale-[1.045]"
         />
         <span
           className={`absolute left-0 top-6 px-4 py-1.5 text-[0.65rem] font-bold uppercase tracking-[0.2em] ${
@@ -105,14 +105,14 @@ export default function EditorialFeature({
           <button
             type="button"
             onClick={onAction}
-            className={`inline-flex min-h-11 items-center gap-2.5 border-b pb-1.5 text-xs font-bold uppercase tracking-[0.16em] transition hover:gap-4 ${
+            className={`inline-flex min-h-11 items-center gap-2.5 border-b pb-1.5 text-xs font-bold uppercase tracking-[0.16em] transition-all duration-300 ease-[var(--ease-out-quart)] hover:gap-4 ${
               isDark
                 ? 'border-[#e08b65] text-[#fbf7f0] hover:text-[#e08b65]'
                 : 'border-[#1a110c] text-[#1a110c] hover:border-[#b5451d] hover:text-[#b5451d]'
             }`}
           >
             {actionLabel}
-            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" aria-hidden="true" />
           </button>
         </div>
       </div>

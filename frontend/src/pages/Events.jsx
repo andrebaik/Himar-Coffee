@@ -5,6 +5,7 @@ import EventCard from '../features/events/EventCard.jsx';
 import { EventCardSkeleton } from '../components/Skeleton.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import EmptyState from '../components/EmptyState.jsx';
+import { Reveal } from '../components/Motion.jsx';
 
 export default function Events() {
   const [scope, setScope] = useState('upcoming');
@@ -41,7 +42,7 @@ export default function Events() {
         </div>
 
         <div className="editorial-container grid gap-8 py-14 md:py-20 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
-          <div>
+          <Reveal variant="up">
             <p className="editorial-kicker text-[#e08b65]">
               <span className="h-px w-7 bg-[#e08b65]" aria-hidden="true" />
               Agenda Himar
@@ -50,11 +51,13 @@ export default function Events() {
               Pertemuan kecil yang membuat kedai terasa{' '}
               <em className="font-normal italic text-[#e08b65]">lebih dekat.</em>
             </h1>
-          </div>
+          </Reveal>
 
-          <p className="border-t border-[#f3ece0]/15 pt-6 text-sm leading-7 text-[#f3ece0]/72 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
-            Dari panggung akustik sore sampai sesi seduh bareng komunitas kopi Garut. Simpan jadwal yang ingin kamu datangi bersama teman.
-          </p>
+          <Reveal variant="up" delay={120}>
+            <p className="border-t border-[#f3ece0]/15 pt-6 text-sm leading-7 text-[#f3ece0]/72 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+              Dari panggung akustik sore sampai sesi seduh bareng komunitas kopi Garut. Simpan jadwal yang ingin kamu datangi bersama teman.
+            </p>
+          </Reveal>
         </div>
       </section>
 
@@ -70,10 +73,10 @@ export default function Events() {
               role="tab"
               aria-selected={scope === 'upcoming'}
               onClick={() => setScope('upcoming')}
-              className={`inline-flex min-h-11 items-center gap-2.5 border px-5 text-[0.7rem] font-bold uppercase tracking-[0.14em] transition ${
+              className={`inline-flex min-h-11 items-center gap-2.5 border px-5 text-[0.7rem] font-bold uppercase tracking-[0.14em] transition-all duration-300 ease-[var(--ease-out-quart)] active:scale-[0.97] ${
                 scope === 'upcoming'
-                  ? 'border-[#1a110c] bg-[#1a110c] text-[#fbf7f0]'
-                  : 'border-[#d3c3ad] bg-[#fbf7f0] text-[#594d44] hover:border-[#1a110c] hover:text-[#1a110c]'
+                  ? 'border-[#1a110c] bg-[#1a110c] text-[#fbf7f0] shadow-[0_8px_20px_rgba(26,17,12,0.14)]'
+                  : 'border-[#d3c3ad] bg-[#fbf7f0] text-[#594d44] hover:-translate-y-0.5 hover:border-[#1a110c] hover:text-[#1a110c]'
               }`}
             >
               <Clock3 className="h-4 w-4" aria-hidden="true" />
@@ -84,10 +87,10 @@ export default function Events() {
               role="tab"
               aria-selected={scope === 'past'}
               onClick={() => setScope('past')}
-              className={`inline-flex min-h-11 items-center gap-2.5 border px-5 text-[0.7rem] font-bold uppercase tracking-[0.14em] transition ${
+              className={`inline-flex min-h-11 items-center gap-2.5 border px-5 text-[0.7rem] font-bold uppercase tracking-[0.14em] transition-all duration-300 ease-[var(--ease-out-quart)] active:scale-[0.97] ${
                 scope === 'past'
-                  ? 'border-[#1a110c] bg-[#1a110c] text-[#fbf7f0]'
-                  : 'border-[#d3c3ad] bg-[#fbf7f0] text-[#594d44] hover:border-[#1a110c] hover:text-[#1a110c]'
+                  ? 'border-[#1a110c] bg-[#1a110c] text-[#fbf7f0] shadow-[0_8px_20px_rgba(26,17,12,0.14)]'
+                  : 'border-[#d3c3ad] bg-[#fbf7f0] text-[#594d44] hover:-translate-y-0.5 hover:border-[#1a110c] hover:text-[#1a110c]'
               }`}
             >
               <History className="h-4 w-4" aria-hidden="true" />
@@ -114,12 +117,20 @@ export default function Events() {
                 }
               />
             ) : (
-              <div className="grid gap-12">
-                <EventCard event={events[0]} featured />
+              <div key={scope} className="grid gap-12">
+                <div className="card-cascade">
+                  <EventCard event={events[0]} featured />
+                </div>
                 {events.length > 1 && (
                   <div className="grid gap-8 md:grid-cols-2">
-                    {events.slice(1).map((event) => (
-                      <EventCard key={event.id} event={event} />
+                    {events.slice(1).map((event, idx) => (
+                      <div
+                        key={event.id}
+                        className="card-cascade"
+                        style={{ '--stagger-delay': `${(idx + 1) * 70}ms` }}
+                      >
+                        <EventCard event={event} />
+                      </div>
                     ))}
                   </div>
                 )}

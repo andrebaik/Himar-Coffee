@@ -6,6 +6,7 @@ import SectionIntro from '../components/SectionIntro.jsx';
 import EditorialFeature from '../components/EditorialFeature.jsx';
 import VisitPanel from '../components/VisitPanel.jsx';
 import ImageWithFallback from '../components/ImageWithFallback.jsx';
+import { EditorialMarquee, Reveal } from '../components/Motion.jsx';
 import MenuDetailModal from '../features/catalog/MenuDetailModal.jsx';
 import EventCard from '../features/events/EventCard.jsx';
 import { MenuCardSkeleton, EventCardSkeleton } from '../components/Skeleton.jsx';
@@ -176,8 +177,13 @@ export default function Home() {
   return (
     <div>
       {/* 1. COVER SPREAD HERO — Deep Espresso Magazine Masthead */}
-      <section className="bg-[#1a110c] text-[#fbf7f0]">
-        <div className="border-b border-[#f3ece0]/15">
+      <section className="relative overflow-hidden bg-[#1a110c] text-[#fbf7f0]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-24 -top-24 h-[34rem] w-[34rem] rounded-full bg-[#b5451d]/18 blur-3xl"
+        />
+
+        <div className="relative border-b border-[#f3ece0]/15">
           <div className="editorial-container flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3.5 text-[0.65rem] font-bold uppercase tracking-[0.2em] text-[#f3ece0]/62">
             <span>Tarogong Kidul · Garut</span>
             <span className="hidden md:inline">7°12′S 107°54′E · Jl. Patriot No. 12</span>
@@ -185,44 +191,50 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="editorial-container grid gap-12 py-12 md:py-16 lg:grid-cols-[1.06fr_0.94fr] lg:items-stretch lg:gap-16 lg:py-20">
+        <div className="editorial-container relative grid gap-12 py-12 md:py-16 lg:grid-cols-[1.06fr_0.94fr] lg:items-stretch lg:gap-16 lg:py-20">
           <div className="flex flex-col justify-between gap-12 py-2 lg:py-6">
             <div className="space-y-8">
-              <p className="editorial-kicker text-[#e08b65]">
-                <span className="h-px w-8 bg-[#e08b65]" aria-hidden="true" />
-                Edisi Kedai Kopi Priangan
-              </p>
+              <Reveal variant="up" delay={40}>
+                <p className="editorial-kicker text-[#e08b65]">
+                  <span className="h-px w-8 bg-[#e08b65]" aria-hidden="true" />
+                  Edisi Kedai Kopi Priangan
+                </p>
+              </Reveal>
 
-              <h1 className="max-w-[12ch] font-serif text-[clamp(3.1rem,7.2vw,6.4rem)] font-medium leading-[0.91] tracking-[-0.045em] text-[#fbf7f0]">
-                Kopi pelan untuk{' '}
-                <em className="font-normal italic text-[#e08b65]">sore di Garut.</em>
-              </h1>
+              <Reveal variant="up" delay={110}>
+                <h1 className="max-w-[12ch] font-serif text-[clamp(3.1rem,7.2vw,6.4rem)] font-medium leading-[0.91] tracking-[-0.045em] text-[#fbf7f0]">
+                  Kopi pelan untuk{' '}
+                  <em className="font-normal italic text-[#e08b65]">sore di Garut.</em>
+                </h1>
+              </Reveal>
 
-              <p className="max-w-md text-base leading-8 text-[#f3ece0]/72 md:text-lg">
-                Racikan kopi signature, makanan hangat, dan ruang duduk yang tenang di jantung Tarogong Kidul — nikmati di meja bar atau pesan langsung dari ponsel.
-              </p>
+              <Reveal variant="up" delay={190}>
+                <p className="max-w-md text-base leading-8 text-[#f3ece0]/72 md:text-lg">
+                  Racikan kopi signature, makanan hangat, dan ruang duduk yang tenang di jantung Tarogong Kidul — nikmati di meja bar atau pesan langsung dari ponsel.
+                </p>
+              </Reveal>
             </div>
 
             <div className="space-y-10">
-              <div className="flex flex-wrap items-center gap-5">
+              <Reveal variant="up" delay={260} className="flex flex-wrap items-center gap-5">
                 <Link
                   to="/menu"
-                  className="inline-flex min-h-13 items-center gap-3 bg-[#b5451d] px-7 text-xs font-bold uppercase tracking-[0.16em] text-[#fbf7f0] transition hover:bg-[#cf5326]"
+                  className="btn-editorial-primary group inline-flex min-h-13 items-center gap-3 bg-[#b5451d] px-7 text-xs font-bold uppercase tracking-[0.16em] text-[#fbf7f0] hover:bg-[#cf5326]"
                 >
                   Lihat Katalog &amp; Pesan
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
                 </Link>
                 <button
                   type="button"
                   onClick={openChat}
-                  className="inline-flex min-h-13 items-center gap-2.5 border-b border-[#f3ece0]/45 pb-1 text-xs font-bold uppercase tracking-[0.16em] text-[#fbf7f0] transition hover:border-[#e08b65] hover:text-[#e08b65]"
+                  className="group inline-flex min-h-13 items-center gap-2.5 border-b border-[#f3ece0]/45 pb-1 text-xs font-bold uppercase tracking-[0.16em] text-[#fbf7f0] transition-colors duration-300 hover:border-[#e08b65] hover:text-[#e08b65]"
                 >
                   Tanya Barista AI
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
                 </button>
-              </div>
+              </Reveal>
 
-              <div className="grid grid-cols-2 gap-6 border-t border-[#f3ece0]/15 pt-6 sm:grid-cols-3">
+              <Reveal variant="up" delay={340} className="grid grid-cols-2 gap-6 border-t border-[#f3ece0]/15 pt-6 sm:grid-cols-3">
                 <div>
                   <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-[#f3ece0]/45">
                     Koleksi
@@ -241,32 +253,41 @@ export default function Home() {
                   </p>
                   <p className="mt-1.5 font-serif text-xl text-[#e08b65]">Himar Delivery</p>
                 </div>
-              </div>
+              </Reveal>
             </div>
           </div>
 
-          <figure className="relative flex flex-col border border-[#f3ece0]/15 bg-[#241812]">
-            <div className="image-frame min-h-[25rem] flex-1 lg:min-h-[38rem]">
-              <ImageWithFallback
-                src={heroImage}
-                alt="Suasana seduh kopi hangat di Himar Coffee Garut"
-                aspectRatio="aspect-[4/5] lg:aspect-auto lg:h-full"
-                fallbackLabel="Ruang Seduh Himar Coffee Garut"
-                className="h-full"
-              />
-            </div>
-            <figcaption className="flex items-center justify-between gap-4 border-t border-[#f3ece0]/15 px-5 py-3.5 text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-[#f3ece0]/62">
-              <span>Fig. 01 — Ruang Seduh Himar</span>
-              <span>Tarogong Kidul, Garut</span>
-            </figcaption>
-          </figure>
+          <Reveal variant="scale" delay={140} className="flex flex-col">
+            <figure className="group relative flex flex-1 flex-col border border-[#f3ece0]/15 bg-[#241812]">
+              <div className="image-frame min-h-[25rem] flex-1 lg:min-h-[38rem]">
+                <ImageWithFallback
+                  src={heroImage}
+                  alt="Suasana seduh kopi hangat di Himar Coffee Garut"
+                  aspectRatio="aspect-[4/5] lg:aspect-auto lg:h-full"
+                  fallbackLabel="Ruang Seduh Himar Coffee Garut"
+                  className="h-full transition-transform duration-1000 ease-[var(--ease-out-expo)] group-hover:scale-[1.03]"
+                />
+                <div className="absolute left-4 top-4 inline-flex items-center gap-2 border border-[#fbf7f0]/20 bg-[#1a110c]/80 px-3.5 py-2 text-[0.62rem] font-bold uppercase tracking-[0.16em] text-[#fbf7f0] backdrop-blur-md">
+                  <span className="h-2 w-2 rounded-full bg-[#6f8f72] animate-pulse" aria-hidden="true" />
+                  Sedang Menyeduh · 10.00–22.00 WIB
+                </div>
+              </div>
+              <figcaption className="flex items-center justify-between gap-4 border-t border-[#f3ece0]/15 px-5 py-3.5 text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-[#f3ece0]/62">
+                <span>Fig. 01 — Ruang Seduh Himar</span>
+                <span>Tarogong Kidul, Garut</span>
+              </figcaption>
+            </figure>
+          </Reveal>
         </div>
       </section>
+
+      {/* EDITORIAL TICKER MARQUEE */}
+      <EditorialMarquee tone="dark" />
 
       {/* 2. EDITORIAL MANIFESTO — Identitas Lokal Garut */}
       <section className="border-b border-[#d3c3ad] bg-[#f3ece0] py-20 md:py-28">
         <div className="editorial-container grid gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-3">
+          <Reveal variant="up" className="lg:col-span-3">
             <p className="editorial-kicker text-[#38533b]">
               <span className="h-px w-6 bg-[#38533b]" aria-hidden="true" />
               Catatan Kedai
@@ -276,28 +297,30 @@ export default function Home() {
               Tarogong Kidul, Kab. Garut<br />
               Jawa Barat
             </p>
-          </div>
+          </Reveal>
 
-          <div className="lg:col-span-9">
+          <Reveal variant="up" delay={120} className="lg:col-span-9">
             <p className="max-w-4xl font-serif text-2xl font-normal leading-[1.22] tracking-[-0.025em] text-[#1a110c] sm:text-3xl md:text-[2.65rem] md:leading-[1.14]">
               Di antara sejuknya angin sore Garut dan obrolan yang tak perlu terburu-buru, setiap cangkir di Himar diracik segar — dari{' '}
               <em className="italic text-[#b5451d]">The Lost Sheep</em> yang cerah sampai{' '}
               <em className="italic text-[#b5451d]">Merry Gloss</em> yang hangat.
             </p>
-          </div>
+          </Reveal>
         </div>
       </section>
 
       {/* 3. DUA GELAS SIGNATURE — Asymmetric Editorial Spreads */}
       <section className="section-space bg-[#f3ece0]">
         <div className="editorial-container">
-          <SectionIntro
-            eyebrow="Pilihan Utama Barista"
-            title="Dua gelas yang jadi wajah Himar."
-            description="Racikan signature khas kami. Dalam layanan Himar Delivery, setiap menu Signature Coffee dihitung 2× untuk memenuhi syarat minimum pesanan."
-            linkLabel="Buka seluruh katalog"
-            linkTo="/menu"
-          />
+          <Reveal variant="up">
+            <SectionIntro
+              eyebrow="Pilihan Utama Barista"
+              title="Dua gelas yang jadi wajah Himar."
+              description="Racikan signature khas kami. Dalam layanan Himar Delivery, setiap menu Signature Coffee dihitung 2× untuk memenuhi syarat minimum pesanan."
+              linkLabel="Buka seluruh katalog"
+              linkTo="/menu"
+            />
+          </Reveal>
 
           <div className="mt-14 space-y-8">
             {menuError ? (
@@ -315,23 +338,24 @@ export default function Home() {
               />
             ) : (
               featuredPair.map((menu, index) => (
-                <EditorialFeature
-                  key={menu.id}
-                  indexLabel={`0${index + 1} / SIGNATURE`}
-                  label={menu.category}
-                  title={menu.name}
-                  description={
-                    menu.description ||
-                    'Racikan khas Himar Coffee Garut yang dibuat segar untuk dinikmati pelan.'
-                  }
-                  meta={formatRupiah(menu.price)}
-                  imageSrc={menu.image_url || signatureImages[index]}
-                  imageAlt={`Foto menu ${menu.name}`}
-                  actionLabel="Pesan menu ini"
-                  onAction={() => setSelectedMenu(menu)}
-                  reverse={index === 1}
-                  tone={index === 1 ? 'dark' : 'paper'}
-                />
+                <Reveal key={menu.id} variant="up" delay={index * 110}>
+                  <EditorialFeature
+                    indexLabel={`0${index + 1} / SIGNATURE`}
+                    label={menu.category}
+                    title={menu.name}
+                    description={
+                      menu.description ||
+                      'Racikan khas Himar Coffee Garut yang dibuat segar untuk dinikmati pelan.'
+                    }
+                    meta={formatRupiah(menu.price)}
+                    imageSrc={menu.image_url || signatureImages[index]}
+                    imageAlt={`Foto menu ${menu.name}`}
+                    actionLabel="Pesan menu ini"
+                    onAction={() => setSelectedMenu(menu)}
+                    reverse={index === 1}
+                    tone={index === 1 ? 'dark' : 'paper'}
+                  />
+                </Reveal>
               ))
             )}
           </div>
@@ -342,70 +366,78 @@ export default function Home() {
       {galleryMenus.length > 0 && (
         <section className="border-t border-[#d3c3ad] bg-[#fbf7f0] py-20 md:py-28">
           <div className="editorial-container">
-            <SectionIntro
-              eyebrow="Paling Sering Dipesan"
-              title="Favorit dari meja bar hari ini."
-              description="Klik foto untuk melihat detail varian Hot/Cold dan tambahkan langsung ke pesananmu."
-              linkLabel="Lihat semua 74 menu"
-              linkTo="/menu"
-            />
+            <Reveal variant="up">
+              <SectionIntro
+                eyebrow="Paling Sering Dipesan"
+                title="Favorit dari meja bar hari ini."
+                description="Klik foto untuk melihat detail varian Hot/Cold dan tambahkan langsung ke pesananmu."
+                linkLabel="Lihat semua 74 menu"
+                linkTo="/menu"
+              />
+            </Reveal>
 
             <div className="mt-14 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-              {galleryMenus.map((menu) => (
-                <article key={menu.id} className="group flex flex-col">
-                  <div
-                    onClick={() => setSelectedMenu(menu)}
-                    className="image-frame aspect-[4/5] cursor-pointer bg-[#e6dac6]"
-                  >
-                    <ImageWithFallback
-                      src={getMenuImage(menu)}
-                      alt={`Foto ${menu.name}`}
-                      aspectRatio="h-full w-full"
-                      fallbackLabel={menu.name}
-                      className="h-full transition duration-700 ease-out group-hover:scale-[1.05]"
-                    />
-                    {menu.isBestSeller && (
-                      <span className="absolute left-0 top-4 bg-[#1a110c] px-3 py-1 text-[0.6rem] font-bold uppercase tracking-[0.18em] text-[#fbf7f0]">
-                        Terlaris
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedMenu(menu);
-                      }}
-                      className="absolute bottom-4 right-4 inline-flex h-11 w-11 items-center justify-center bg-[#fbf7f0] text-[#1a110c] transition group-hover:bg-[#b5451d] group-hover:text-[#fbf7f0]"
-                      aria-label={`Tambah ${menu.name} ke pesanan`}
+              {galleryMenus.map((menu, idx) => (
+                <Reveal key={menu.id} variant="up" delay={idx * 70}>
+                  <article className="group flex flex-col">
+                    <div
+                      onClick={() => setSelectedMenu(menu)}
+                      className="image-frame aspect-[4/5] cursor-pointer bg-[#e6dac6]"
                     >
-                      <Plus className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                  </div>
-
-                  <div className="mt-5 flex items-baseline justify-between gap-4 border-b border-[#d3c3ad] pb-4">
-                    <div className="min-w-0">
-                      <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-[#38533b]">
-                        {menu.category}
-                      </p>
+                      <ImageWithFallback
+                        src={getMenuImage(menu)}
+                        alt={`Foto ${menu.name}`}
+                        aspectRatio="h-full w-full"
+                        fallbackLabel={menu.name}
+                        className="h-full transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.06]"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#1a110c]/45 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                      />
+                      {menu.isBestSeller && (
+                        <span className="absolute left-0 top-4 bg-[#1a110c] px-3 py-1 text-[0.6rem] font-bold uppercase tracking-[0.18em] text-[#fbf7f0]">
+                          Terlaris
+                        </span>
+                      )}
                       <button
                         type="button"
-                        onClick={() => setSelectedMenu(menu)}
-                        className="mt-1.5 text-left font-serif text-2xl font-medium leading-tight text-[#1a110c] transition hover:text-[#b5451d]"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedMenu(menu);
+                        }}
+                        className="absolute bottom-4 right-4 inline-flex h-11 w-11 items-center justify-center bg-[#fbf7f0] text-[#1a110c] shadow-sm transition-all duration-300 ease-[var(--ease-spring)] group-hover:scale-105 group-hover:bg-[#b5451d] group-hover:text-[#fbf7f0] active:scale-95"
+                        aria-label={`Tambah ${menu.name} ke pesanan`}
                       >
-                        {menu.name}
+                        <Plus className="h-4 w-4 transition-transform duration-300 group-hover:rotate-90" aria-hidden="true" />
                       </button>
                     </div>
-                    <span className="shrink-0 font-serif text-lg font-medium text-[#b5451d]">
-                      {formatRupiah(menu.price)}
-                    </span>
-                  </div>
 
-                  {menu.description && (
-                    <p className="mt-3 line-clamp-2 text-sm leading-6 text-[#594d44]">
-                      {menu.description}
-                    </p>
-                  )}
-                </article>
+                    <div className="mt-5 flex items-baseline justify-between gap-4 border-b border-[#d3c3ad] pb-4">
+                      <div className="min-w-0">
+                        <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-[#38533b]">
+                          {menu.category}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedMenu(menu)}
+                          className="mt-1.5 text-left font-serif text-2xl font-medium leading-tight text-[#1a110c] transition-colors duration-300 hover:text-[#b5451d]"
+                        >
+                          {menu.name}
+                        </button>
+                      </div>
+                      <span className="shrink-0 font-serif text-lg font-medium text-[#b5451d]">
+                        {formatRupiah(menu.price)}
+                      </span>
+                    </div>
+
+                    {menu.description && (
+                      <p className="mt-3 line-clamp-2 text-sm leading-6 text-[#594d44]">
+                        {menu.description}
+                      </p>
+                    )}
+                  </article>
+                </Reveal>
               ))}
             </div>
           </div>
@@ -415,7 +447,7 @@ export default function Home() {
       {/* 5. CARA PESAN & HIMAR DELIVERY — High-Contrast Architectural Index */}
       <section className="bg-[#1a110c] py-20 text-[#fbf7f0] md:py-28">
         <div className="editorial-container">
-          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <Reveal variant="up" className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>
               <p className="editorial-kicker text-[#e08b65]">
                 <span className="h-px w-7 bg-[#e08b65]" aria-hidden="true" />
@@ -428,18 +460,23 @@ export default function Home() {
             </div>
             <Link
               to="/menu"
-              className="inline-flex min-h-11 w-fit items-center gap-3 border-b border-[#e08b65] pb-1.5 text-xs font-bold uppercase tracking-[0.16em] text-[#fbf7f0] transition hover:gap-4 hover:text-[#e08b65]"
+              className="group inline-flex min-h-11 w-fit items-center gap-3 border-b border-[#e08b65] pb-1.5 text-xs font-bold uppercase tracking-[0.16em] text-[#fbf7f0] transition-all duration-300 hover:gap-4 hover:text-[#e08b65]"
             >
               Mulai pesan sekarang
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
             </Link>
-          </div>
+          </Reveal>
 
           <div className="mt-14 grid divide-y divide-[#f3ece0]/15 border-y border-[#f3ece0]/15 md:grid-cols-3 md:divide-x md:divide-y-0">
-            {orderGuide.map((step) => (
-              <div key={step.num} className="flex flex-col justify-between gap-10 py-10 md:px-8 md:first:pl-0 md:last:pr-0">
+            {orderGuide.map((step, idx) => (
+              <Reveal
+                key={step.num}
+                variant="up"
+                delay={idx * 90}
+                className="group relative flex flex-col justify-between gap-10 py-10 transition-colors duration-300 before:absolute before:inset-x-0 before:top-0 before:h-[2px] before:origin-left before:scale-x-0 before:bg-[#e08b65] before:transition-transform before:duration-500 before:ease-[var(--ease-out-expo)] hover:bg-[#fbf7f0]/[0.025] hover:before:scale-x-100 md:px-8 md:first:pl-0 md:last:pr-0"
+              >
                 <div className="flex items-baseline justify-between">
-                  <span className="font-serif text-5xl font-light text-[#e08b65] md:text-6xl">
+                  <span className="font-serif text-5xl font-light text-[#e08b65] transition-transform duration-300 group-hover:translate-x-1 md:text-6xl">
                     {step.num}
                   </span>
                   <span className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-[#f3ece0]/45">
@@ -452,7 +489,7 @@ export default function Home() {
                   </h3>
                   <p className="mt-4 text-sm leading-7 text-[#f3ece0]/68">{step.body}</p>
                 </div>
-              </div>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -461,7 +498,7 @@ export default function Home() {
       {/* 6. LINI RASA — Magazine Table of Contents */}
       <section className="border-b border-[#d3c3ad] bg-[#e6dac6] py-20 md:py-28">
         <div className="editorial-container grid gap-10 lg:grid-cols-[0.72fr_1.28fr] lg:items-start lg:gap-16">
-          <div className="lg:sticky lg:top-28">
+          <Reveal variant="up" className="lg:sticky lg:top-28">
             <p className="editorial-kicker text-[#b5451d]">
               <span className="h-px w-6 bg-[#b5451d]" aria-hidden="true" />
               Daftar Isi Rasa
@@ -473,34 +510,35 @@ export default function Home() {
             <p className="mt-5 max-w-xs text-sm leading-7 text-[#594d44]">
               Setiap kategori terbuka penuh dengan pilihan varian panas, dingin, dan camilan pendamping.
             </p>
-          </div>
+          </Reveal>
 
           <nav
             className="divide-y divide-[#1a110c]/18 border-y border-[#1a110c]/18"
             aria-label="Kategori menu"
           >
-            {flavorIndex.map(({ num, label, category, cue }) => (
-              <Link
-                key={category}
-                to={`/menu?category=${encodeURIComponent(category)}`}
-                className="group flex flex-col justify-between gap-2 py-6 transition-all hover:pl-3 sm:flex-row sm:items-baseline sm:gap-6 md:py-7"
-              >
-                <div className="flex items-baseline gap-5">
-                  <span className="text-xs font-bold tracking-[0.16em] text-[#b5451d]">
-                    {num}
-                  </span>
-                  <span className="font-serif text-3xl font-medium tracking-[-0.03em] text-[#1a110c] transition group-hover:text-[#b5451d] md:text-4xl">
-                    {label}
-                  </span>
-                </div>
-                <div className="flex items-center gap-3 pl-9 sm:pl-0">
-                  <span className="text-xs text-[#594d44] md:text-sm">{cue}</span>
-                  <ArrowUpRight
-                    className="h-4 w-4 shrink-0 text-[#1a110c]/40 transition group-hover:text-[#b5451d]"
-                    aria-hidden="true"
-                  />
-                </div>
-              </Link>
+            {flavorIndex.map(({ num, label, category, cue }, idx) => (
+              <Reveal key={category} variant="up" delay={idx * 65}>
+                <Link
+                  to={`/menu?category=${encodeURIComponent(category)}`}
+                  className="-mx-3 flex flex-col justify-between gap-2 px-3 py-6 transition-all duration-300 ease-[var(--ease-out-quart)] hover:bg-[#1a110c]/[0.045] hover:pl-6 sm:flex-row sm:items-baseline sm:gap-6 md:py-7 group"
+                >
+                  <div className="flex items-baseline gap-5">
+                    <span className="text-xs font-bold tracking-[0.16em] text-[#b5451d]">
+                      {num}
+                    </span>
+                    <span className="font-serif text-3xl font-medium tracking-[-0.03em] text-[#1a110c] transition-colors duration-300 group-hover:text-[#b5451d] md:text-4xl">
+                      {label}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3 pl-9 sm:pl-0">
+                    <span className="text-xs text-[#594d44] md:text-sm">{cue}</span>
+                    <ArrowUpRight
+                      className="h-4 w-4 shrink-0 text-[#1a110c]/40 transition-all duration-300 group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-[#b5451d]"
+                      aria-hidden="true"
+                    />
+                  </div>
+                </Link>
+              </Reveal>
             ))}
           </nav>
         </div>
@@ -509,13 +547,15 @@ export default function Home() {
       {/* 7. AGENDA HIMAR — Events Spread */}
       <section className="section-space bg-[#f3ece0]">
         <div className="editorial-container">
-          <SectionIntro
-            eyebrow="Agenda Himar"
-            title="Pertemuan kecil yang membuat kedai hidup."
-            description="Dari panggung akustik akhir pekan sampai sesi berbagi komunitas kopi di Garut."
-            linkLabel="Lihat semua jadwal"
-            linkTo="/events"
-          />
+          <Reveal variant="up">
+            <SectionIntro
+              eyebrow="Agenda Himar"
+              title="Pertemuan kecil yang membuat kedai hidup."
+              description="Dari panggung akustik akhir pekan sampai sesi berbagi komunitas kopi di Garut."
+              linkLabel="Lihat semua jadwal"
+              linkTo="/events"
+            />
+          </Reveal>
 
           <div className="mt-12">
             {eventError ? (
@@ -534,10 +574,14 @@ export default function Home() {
               />
             ) : (
               <div className="grid gap-8 md:grid-cols-[1.22fr_0.78fr]">
-                <EventCard event={upcomingEvents[0]} featured />
-                <div className="grid gap-6 content-start">
-                  {upcomingEvents.slice(1).map((event) => (
-                    <EventCard key={event.id} event={event} compact />
+                <Reveal variant="up">
+                  <EventCard event={upcomingEvents[0]} featured />
+                </Reveal>
+                <div className="grid content-start gap-6">
+                  {upcomingEvents.slice(1).map((event, idx) => (
+                    <Reveal key={event.id} variant="up" delay={(idx + 1) * 90}>
+                      <EventCard event={event} compact />
+                    </Reveal>
                   ))}
                 </div>
               </div>
@@ -551,7 +595,7 @@ export default function Home() {
         <VisitPanel />
       </div>
 
-      {selectedMenu && <MenuDetailModal menu={selectedMenu} onClose={() => setSelectedMenu(null)} />}
+      <MenuDetailModal menu={selectedMenu} onClose={() => setSelectedMenu(null)} />
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { createOrder } from '../api/orders.js';
 import { normalizeError } from '../api/client.js';
 import { formatRupiah } from '../lib/format.js';
 import ImageWithFallback from '../components/ImageWithFallback.jsx';
+import { Reveal } from '../components/Motion.jsx';
 import toast from 'react-hot-toast';
 
 const DELIVERY_FEE = 8000;
@@ -58,6 +59,7 @@ export default function Checkout() {
   const deliveryFee = isDelivery ? DELIVERY_FEE : 0;
   const grandTotal = estimatedTotal + deliveryFee;
   const deliveryShortage = isDelivery ? Math.max(0, DELIVERY_MIN_ORDER - effectiveTotal) : 0;
+  const deliveryProgress = Math.min(100, Math.round((effectiveTotal / DELIVERY_MIN_ORDER) * 100));
 
   useEffect(() => {
     document.title = 'Checkout — Himar Coffee Garut';
@@ -260,8 +262,8 @@ export default function Checkout() {
               type="button"
               onClick={() => setField('fulfillment_type', 'pickup')}
               aria-pressed={!isDelivery}
-              className={`flex min-h-24 items-start gap-3 border p-4 text-left transition ${
-                !isDelivery ? 'border-[#b5532c] bg-[#fff8f3]' : 'border-[#ded2c1] hover:border-[#b5532c]'
+              className={`flex min-h-24 items-start gap-3 border p-4 text-left transition-all duration-300 active:scale-[0.98] ${
+                !isDelivery ? 'border-[#b5451d] bg-[#fff8f3] shadow-xs' : 'border-[#ded2c1] hover:border-[#b5451d]'
               }`}
             >
               <Store className={`mt-0.5 h-5 w-5 ${!isDelivery ? 'text-[#b5532c]' : 'text-[#6b625b]'}`} aria-hidden="true" />
@@ -274,8 +276,8 @@ export default function Checkout() {
               type="button"
               onClick={() => setField('fulfillment_type', 'delivery')}
               aria-pressed={isDelivery}
-              className={`flex min-h-24 items-start gap-3 border p-4 text-left transition ${
-                isDelivery ? 'border-[#b5532c] bg-[#fff8f3]' : 'border-[#ded2c1] hover:border-[#b5532c]'
+              className={`flex min-h-24 items-start gap-3 border p-4 text-left transition-all duration-300 active:scale-[0.98] ${
+                isDelivery ? 'border-[#b5451d] bg-[#fff8f3] shadow-xs' : 'border-[#ded2c1] hover:border-[#b5532c]'
               }`}
             >
               <Truck className={`mt-0.5 h-5 w-5 ${isDelivery ? 'text-[#b5532c]' : 'text-[#6b625b]'}`} aria-hidden="true" />
@@ -289,7 +291,7 @@ export default function Checkout() {
           </div>
 
           {isDelivery && (
-            <div className="mt-5">
+            <div className="card-cascade mt-5">
               <label htmlFor="delivery_address" className="text-xs font-bold uppercase tracking-[0.12em] text-[#281a13]">
                 <MapPin className="mr-1 inline h-4 w-4" aria-hidden="true" />
                 Alamat pengiriman
@@ -367,7 +369,8 @@ export default function Checkout() {
         </section>
 
         {/* Ringkasan pesanan */}
-        <section aria-label="Ringkasan pesanan" className="h-fit border border-[#1a110c]/15 bg-[#fbf7f0] p-6 md:p-8">
+        <Reveal variant="up" delay={100} className="h-fit">
+        <section aria-label="Ringkasan pesanan" className="border border-[#1a110c]/15 bg-[#fbf7f0] p-6 md:p-8">
           <h2 className="font-serif text-3xl font-medium text-[#1a110c]">Ringkasan Pesanan</h2>
 
           <div className="mt-5 divide-y divide-[#ded2c1] border-y border-[#ded2c1]">
@@ -418,13 +421,28 @@ export default function Checkout() {
             </div>
           </dl>
 
-          {isDelivery && deliveryShortage > 0 && (
-            <div className="mt-5 flex items-start gap-3 border border-[#b5532c]/45 bg-[#fff8f3] p-4 text-xs leading-5 text-[#6b625b]">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#b5532c]" aria-hidden="true" />
-              <p>
-                Kurang <strong className="text-[#b5532c]">{formatRupiah(deliveryShortage)}</strong> untuk mencapai minimum
-                Himar Delivery. Menu signature dihitung ganda — tambah menu signature untuk lebih mudah mencapai minimum.
-              </p>
+          {isDelivery && (
+            <div className="mt-5 border border-[#38533b]/30 bg-[#f2f6f2] p-4 text-xs leading-5 text-[#38533b]">
+              <div className="flex items-center justify-between font-bold uppercase tracking-[0.08em]">
+                <span>Progres Minimum Himar Delivery</span>
+                <span>{deliveryProgress}%</span>
+              </div>
+              <div className="mt-2 h-1.5 w-full overflow-hidden bg-[#d3c3ad]/60">
+                <div
+                  className="h-full bg-[#38533b] transition-[width] duration-500 ease-[var(--ease-out-expo)]"
+                  style={{ width: `${deliveryProgress}%` }}
+                />
+              </div>
+              {deliveryShortage > 0 ? (
+                <p className="mt-2.5 text-[#594d44]">
+                  Kurang <strong className="text-[#b5451d]">{formatRupiah(deliveryShortage)}</strong> untuk mencapai minimum
+                  Himar Delivery. Menu signature dihitung ganda — tambah menu signature untuk lebih mudah mencapai minimum.
+                </p>
+              ) : (
+                <p className="mt-2.5 font-semibold">
+                  Syarat minimum Himar Delivery terpenuhi. Pesanan siap diantar!
+                </p>
+              )}
             </div>
           )}
 
@@ -439,7 +457,7 @@ export default function Checkout() {
             type="button"
             onClick={handlePay}
             disabled={isSubmitting || (isDelivery && deliveryShortage > 0)}
-            className="mt-6 inline-flex min-h-13 w-full items-center justify-center gap-2.5 bg-[#b5451d] px-6 text-xs font-bold uppercase tracking-[0.14em] text-[#fbf7f0] transition hover:bg-[#873012] disabled:cursor-not-allowed disabled:bg-[#594d44]"
+            className="btn-editorial-primary mt-6 inline-flex min-h-13 w-full items-center justify-center gap-2.5 bg-[#b5451d] px-6 text-xs font-bold uppercase tracking-[0.14em] text-[#fbf7f0] disabled:cursor-not-allowed disabled:bg-[#594d44] disabled:transform-none disabled:shadow-none"
           >
             <CreditCard className="h-4 w-4" aria-hidden="true" />
             {isSubmitting ? 'Menyiapkan pembayaran…' : `Bayar ${formatRupiah(grandTotal)}`}
@@ -448,6 +466,7 @@ export default function Checkout() {
             Pembayaran aman via Midtrans (QRIS, e-wallet, VA, kartu). Status pesanan hanya dianggap lunas setelah konfirmasi dari Midtrans.
           </p>
         </section>
+        </Reveal>
       </div>
       </div>
     </div>

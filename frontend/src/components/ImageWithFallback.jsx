@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Coffee } from 'lucide-react';
 
 export default function ImageWithFallback({
@@ -9,13 +9,25 @@ export default function ImageWithFallback({
   fallbackLabel = 'Gambar belum tersedia',
 }) {
   const [hasError, setHasError] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  useEffect(() => {
+    setHasError(false);
+    setIsLoaded(false);
+  }, [src]);
+
+  const handleImgRef = useCallback((node) => {
+    if (node && node.complete && node.naturalWidth > 0) {
+      setIsLoaded(true);
+    }
+  }, []);
 
   if (!src || hasError) {
     return (
       <div
-        className={`${aspectRatio} flex w-full flex-col items-center justify-center border border-[#ded2c1] bg-[#eee5d8] text-[#281a13]/55 ${className}`}
+        className={`${aspectRatio} flex w-full flex-col items-center justify-center border border-[#d3c3ad] bg-[#e6dac6] text-[#1a110c]/55 ${className}`}
       >
-        <Coffee className="mb-2 h-8 w-8 text-[#b5532c]/70" aria-hidden="true" />
+        <Coffee className="mb-2 h-8 w-8 text-[#b5451d]/70" aria-hidden="true" />
         <span className="px-4 text-center text-[0.68rem] font-semibold uppercase tracking-[0.14em]">
           {fallbackLabel}
         </span>
@@ -24,12 +36,19 @@ export default function ImageWithFallback({
   }
 
   return (
-    <img
-      src={src}
-      alt={alt}
-      loading="lazy"
-      onError={() => setHasError(true)}
-      className={`${aspectRatio} w-full object-cover ${className}`}
-    />
+    <div className={`relative w-full overflow-hidden bg-[#e6dac6] ${aspectRatio}`}>
+      {!isLoaded && <div className="skeleton-shimmer absolute inset-0" aria-hidden="true" />}
+      <img
+        ref={handleImgRef}
+        src={src}
+        alt={alt}
+        loading="lazy"
+        onLoad={() => setIsLoaded(true)}
+        onError={() => setHasError(true)}
+        className={`h-full w-full object-cover transition-[opacity,transform] duration-700 ease-[var(--ease-out-expo)] ${
+          isLoaded ? 'opacity-100' : 'scale-[1.025] opacity-0'
+        } ${className}`}
+      />
+    </div>
   );
 }

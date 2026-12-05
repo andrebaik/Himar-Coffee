@@ -31,6 +31,9 @@
   --radius-card: 0px;
   --radius-control: 0px;
   --shadow-overlay: 0 24px 70px rgba(26, 17, 12, 0.22);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 * {
@@ -170,7 +173,7 @@ p {
   height: 1px;
   background: var(--accent);
   content: '';
-  transition: width 180ms ease;
+  transition: width 320ms var(--ease-out-quart), background-color 240ms ease;
 }
 
 .editorial-link:hover::after,
@@ -207,6 +210,177 @@ p {
   overflow: hidden;
 }
 
+/* Kinetic Editorial Motion System */
+@keyframes himar-page-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes himar-card-cascade {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes himar-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes himar-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes himar-badge-pop {
+  0% {
+    transform: scale(0.6);
+  }
+  70% {
+    transform: scale(1.16);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes himar-dot-bounce {
+  0%,
+  80%,
+  100% {
+    opacity: 0.35;
+    transform: translate3d(0, 0, 0);
+  }
+  40% {
+    opacity: 1;
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+@keyframes himar-bubble-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.page-enter {
+  animation: himar-page-enter 520ms var(--ease-out-expo) both;
+}
+
+.card-cascade {
+  animation: himar-card-cascade 560ms var(--ease-out-expo) both;
+  animation-delay: var(--stagger-delay, 0ms);
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: himar-marquee 34s linear infinite;
+}
+
+.marquee-shell:hover .marquee-track,
+.marquee-shell:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #e6dac6 0%, #f3ece0 50%, #e6dac6 100%);
+  background-size: 200% 100%;
+  animation: himar-shimmer 1.8s ease-in-out infinite;
+}
+
+.animate-badge-pop {
+  animation: himar-badge-pop 340ms var(--ease-spring);
+}
+
+.chat-dot {
+  animation: himar-dot-bounce 1.2s ease-in-out infinite;
+}
+
+.chat-dot-2 {
+  animation-delay: 150ms;
+}
+
+.chat-dot-3 {
+  animation-delay: 300ms;
+}
+
+.bubble-enter {
+  animation: himar-bubble-in 340ms var(--ease-out-expo) both;
+}
+
+.reveal-item {
+  will-change: opacity, transform;
+}
+
+.reveal-up {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  transition:
+    opacity 720ms var(--ease-out-expo) var(--reveal-delay, 0ms),
+    transform 720ms var(--ease-out-expo) var(--reveal-delay, 0ms);
+}
+
+.reveal-scale {
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity 780ms var(--ease-out-expo) var(--reveal-delay, 0ms),
+    transform 780ms var(--ease-out-expo) var(--reveal-delay, 0ms);
+}
+
+.reveal-fade {
+  opacity: 0;
+  transition: opacity 650ms var(--ease-out-expo) var(--reveal-delay, 0ms);
+}
+
+.reveal-item.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.btn-editorial-primary {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 320ms var(--ease-out-quart),
+    background-color 320ms var(--ease-out-quart),
+    box-shadow 320ms var(--ease-out-quart);
+}
+
+.btn-editorial-primary:hover {
+  transform: translate3d(0, -1px, 0);
+  box-shadow: 0 12px 26px rgba(181, 69, 29, 0.28);
+}
+
+.btn-editorial-primary:active {
+  transform: scale(0.98);
+}
+
 @media (max-width: 767px) {
   .display-title {
     max-width: 10ch;
@@ -226,5 +400,20 @@ p {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .page-enter,
+  .card-cascade,
+  .marquee-track,
+  .skeleton-shimmer,
+  .animate-badge-pop,
+  .chat-dot,
+  .bubble-enter {
+    animation: none !important;
+  }
+
+  .reveal-item {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
