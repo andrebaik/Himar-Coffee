@@ -8,10 +8,12 @@ export default function EmptyState({
   action,
 }) {
   return (
-    <div className="mx-auto my-8 max-w-xl border-y border-[#ded2c1] py-14 text-center">
-      <Icon className="mx-auto mb-5 h-8 w-8 text-[#b5532c]" aria-hidden="true" />
-      <h3 className="text-3xl leading-none text-[#281a13]">{title}</h3>
-      <p className="mx-auto mt-4 max-w-md text-sm leading-7 text-[#6b625b]">{description}</p>
+    <div className="mx-auto my-8 flex max-w-xl flex-col items-center rounded-[1.75rem] border border-dashed border-line bg-surface/60 px-6 py-14 text-center">
+      <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-cream-deep">
+        <Icon className="h-7 w-7 text-terracotta" aria-hidden="true" />
+      </span>
+      <h3 className="mt-5 font-display text-2xl text-espresso md:text-3xl">{title}</h3>
+      <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-muted">{description}</p>
       {action && <div className="mt-6 flex justify-center">{action}</div>}
     </div>
   );

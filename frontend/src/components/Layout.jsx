@@ -29,7 +29,7 @@ function ScrollToHash() {
 
 export default function Layout({ children }) {
   return (
-    <div className="site-shell flex min-h-screen flex-col text-[#281a13]">
+    <div className="site-shell flex min-h-screen flex-col text-espresso">
       <ScrollToHash />
       <Navbar />
       <main className="flex-1">{children}</main>

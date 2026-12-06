@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Clock3, History } from 'lucide-react';
 import client, { normalizeError } from '../api/client.js';
-import SectionIntro from '../components/SectionIntro.jsx';
 import EventCard from '../features/events/EventCard.jsx';
 import { EventCardSkeleton } from '../components/Skeleton.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
@@ -32,44 +31,69 @@ export default function Events() {
 
   return (
     <div>
-      <section className="border-b border-[#ded2c1] bg-[#f7f2e9]">
-        <div className="editorial-container py-14 md:py-20">
-          <SectionIntro
-            eyebrow="Agenda Himar"
-            title="Kegiatan kecil yang membuat kedai terasa ramai."
-            description="Simpan jadwal yang ingin kamu datangi, lalu ajak teman untuk bertemu di Himar."
-          />
+      <section className="relative overflow-hidden pb-8 pt-10 md:pb-10 md:pt-16">
+        <div
+          className="pointer-events-none absolute -left-24 top-0 h-72 w-72 rounded-full bg-sage/10 blur-3xl"
+          aria-hidden="true"
+        />
+        <div className="site-container relative">
+          <div className="max-w-3xl">
+            <span className="eyebrow">Agenda Himar</span>
+            <h1 className="display-title text-balance mt-5 text-[clamp(2.5rem,5.5vw,4.6rem)]">
+              Kegiatan kecil yang membuat kedai terasa ramai.
+            </h1>
+            <p className="mt-5 max-w-xl text-sm leading-7 text-muted md:text-base">
+              Simpan jadwal yang ingin kamu datangi, lalu ajak teman untuk bertemu di
+              Himar.
+            </p>
+          </div>
         </div>
       </section>
 
-      <section className="section-space">
-        <div className="editorial-container">
-          <div className="flex flex-wrap items-center gap-x-7 gap-y-2 border-b border-[#ded2c1]" role="tablist" aria-label="Filter jadwal event">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={scope === 'upcoming'}
-              onClick={() => setScope('upcoming')}
-              className={`relative inline-flex min-h-12 items-center gap-2 text-sm ${scope === 'upcoming' ? 'font-semibold text-[#b5532c]' : 'text-[#6b625b]'}`}
+      <section className="pb-20 md:pb-28">
+        <div className="site-container">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div
+              className="inline-flex w-fit items-center gap-1 rounded-full border border-line bg-surface p-1 shadow-soft"
+              role="tablist"
+              aria-label="Filter jadwal event"
             >
-              <Clock3 className="h-4 w-4" aria-hidden="true" />
-              Mendatang
-              {scope === 'upcoming' && <span className="absolute bottom-0 left-0 h-0.5 w-full bg-[#b5532c]" aria-hidden="true" />}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={scope === 'past'}
-              onClick={() => setScope('past')}
-              className={`relative inline-flex min-h-12 items-center gap-2 text-sm ${scope === 'past' ? 'font-semibold text-[#b5532c]' : 'text-[#6b625b]'}`}
-            >
-              <History className="h-4 w-4" aria-hidden="true" />
-              Sudah berlalu
-              {scope === 'past' && <span className="absolute bottom-0 left-0 h-0.5 w-full bg-[#b5532c]" aria-hidden="true" />}
-            </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={scope === 'upcoming'}
+                onClick={() => setScope('upcoming')}
+                className={`inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-medium transition ${
+                  scope === 'upcoming'
+                    ? 'bg-espresso text-cream shadow-soft'
+                    : 'text-muted hover:text-espresso'
+                }`}
+              >
+                <Clock3 className="h-4 w-4" aria-hidden="true" />
+                Mendatang
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={scope === 'past'}
+                onClick={() => setScope('past')}
+                className={`inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-medium transition ${
+                  scope === 'past'
+                    ? 'bg-espresso text-cream shadow-soft'
+                    : 'text-muted hover:text-espresso'
+                }`}
+              >
+                <History className="h-4 w-4" aria-hidden="true" />
+                Sudah berlalu
+              </button>
+            </div>
+
+            <p className="text-xs text-muted">
+              {loading ? 'Memuat agenda…' : `${events.length} kegiatan`}
+            </p>
           </div>
 
-          <div className="mt-12">
+          <div className="mt-8">
             {error ? (
               <ErrorMessage message={error} onRetry={fetchEvents} />
             ) : loading ? (
@@ -81,14 +105,20 @@ export default function Events() {
             ) : events.length === 0 ? (
               <EmptyState
                 title={scope === 'upcoming' ? 'Belum ada event mendatang' : 'Belum ada arsip event'}
-                description={scope === 'upcoming' ? 'Jadwal baru akan muncul setelah dipublikasikan dari panel admin.' : 'Riwayat kegiatan yang sudah selesai akan muncul di sini.'}
+                description={
+                  scope === 'upcoming'
+                    ? 'Jadwal baru akan muncul setelah dipublikasikan dari panel admin.'
+                    : 'Riwayat kegiatan yang sudah selesai akan muncul di sini.'
+                }
               />
             ) : (
-              <div className="grid gap-10">
+              <div className="grid gap-8">
                 <EventCard event={events[0]} featured />
                 {events.length > 1 && (
-                  <div className="grid gap-5 md:grid-cols-2">
-                    {events.slice(1).map((event) => <EventCard key={event.id} event={event} />)}
+                  <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                    {events.slice(1).map((event) => (
+                      <EventCard key={event.id} event={event} />
+                    ))}
                   </div>
                 )}
               </div>

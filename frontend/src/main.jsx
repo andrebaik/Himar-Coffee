@@ -10,19 +10,25 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <BrowserRouter>
       <Toaster
         position="top-right"
+        gutter={10}
         toastOptions={{
           duration: 4000,
+          className: 'himar-toast',
           style: {
-            background: '#FFFFFF',
-            color: '#2B1B12',
-            borderRadius: '8px',
-            border: '1px solid #E7DCCB',
+            background: '#FFFDFA',
+            color: '#241812',
+            borderRadius: '16px',
+            border: '1px solid #E8DDCE',
+            boxShadow: '0 18px 44px -20px rgba(36, 24, 18, 0.3)',
+            fontSize: '13px',
+            fontWeight: 500,
+            padding: '12px 16px',
           },
           success: {
-            iconTheme: { primary: '#6F8F72', secondary: '#FFFFFF' },
+            iconTheme: { primary: '#5F7F63', secondary: '#FFFDFA' },
           },
           error: {
-            iconTheme: { primary: '#B5532C', secondary: '#FFFFFF' },
+            iconTheme: { primary: '#C0562F', secondary: '#FFFDFA' },
           },
         }}
       />

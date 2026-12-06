@@ -76,8 +76,13 @@ export function ProtectedRoute({ children }) {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#FAF4EA] flex items-center justify-center">
-        <div className="w-8 h-8 border-3 border-[#B5532C] border-t-transparent rounded-full animate-spin" />
+      <div className="flex min-h-screen items-center justify-center bg-cream">
+        <div className="flex flex-col items-center gap-4">
+          <div className="h-9 w-9 animate-spin rounded-full border-[3px] border-terracotta/25 border-t-terracotta" />
+          <p className="text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-muted">
+            Memeriksa sesi…
+          </p>
+        </div>
       </div>
     );
   }

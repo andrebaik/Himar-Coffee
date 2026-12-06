@@ -1,7 +1,23 @@
 import React, { useState } from 'react';
 import { useNavigate, Navigate, Link } from 'react-router-dom';
-import { Eye, EyeOff, Lock, Mail } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowLeft,
+  CalendarDays,
+  Coffee,
+  Eye,
+  EyeOff,
+  Lock,
+  Mail,
+  MessageSquare,
+} from 'lucide-react';
 import { useAuth } from '../../features/admin/AuthProvider.jsx';
+
+const highlights = [
+  { icon: Coffee, label: 'Kelola katalog menu dan varian' },
+  { icon: CalendarDays, label: 'Publikasikan jadwal event' },
+  { icon: MessageSquare, label: 'Baca percakapan pelanggan' },
+];
 
 export default function Login() {
   const { user, login } = useAuth();
@@ -31,60 +47,157 @@ export default function Login() {
   };
 
   return (
-    <div className="grid min-h-screen bg-[#f7f2e9] lg:grid-cols-[0.9fr_1.1fr]">
-      <div className="hidden bg-[#281a13] p-10 text-[#fffdf8] lg:flex lg:flex-col lg:justify-between lg:p-16">
-        <div>
+    <div className="grid min-h-screen bg-cream lg:grid-cols-[1.02fr_0.98fr]">
+      <div className="relative hidden overflow-hidden bg-espresso p-10 text-cream lg:flex lg:flex-col lg:justify-between lg:p-16">
+        <div
+          className="pointer-events-none absolute -right-28 -top-32 h-[28rem] w-[28rem] rounded-full bg-terracotta/25 blur-3xl"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute -bottom-32 -left-24 h-[24rem] w-[24rem] rounded-full bg-sage/20 blur-3xl"
+          aria-hidden="true"
+        />
+
+        <div className="relative">
           <Link to="/" className="inline-flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center bg-[#b5532c] font-serif text-xl">H</span>
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-espresso p-1 shadow-soft">
+              <img src="/logo-himar-mark.png" alt="" className="h-full w-full object-contain" />
+            </span>
             <span>
-              <span className="block font-serif text-2xl leading-none">Himar Coffee</span>
-              <span className="mt-2 block text-[0.62rem] font-bold uppercase tracking-[0.16em] text-[#b9c9af]">Garut</span>
+              <img src="/logo-himar-wordmark.png" alt="Himar Coffee" className="h-auto w-40 object-contain" />
+              <span className="mt-1.5 block text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-cream/50">
+                Garut
+              </span>
             </span>
           </Link>
         </div>
-        <div className="max-w-md">
-          <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#b9c9af]">Ruang kerja admin</p>
-          <h1 className="mt-5 text-6xl leading-[0.95]">Atur apa yang pelanggan temukan di Himar.</h1>
-          <p className="mt-6 text-sm leading-7 text-[#fffdf8]/65">Kelola menu, jadwal event, dan percakapan pelanggan dari satu tempat.</p>
+
+        <div className="relative max-w-lg">
+          <span className="eyebrow eyebrow-light">Ruang kerja admin</span>
+          <h1 className="mt-6 font-display text-5xl leading-[0.98] text-cream xl:text-6xl">
+            Atur apa yang pelanggan temukan di Himar.
+          </h1>
+          <p className="mt-6 max-w-md text-sm leading-7 text-cream/65">
+            Kelola menu, jadwal event, dan percakapan pelanggan dari satu tempat.
+          </p>
+
+          <ul className="mt-9 grid gap-3">
+            {highlights.map(({ icon: Icon, label }) => (
+              <li
+                key={label}
+                className="flex items-center gap-3 rounded-2xl border border-cream/10 bg-cream/[0.06] px-4 py-3 text-sm text-cream/80 backdrop-blur-sm"
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-cream/10 text-cream">
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                </span>
+                {label}
+              </li>
+            ))}
+          </ul>
         </div>
-        <p className="text-xs text-[#fffdf8]/42">Gunakan akun admin yang sudah terdaftar di Supabase Auth.</p>
+
+        <p className="relative text-xs leading-5 text-cream/40">
+          Gunakan akun admin yang sudah terdaftar di Supabase Auth.
+        </p>
       </div>
 
       <div className="flex items-center justify-center px-5 py-12 md:px-10">
         <div className="w-full max-w-md">
-          <Link to="/" className="text-xs font-bold uppercase tracking-[0.12em] text-[#6b625b] transition hover:text-[#b5532c]">Kembali ke web publik</Link>
-          <div className="mt-12">
-            <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#4f6d52]">Masuk</p>
-            <h2 className="mt-3 text-5xl leading-[0.95] text-[#281a13]">Selamat datang kembali.</h2>
-            <p className="mt-5 text-sm leading-7 text-[#6b625b]">Masuk untuk memperbarui menu dan jadwal yang tampil di web Himar.</p>
+          <div className="flex items-center justify-between gap-4">
+            <Link to="/" className="link-arrow text-muted hover:text-espresso">
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              Kembali ke web publik
+            </Link>
+            <Link to="/" className="flex items-center gap-2 lg:hidden" aria-label="Himar Coffee">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-espresso p-1">
+                <img src="/logo-himar-mark.png" alt="" className="h-full w-full object-contain" />
+              </span>
+            </Link>
           </div>
 
-          {errorMessage && <div className="mt-8 border-l-2 border-[#b5532c] bg-[#fff8f3] px-4 py-3 text-sm leading-6 text-[#6b625b]" role="alert">{errorMessage}</div>}
+          <div className="mt-12">
+            <span className="eyebrow">Masuk</span>
+            <h2 className="mt-5 font-display text-4xl leading-[1.02] text-espresso md:text-5xl">
+              Selamat datang kembali.
+            </h2>
+            <p className="mt-4 text-sm leading-7 text-muted">
+              Masuk untuk memperbarui menu dan jadwal yang tampil di web Himar.
+            </p>
+          </div>
+
+          {errorMessage && (
+            <div
+              className="mt-7 flex items-start gap-3 rounded-2xl border border-terracotta/25 bg-terracotta/5 px-4 py-3 text-sm leading-6 text-espresso-soft"
+              role="alert"
+            >
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-terracotta" aria-hidden="true" />
+              <span>{errorMessage}</span>
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="mt-8 grid gap-5">
             <div>
-              <label htmlFor="admin-email" className="block text-xs font-bold uppercase tracking-[0.12em] text-[#281a13]">Email</label>
-              <div className="relative mt-3">
-                <Mail className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-[#b5532c]" aria-hidden="true" />
-                <input id="admin-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="nama@email.com" className="min-h-12 w-full border-b border-[#281a13] bg-transparent pl-8 pr-2 text-sm text-[#281a13] placeholder:text-[#6b625b]/70 focus:border-[#b5532c] focus:outline-none" autoComplete="email" />
+              <label htmlFor="admin-email" className="field-label">
+                Email
+              </label>
+              <div className="relative">
+                <Mail
+                  className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-terracotta"
+                  aria-hidden="true"
+                />
+                <input
+                  id="admin-email"
+                  type="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder="nama@email.com"
+                  className="input pl-11"
+                  autoComplete="email"
+                />
               </div>
             </div>
 
             <div>
-              <label htmlFor="admin-password" className="block text-xs font-bold uppercase tracking-[0.12em] text-[#281a13]">Kata sandi</label>
-              <div className="relative mt-3">
-                <Lock className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-[#b5532c]" aria-hidden="true" />
-                <input id="admin-password" type={showPassword ? 'text' : 'password'} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Masukkan kata sandi" className="min-h-12 w-full border-b border-[#281a13] bg-transparent pl-8 pr-12 text-sm text-[#281a13] placeholder:text-[#6b625b]/70 focus:border-[#b5532c] focus:outline-none" autoComplete="current-password" />
-                <button type="button" onClick={() => setShowPassword((visible) => !visible)} className="absolute right-0 top-1/2 inline-flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center text-[#6b625b] transition hover:text-[#b5532c]" aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}>
-                  {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+              <label htmlFor="admin-password" className="field-label">
+                Kata sandi
+              </label>
+              <div className="relative">
+                <Lock
+                  className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-terracotta"
+                  aria-hidden="true"
+                />
+                <input
+                  id="admin-password"
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  placeholder="Masukkan kata sandi"
+                  className="input pl-11 pr-14"
+                  autoComplete="current-password"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  className="absolute right-1 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-muted transition hover:bg-cream-deep hover:text-espresso"
+                  aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Eye className="h-4 w-4" aria-hidden="true" />
+                  )}
                 </button>
               </div>
             </div>
 
-            <button type="submit" disabled={isSubmitting} className="mt-3 inline-flex min-h-12 items-center justify-center gap-2 bg-[#b5532c] px-5 text-xs font-bold uppercase tracking-[0.1em] text-white transition hover:bg-[#8c3f25] disabled:cursor-wait disabled:bg-[#6b625b]">
-              {isSubmitting ? 'Memeriksa akses' : 'Masuk ke ruang kerja'}
+            <button type="submit" disabled={isSubmitting} className="btn btn-primary btn-lg mt-2 w-full">
+              {isSubmitting ? 'Memeriksa akses…' : 'Masuk ke ruang kerja'}
             </button>
           </form>
+
+          <p className="mt-8 text-center text-[0.68rem] leading-5 text-muted">
+            Akses khusus pengelola Himar Coffee Garut.
+          </p>
         </div>
       </div>
     </div>

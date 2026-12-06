@@ -1,10 +1,14 @@
 import React from 'react';
+import { LayoutGrid } from 'lucide-react';
 
 export default function CategoryFilter({ categories = [], selected = '', onSelect }) {
   const allCategories = ['', ...categories];
 
   return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-[#ded2c1] pb-4" aria-label="Filter kategori menu">
+    <div
+      className="no-scrollbar -mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible"
+      aria-label="Filter kategori menu"
+    >
       {allCategories.map((category) => {
         const isActive = selected === category;
         return (
@@ -12,13 +16,11 @@ export default function CategoryFilter({ categories = [], selected = '', onSelec
             key={category || 'all'}
             type="button"
             onClick={() => onSelect(category)}
-            className={`relative inline-flex min-h-11 items-center text-sm transition ${
-              isActive ? 'font-semibold text-[#b5532c]' : 'text-[#6b625b] hover:text-[#281a13]'
-            }`}
+            className={`chip shrink-0 ${isActive ? 'chip-active' : ''}`}
             aria-pressed={isActive}
           >
+            {category === '' && <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />}
             {category || 'Semua menu'}
-            {isActive && <span className="absolute -bottom-[1px] left-0 h-0.5 w-full bg-[#b5532c]" aria-hidden="true" />}
           </button>
         );
       })}

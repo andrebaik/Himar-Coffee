@@ -1,5 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, Search, Edit2, Trash2, CheckCircle2, FileText } from 'lucide-react';
+import {
+  CalendarDays,
+  CheckCircle2,
+  Edit2,
+  FileText,
+  Loader2,
+  Plus,
+  Search,
+  SearchX,
+  Trash2,
+} from 'lucide-react';
 import client, { normalizeError } from '../../api/client.js';
 import AdminLayout from '../../features/admin/AdminLayout.jsx';
 import EventFormModal from '../../features/admin/EventFormModal.jsx';
@@ -28,7 +38,9 @@ export default function AdminEvents() {
     }
   };
 
-  useEffect(() => { fetchEvents(); }, []);
+  useEffect(() => {
+    fetchEvents();
+  }, []);
 
   const handleDelete = async () => {
     if (!deletingEvent) return;
@@ -45,41 +57,295 @@ export default function AdminEvents() {
     }
   };
 
-  const filteredEvents = events.filter((event) => event.title.toLowerCase().includes(search.toLowerCase()));
+  const filteredEvents = events.filter((event) =>
+    event.title.toLowerCase().includes(search.toLowerCase())
+  );
+
+  const publishedCount = events.filter((event) => event.is_published).length;
+  const draftCount = events.length - publishedCount;
+
+  const openCreate = () => {
+    setEditingEvent(null);
+    setIsModalOpen(true);
+  };
+
+  const openEdit = (event) => {
+    setEditingEvent(event);
+    setIsModalOpen(true);
+  };
 
   return (
     <AdminLayout title="Jadwal event">
-      <div className="space-y-8">
-        <div className="flex flex-col gap-5 border-b border-[#ded2c1] pb-6 lg:flex-row lg:items-end lg:justify-between">
-          <div><p className="text-sm leading-7 text-[#6b625b]">Publikasikan kegiatan yang ingin pelanggan temukan di halaman event.</p><p className="mt-2 text-xs text-[#6b625b]">{events.length} event tersimpan</p></div>
-          <button type="button" onClick={() => { setEditingEvent(null); setIsModalOpen(true); }} className="inline-flex min-h-12 items-center justify-center gap-2 bg-[#b5532c] px-5 text-xs font-bold uppercase tracking-[0.1em] text-white transition hover:bg-[#8c3f25]"><Plus className="h-4 w-4" aria-hidden="true" />Tambah event</button>
+      <div className="space-y-6">
+        <section className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="max-w-2xl text-sm leading-7 text-muted">
+              Publikasikan kegiatan yang ingin pelanggan temukan di halaman event.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-espresso-soft">
+                <CalendarDays className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
+                {events.length} event
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-sage/20 bg-sage/10 px-3 py-1.5 text-xs font-medium text-sage-dark">
+                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                {publishedCount} terbit
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-cream-deep px-3 py-1.5 text-xs font-medium text-espresso-soft">
+                <FileText className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
+                {draftCount} draft
+              </span>
+            </div>
+          </div>
+
+          <button type="button" onClick={openCreate} className="btn btn-primary w-full sm:w-auto">
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Tambah event
+          </button>
+        </section>
+
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="relative w-full sm:max-w-sm">
+            <label htmlFor="admin-event-search" className="sr-only">
+              Cari jadwal event
+            </label>
+            <Search
+              className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-terracotta"
+              aria-hidden="true"
+            />
+            <input
+              id="admin-event-search"
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Cari judul event…"
+              className="input pl-11"
+            />
+          </div>
+          {search && (
+            <p className="text-xs text-muted">
+              {filteredEvents.length} hasil untuk “{search}”
+            </p>
+          )}
         </div>
 
-        <div className="relative max-w-md"><label htmlFor="admin-event-search" className="mb-2 block text-xs font-bold uppercase tracking-[0.12em] text-[#281a13]">Cari jadwal</label><Search className="pointer-events-none absolute bottom-3.5 left-0 h-4 w-4 text-[#b5532c]" aria-hidden="true" /><input id="admin-event-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Judul event" className="min-h-12 w-full border-b border-[#281a13] bg-transparent pl-7 text-sm placeholder:text-[#6b625b]/70 focus:border-[#b5532c] focus:outline-none" /></div>
-
-        <div className="overflow-hidden border-y border-[#ded2c1] bg-[#fffdf8]">
+        <div className="card overflow-hidden">
           <div className="hidden overflow-x-auto md:block">
-            <table className="w-full min-w-[800px] text-left text-sm">
-              <thead className="border-b border-[#ded2c1] bg-[#eee5d8] text-[0.65rem] font-bold uppercase tracking-[0.12em] text-[#6b625b]"><tr><th className="px-5 py-4">Event</th><th className="px-5 py-4">Waktu</th><th className="px-5 py-4">Lokasi</th><th className="px-5 py-4">Status</th><th className="px-5 py-4 text-right">Aksi</th></tr></thead>
-              <tbody className="divide-y divide-[#ded2c1]">
-                {loading ? <tr><td colSpan="5" className="px-5 py-16 text-center text-sm text-[#6b625b]">Memuat jadwal event.</td></tr> : filteredEvents.length === 0 ? <tr><td colSpan="5" className="px-5 py-16 text-center text-sm text-[#6b625b]">Tidak ada event yang sesuai.</td></tr> : filteredEvents.map((event) => (
-                  <tr key={event.id} className="transition hover:bg-[#f7f2e9]"><td className="px-5 py-4"><div className="flex items-center gap-4"><img src={getEventImage(event) || '/favicon.svg'} alt="" className="h-14 w-20 bg-[#eee5d8] object-cover p-2" loading="lazy" /><div><p className="font-semibold text-[#281a13]">{event.title}</p><p className="mt-1 text-xs text-[#6b625b]">{event.description || 'Tanpa deskripsi'}</p></div></div></td><td className="px-5 py-4 whitespace-nowrap text-[#b5532c]">{formatTanggal(event.event_date)}</td><td className="px-5 py-4 text-[#6b625b]">{event.location || 'Belum diisi'}</td><td className="px-5 py-4">{event.is_published ? <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#4f6d52]"><CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Terbit</span> : <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#6b625b]"><FileText className="h-4 w-4" aria-hidden="true" /> Draft</span>}</td><td className="px-5 py-4"><div className="flex justify-end gap-2"><button type="button" onClick={() => { setEditingEvent(event); setIsModalOpen(true); }} className="inline-flex min-h-11 min-w-11 items-center justify-center border border-[#ded2c1] text-[#281a13] transition hover:border-[#b5532c] hover:text-[#b5532c]" aria-label={`Ubah ${event.title}`}><Edit2 className="h-4 w-4" aria-hidden="true" /></button><button type="button" onClick={() => setDeletingEvent(event)} className="inline-flex min-h-11 min-w-11 items-center justify-center border border-[#ded2c1] text-[#6b625b] transition hover:border-[#b5532c] hover:text-[#b5532c]" aria-label={`Hapus ${event.title}`}><Trash2 className="h-4 w-4" aria-hidden="true" /></button></div></td></tr>
-                ))}
+            <table className="w-full min-w-[820px] text-left text-sm">
+              <thead className="border-b border-line bg-cream-deep/50 text-[0.63rem] font-semibold uppercase tracking-[0.12em] text-muted">
+                <tr>
+                  <th scope="col" className="px-5 py-4">Event</th>
+                  <th scope="col" className="px-5 py-4">Waktu</th>
+                  <th scope="col" className="px-5 py-4">Lokasi</th>
+                  <th scope="col" className="px-5 py-4">Status</th>
+                  <th scope="col" className="px-5 py-4 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line/70">
+                {loading ? (
+                  <tr>
+                    <td colSpan="5" className="px-5 py-16 text-center">
+                      <span className="inline-flex flex-col items-center gap-3 text-sm text-muted">
+                        <Loader2 className="h-6 w-6 animate-spin text-terracotta" aria-hidden="true" />
+                        Memuat jadwal event…
+                      </span>
+                    </td>
+                  </tr>
+                ) : filteredEvents.length === 0 ? (
+                  <tr>
+                    <td colSpan="5" className="px-5 py-16 text-center">
+                      <span className="inline-flex flex-col items-center gap-3 text-sm text-muted">
+                        <SearchX className="h-6 w-6 text-terracotta" aria-hidden="true" />
+                        Tidak ada event yang sesuai.
+                      </span>
+                    </td>
+                  </tr>
+                ) : (
+                  filteredEvents.map((event) => (
+                    <tr key={event.id} className="align-middle transition hover:bg-cream/60">
+                      <td className="px-5 py-4">
+                        <div className="flex items-center gap-4">
+                          <img
+                            src={getEventImage(event) || '/logo-himar-mark.png'}
+                            alt=""
+                            className="h-14 w-20 rounded-2xl bg-cream-deep object-cover p-1.5"
+                            loading="lazy"
+                          />
+                          <div className="min-w-0">
+                            <p className="truncate font-semibold text-espresso">{event.title}</p>
+                            <p className="mt-0.5 line-clamp-1 max-w-[16rem] text-xs text-muted">
+                              {event.description || 'Tanpa deskripsi'}
+                            </p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="whitespace-nowrap px-5 py-4 text-terracotta">
+                        {formatTanggal(event.event_date)}
+                      </td>
+                      <td className="px-5 py-4 text-muted">{event.location || 'Belum diisi'}</td>
+                      <td className="px-5 py-4">
+                        {event.is_published ? (
+                          <span className="badge badge-sage">
+                            <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                            Terbit
+                          </span>
+                        ) : (
+                          <span className="badge badge-cream">
+                            <FileText className="h-3 w-3" aria-hidden="true" />
+                            Draft
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-5 py-4">
+                        <div className="flex justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => openEdit(event)}
+                            className="icon-btn"
+                            aria-label={`Ubah ${event.title}`}
+                          >
+                            <Edit2 className="h-4 w-4" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeletingEvent(event)}
+                            className="icon-btn hover:border-terracotta/40 hover:text-terracotta"
+                            aria-label={`Hapus ${event.title}`}
+                          >
+                            <Trash2 className="h-4 w-4" aria-hidden="true" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
 
-          <div className="divide-y divide-[#ded2c1] md:hidden">
-            {loading ? <p className="px-5 py-16 text-center text-sm text-[#6b625b]">Memuat jadwal event.</p> : filteredEvents.length === 0 ? <p className="px-5 py-16 text-center text-sm text-[#6b625b]">Tidak ada event yang sesuai.</p> : filteredEvents.map((event) => (
-              <article key={event.id} className="flex gap-4 p-4"><img src={getEventImage(event) || '/favicon.svg'} alt="" className="h-16 w-20 shrink-0 bg-[#eee5d8] object-cover p-2" loading="lazy" /><div className="min-w-0 flex-1"><p className="font-semibold text-[#281a13]">{event.title}</p><p className="mt-2 text-xs text-[#b5532c]">{formatTanggal(event.event_date)}</p><p className="mt-1 text-xs text-[#6b625b]">{event.location || 'Lokasi belum diisi'}</p><div className="mt-3 flex gap-2"><button type="button" onClick={() => { setEditingEvent(event); setIsModalOpen(true); }} className="inline-flex min-h-11 items-center gap-2 border border-[#ded2c1] px-3 text-xs font-semibold"><Edit2 className="h-4 w-4" aria-hidden="true" /> Ubah</button><button type="button" onClick={() => setDeletingEvent(event)} className="inline-flex min-h-11 items-center gap-2 border border-[#ded2c1] px-3 text-xs font-semibold text-[#b5532c]"><Trash2 className="h-4 w-4" aria-hidden="true" /> Hapus</button></div></div></article>
-            ))}
+          <div className="divide-y divide-line/70 md:hidden">
+            {loading ? (
+              <div className="flex flex-col items-center gap-3 px-5 py-16 text-center text-sm text-muted">
+                <Loader2 className="h-6 w-6 animate-spin text-terracotta" aria-hidden="true" />
+                Memuat jadwal event…
+              </div>
+            ) : filteredEvents.length === 0 ? (
+              <div className="flex flex-col items-center gap-3 px-5 py-16 text-center text-sm text-muted">
+                <SearchX className="h-6 w-6 text-terracotta" aria-hidden="true" />
+                Tidak ada event yang sesuai.
+              </div>
+            ) : (
+              filteredEvents.map((event) => (
+                <article key={event.id} className="flex gap-4 p-4 sm:p-5">
+                  <img
+                    src={getEventImage(event) || '/logo-himar-mark.png'}
+                    alt=""
+                    className="h-16 w-20 shrink-0 rounded-2xl bg-cream-deep object-cover p-1.5"
+                    loading="lazy"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold text-espresso">{event.title}</p>
+                    <p className="mt-1 text-xs text-terracotta">{formatTanggal(event.event_date)}</p>
+                    <p className="mt-0.5 truncate text-xs text-muted">
+                      {event.location || 'Lokasi belum diisi'}
+                    </p>
+                    <div className="mt-2">
+                      {event.is_published ? (
+                        <span className="badge badge-sage">Terbit</span>
+                      ) : (
+                        <span className="badge badge-cream">Draft</span>
+                      )}
+                    </div>
+                    <div className="mt-3 flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => openEdit(event)}
+                        className="btn btn-outline flex-1"
+                        aria-label={`Ubah ${event.title}`}
+                      >
+                        <Edit2 className="h-4 w-4" aria-hidden="true" />
+                        Ubah
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeletingEvent(event)}
+                        className="btn flex-1 border-terracotta/20 bg-terracotta/5 text-terracotta-dark hover:bg-terracotta/10"
+                        aria-label={`Hapus ${event.title}`}
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        Hapus
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))
+            )}
           </div>
         </div>
-
-        {isModalOpen && <EventFormModal event={editingEvent} onClose={() => { setIsModalOpen(false); setEditingEvent(null); }} onSuccess={fetchEvents} />}
-
-        {deletingEvent && <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#281a13]/65 p-4"><div className="w-full max-w-md border border-[#ded2c1] bg-[#fffdf8] p-6 shadow-[0_24px_70px_rgba(40,26,19,0.22)] md:p-8"><Trash2 className="h-7 w-7 text-[#b5532c]" aria-hidden="true" /><h2 className="mt-5 text-3xl leading-none">Hapus event?</h2><p className="mt-4 text-sm leading-7 text-[#6b625b]">Event “{deletingEvent.title}” akan dihapus dari daftar publik dan panel admin.</p><div className="mt-7 flex gap-3"><button type="button" disabled={isDeleting} onClick={() => setDeletingEvent(null)} className="inline-flex min-h-12 flex-1 items-center justify-center border border-[#ded2c1] text-xs font-bold uppercase tracking-[0.08em]">Batal</button><button type="button" disabled={isDeleting} onClick={handleDelete} className="inline-flex min-h-12 flex-1 items-center justify-center bg-[#b5532c] text-xs font-bold uppercase tracking-[0.08em] text-white transition hover:bg-[#8c3f25] disabled:bg-[#6b625b]">{isDeleting ? 'Menghapus' : 'Ya, hapus'}</button></div></div></div>}
       </div>
+
+      {isModalOpen && (
+        <EventFormModal
+          event={editingEvent}
+          onClose={() => {
+            setIsModalOpen(false);
+            setEditingEvent(null);
+          }}
+          onSuccess={fetchEvents}
+        />
+      )}
+
+      {deletingEvent && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-espresso/55 p-4 backdrop-blur-sm"
+          role="presentation"
+        >
+          <div
+            className="w-full max-w-md rounded-[1.75rem] border border-line bg-surface p-6 shadow-lift md:p-8 fade-up"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-event-title"
+          >
+            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-terracotta/10">
+              <Trash2 className="h-6 w-6 text-terracotta" aria-hidden="true" />
+            </span>
+            <h2
+              id="delete-event-title"
+              className="mt-5 font-display text-3xl leading-none text-espresso"
+            >
+              Hapus event?
+            </h2>
+            <p className="mt-4 text-sm leading-7 text-muted">
+              Event “{deletingEvent.title}” akan dihapus dari daftar publik dan panel admin.
+            </p>
+            <div className="mt-7 flex gap-3">
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => setDeletingEvent(null)}
+                className="btn btn-outline flex-1"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={handleDelete}
+                className="btn btn-primary flex-1"
+              >
+                {isDeleting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    Menghapus…
+                  </>
+                ) : (
+                  'Ya, hapus'
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </AdminLayout>
   );
 }

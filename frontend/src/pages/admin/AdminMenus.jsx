@@ -1,5 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, Search, Edit2, Trash2, CheckCircle2, XCircle } from 'lucide-react';
+import {
+  CheckCircle2,
+  Coffee,
+  Edit2,
+  Loader2,
+  Plus,
+  Search,
+  SearchX,
+  Star,
+  Trash2,
+  XCircle,
+} from 'lucide-react';
 import client, { normalizeError } from '../../api/client.js';
 import AdminLayout from '../../features/admin/AdminLayout.jsx';
 import MenuFormModal from '../../features/admin/MenuFormModal.jsx';
@@ -20,7 +31,10 @@ export default function AdminMenus() {
   const fetchMenus = async () => {
     setLoading(true);
     try {
-      const [menuRes, categoryRes] = await Promise.all([client.get('/menus'), client.get('/menus/categories')]);
+      const [menuRes, categoryRes] = await Promise.all([
+        client.get('/menus'),
+        client.get('/menus/categories'),
+      ]);
       setMenus(menuRes.data.data || []);
       setCategories(categoryRes.data.data || []);
     } catch (err) {
@@ -30,7 +44,9 @@ export default function AdminMenus() {
     }
   };
 
-  useEffect(() => { fetchMenus(); }, []);
+  useEffect(() => {
+    fetchMenus();
+  }, []);
 
   const handleDelete = async () => {
     if (!deletingMenu) return;
@@ -47,82 +63,304 @@ export default function AdminMenus() {
     }
   };
 
-  const filteredMenus = menus.filter((menu) => `${menu.name} ${menu.category}`.toLowerCase().includes(search.toLowerCase()));
+  const filteredMenus = menus.filter((menu) =>
+    `${menu.name} ${menu.category}`.toLowerCase().includes(search.toLowerCase())
+  );
+
+  const availableCount = menus.filter((menu) => menu.is_available !== false).length;
+  const featuredCount = menus.filter((menu) => menu.is_featured).length;
+
+  const openCreate = () => {
+    setEditingMenu(null);
+    setIsModalOpen(true);
+  };
+
+  const openEdit = (menu) => {
+    setEditingMenu(menu);
+    setIsModalOpen(true);
+  };
 
   return (
     <AdminLayout title="Katalog menu">
-      <div className="space-y-8">
-        <div className="flex flex-col gap-5 border-b border-[#ded2c1] pb-6 lg:flex-row lg:items-end lg:justify-between">
+      <div className="space-y-6">
+        <section className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-sm leading-7 text-[#6b625b]">Atur menu yang tampil di katalog pelanggan dan pilihan unggulan di beranda.</p>
-            <p className="mt-2 text-xs text-[#6b625b]">{menus.length} menu tersimpan</p>
+            <p className="max-w-2xl text-sm leading-7 text-muted">
+              Atur menu yang tampil di katalog pelanggan dan pilihan unggulan di beranda.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-espresso-soft">
+                <Coffee className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
+                {menus.length} menu
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-sage/20 bg-sage/10 px-3 py-1.5 text-xs font-medium text-sage-dark">
+                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                {availableCount} tersedia
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-terracotta/15 bg-terracotta/10 px-3 py-1.5 text-xs font-medium text-terracotta-dark">
+                <Star className="h-3.5 w-3.5" aria-hidden="true" />
+                {featuredCount} unggulan
+              </span>
+            </div>
           </div>
-          <button type="button" onClick={() => { setEditingMenu(null); setIsModalOpen(true); }} className="inline-flex min-h-12 items-center justify-center gap-2 bg-[#b5532c] px-5 text-xs font-bold uppercase tracking-[0.1em] text-white transition hover:bg-[#8c3f25]">
+
+          <button type="button" onClick={openCreate} className="btn btn-primary w-full sm:w-auto">
             <Plus className="h-4 w-4" aria-hidden="true" />
             Tambah menu
           </button>
+        </section>
+
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="relative w-full sm:max-w-sm">
+            <label htmlFor="admin-menu-search" className="sr-only">
+              Cari katalog menu
+            </label>
+            <Search
+              className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-terracotta"
+              aria-hidden="true"
+            />
+            <input
+              id="admin-menu-search"
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Cari nama menu atau kategori…"
+              className="input pl-11"
+            />
+          </div>
+          {search && (
+            <p className="text-xs text-muted">
+              {filteredMenus.length} hasil untuk “{search}”
+            </p>
+          )}
         </div>
 
-        <div className="relative max-w-md">
-          <label htmlFor="admin-menu-search" className="mb-2 block text-xs font-bold uppercase tracking-[0.12em] text-[#281a13]">Cari katalog</label>
-          <Search className="pointer-events-none absolute bottom-3.5 left-0 h-4 w-4 text-[#b5532c]" aria-hidden="true" />
-          <input id="admin-menu-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Nama menu atau kategori" className="min-h-12 w-full border-b border-[#281a13] bg-transparent pl-7 text-sm placeholder:text-[#6b625b]/70 focus:border-[#b5532c] focus:outline-none" />
-        </div>
-
-        <div className="overflow-hidden border-y border-[#ded2c1] bg-[#fffdf8]">
+        <div className="card overflow-hidden">
           <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[760px] text-left text-sm">
-              <thead className="border-b border-[#ded2c1] bg-[#eee5d8] text-[0.65rem] font-bold uppercase tracking-[0.12em] text-[#6b625b]">
+              <thead className="border-b border-line bg-cream-deep/50 text-[0.63rem] font-semibold uppercase tracking-[0.12em] text-muted">
                 <tr>
-                  <th className="px-5 py-4">Menu</th>
-                  <th className="px-5 py-4">Kategori</th>
-                  <th className="px-5 py-4">Harga</th>
-                  <th className="px-5 py-4">Status</th>
-                  <th className="px-5 py-4 text-right">Aksi</th>
+                  <th scope="col" className="px-5 py-4">Menu</th>
+                  <th scope="col" className="px-5 py-4">Kategori</th>
+                  <th scope="col" className="px-5 py-4">Harga</th>
+                  <th scope="col" className="px-5 py-4">Status</th>
+                  <th scope="col" className="px-5 py-4 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#ded2c1]">
-                {loading ? <tr><td colSpan="5" className="px-5 py-16 text-center text-sm text-[#6b625b]">Memuat katalog menu.</td></tr> : filteredMenus.length === 0 ? <tr><td colSpan="5" className="px-5 py-16 text-center text-sm text-[#6b625b]">Tidak ada menu yang sesuai.</td></tr> : filteredMenus.map((menu) => (
-                  <tr key={menu.id} className="align-middle transition hover:bg-[#f7f2e9]">
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-4">
-                        <img src={getMenuImage(menu) || '/favicon.svg'} alt="" className="h-14 w-14 bg-[#eee5d8] object-cover p-2" loading="lazy" />
-                        <div><p className="font-semibold text-[#281a13]">{menu.name}</p>{menu.is_featured && <span className="mt-1 block text-xs text-[#b5532c]">Unggulan</span>}</div>
-                      </div>
+              <tbody className="divide-y divide-line/70">
+                {loading ? (
+                  <tr>
+                    <td colSpan="5" className="px-5 py-16 text-center">
+                      <span className="inline-flex flex-col items-center gap-3 text-sm text-muted">
+                        <Loader2 className="h-6 w-6 animate-spin text-terracotta" aria-hidden="true" />
+                        Memuat katalog menu…
+                      </span>
                     </td>
-                    <td className="px-5 py-4 text-[#6b625b]">{menu.category}</td>
-                    <td className="px-5 py-4 font-semibold text-[#b5532c]">{formatRupiah(menu.price)}</td>
-                    <td className="px-5 py-4">{menu.is_available ? <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#4f6d52]"><CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Tersedia</span> : <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#b5532c]"><XCircle className="h-4 w-4" aria-hidden="true" /> Habis</span>}</td>
-                    <td className="px-5 py-4"><div className="flex justify-end gap-2"><button type="button" onClick={() => { setEditingMenu(menu); setIsModalOpen(true); }} className="inline-flex min-h-11 min-w-11 items-center justify-center border border-[#ded2c1] text-[#281a13] transition hover:border-[#b5532c] hover:text-[#b5532c]" aria-label={`Ubah ${menu.name}`}><Edit2 className="h-4 w-4" aria-hidden="true" /></button><button type="button" onClick={() => setDeletingMenu(menu)} className="inline-flex min-h-11 min-w-11 items-center justify-center border border-[#ded2c1] text-[#6b625b] transition hover:border-[#b5532c] hover:text-[#b5532c]" aria-label={`Hapus ${menu.name}`}><Trash2 className="h-4 w-4" aria-hidden="true" /></button></div></td>
                   </tr>
-                ))}
+                ) : filteredMenus.length === 0 ? (
+                  <tr>
+                    <td colSpan="5" className="px-5 py-16 text-center">
+                      <span className="inline-flex flex-col items-center gap-3 text-sm text-muted">
+                        <SearchX className="h-6 w-6 text-terracotta" aria-hidden="true" />
+                        Tidak ada menu yang sesuai.
+                      </span>
+                    </td>
+                  </tr>
+                ) : (
+                  filteredMenus.map((menu) => (
+                    <tr key={menu.id} className="align-middle transition hover:bg-cream/60">
+                      <td className="px-5 py-4">
+                        <div className="flex items-center gap-4">
+                          <img
+                            src={getMenuImage(menu) || '/logo-himar-mark.png'}
+                            alt=""
+                            className="h-14 w-14 rounded-2xl bg-cream-deep object-cover p-1.5"
+                            loading="lazy"
+                          />
+                          <div className="min-w-0">
+                            <p className="truncate font-semibold text-espresso">{menu.name}</p>
+                            <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                              {menu.is_featured && (
+                                <span className="badge badge-accent">Unggulan</span>
+                              )}
+                              {menu.category === 'Signature Coffee' && (
+                                <span className="badge badge-cream">Signature</span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-5 py-4 text-muted">{menu.category}</td>
+                      <td className="whitespace-nowrap px-5 py-4 font-semibold text-terracotta">
+                        {formatRupiah(menu.price)}
+                      </td>
+                      <td className="px-5 py-4">
+                        {menu.is_available !== false ? (
+                          <span className="badge badge-sage">
+                            <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                            Tersedia
+                          </span>
+                        ) : (
+                          <span className="badge bg-terracotta/10 text-terracotta-dark">
+                            <XCircle className="h-3 w-3" aria-hidden="true" />
+                            Habis
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-5 py-4">
+                        <div className="flex justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => openEdit(menu)}
+                            className="icon-btn"
+                            aria-label={`Ubah ${menu.name}`}
+                          >
+                            <Edit2 className="h-4 w-4" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeletingMenu(menu)}
+                            className="icon-btn hover:border-terracotta/40 hover:text-terracotta"
+                            aria-label={`Hapus ${menu.name}`}
+                          >
+                            <Trash2 className="h-4 w-4" aria-hidden="true" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
 
-          <div className="divide-y divide-[#ded2c1] md:hidden">
-            {loading ? <p className="px-5 py-16 text-center text-sm text-[#6b625b]">Memuat katalog menu.</p> : filteredMenus.length === 0 ? <p className="px-5 py-16 text-center text-sm text-[#6b625b]">Tidak ada menu yang sesuai.</p> : filteredMenus.map((menu) => (
-              <article key={menu.id} className="flex gap-4 p-4">
-                <img src={getMenuImage(menu) || '/favicon.svg'} alt="" className="h-16 w-16 shrink-0 bg-[#eee5d8] object-cover p-2" loading="lazy" />
-                <div className="min-w-0 flex-1"><div className="flex items-start justify-between gap-3"><div><p className="font-semibold text-[#281a13]">{menu.name}</p><p className="mt-1 text-xs text-[#6b625b]">{menu.category}</p></div><p className="text-sm font-semibold text-[#b5532c]">{formatRupiah(menu.price)}</p></div><p className="mt-3 text-xs text-[#6b625b]">{menu.is_available ? 'Tersedia untuk dipesan' : 'Tidak tersedia'}</p><div className="mt-3 flex gap-2"><button type="button" onClick={() => { setEditingMenu(menu); setIsModalOpen(true); }} className="inline-flex min-h-11 items-center gap-2 border border-[#ded2c1] px-3 text-xs font-semibold" aria-label={`Ubah ${menu.name}`}><Edit2 className="h-4 w-4" aria-hidden="true" /> Ubah</button><button type="button" onClick={() => setDeletingMenu(menu)} className="inline-flex min-h-11 items-center gap-2 border border-[#ded2c1] px-3 text-xs font-semibold text-[#b5532c]" aria-label={`Hapus ${menu.name}`}><Trash2 className="h-4 w-4" aria-hidden="true" /> Hapus</button></div></div>
-              </article>
-            ))}
+          <div className="divide-y divide-line/70 md:hidden">
+            {loading ? (
+              <div className="flex flex-col items-center gap-3 px-5 py-16 text-center text-sm text-muted">
+                <Loader2 className="h-6 w-6 animate-spin text-terracotta" aria-hidden="true" />
+                Memuat katalog menu…
+              </div>
+            ) : filteredMenus.length === 0 ? (
+              <div className="flex flex-col items-center gap-3 px-5 py-16 text-center text-sm text-muted">
+                <SearchX className="h-6 w-6 text-terracotta" aria-hidden="true" />
+                Tidak ada menu yang sesuai.
+              </div>
+            ) : (
+              filteredMenus.map((menu) => (
+                <article key={menu.id} className="flex gap-4 p-4 sm:p-5">
+                  <img
+                    src={getMenuImage(menu) || '/logo-himar-mark.png'}
+                    alt=""
+                    className="h-16 w-16 shrink-0 rounded-2xl bg-cream-deep object-cover p-1.5"
+                    loading="lazy"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold text-espresso">{menu.name}</p>
+                        <p className="mt-0.5 text-xs text-muted">{menu.category}</p>
+                      </div>
+                      <p className="shrink-0 text-sm font-semibold text-terracotta">
+                        {formatRupiah(menu.price)}
+                      </p>
+                    </div>
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      {menu.is_available !== false ? (
+                        <span className="badge badge-sage">Tersedia</span>
+                      ) : (
+                        <span className="badge bg-terracotta/10 text-terracotta-dark">Habis</span>
+                      )}
+                      {menu.is_featured && <span className="badge badge-accent">Unggulan</span>}
+                    </div>
+                    <div className="mt-3 flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => openEdit(menu)}
+                        className="btn btn-outline flex-1"
+                        aria-label={`Ubah ${menu.name}`}
+                      >
+                        <Edit2 className="h-4 w-4" aria-hidden="true" />
+                        Ubah
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeletingMenu(menu)}
+                        className="btn flex-1 border-terracotta/20 bg-terracotta/5 text-terracotta-dark hover:bg-terracotta/10"
+                        aria-label={`Hapus ${menu.name}`}
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        Hapus
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))
+            )}
           </div>
         </div>
+      </div>
 
-        {isModalOpen && <MenuFormModal menu={editingMenu} categories={categories} onClose={() => { setIsModalOpen(false); setEditingMenu(null); }} onSuccess={fetchMenus} />}
+      {isModalOpen && (
+        <MenuFormModal
+          menu={editingMenu}
+          categories={categories}
+          onClose={() => {
+            setIsModalOpen(false);
+            setEditingMenu(null);
+          }}
+          onSuccess={fetchMenus}
+        />
+      )}
 
-        {deletingMenu && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#281a13]/65 p-4">
-            <div className="w-full max-w-md border border-[#ded2c1] bg-[#fffdf8] p-6 shadow-[0_24px_70px_rgba(40,26,19,0.22)] md:p-8">
-              <Trash2 className="h-7 w-7 text-[#b5532c]" aria-hidden="true" />
-              <h2 className="mt-5 text-3xl leading-none text-[#281a13]">Hapus menu?</h2>
-              <p className="mt-4 text-sm leading-7 text-[#6b625b]">Menu “{deletingMenu.name}” akan dihapus dari katalog. Tindakan ini tidak dapat dibatalkan.</p>
-              <div className="mt-7 flex gap-3"><button type="button" disabled={isDeleting} onClick={() => setDeletingMenu(null)} className="inline-flex min-h-12 flex-1 items-center justify-center border border-[#ded2c1] text-xs font-bold uppercase tracking-[0.08em]">Batal</button><button type="button" disabled={isDeleting} onClick={handleDelete} className="inline-flex min-h-12 flex-1 items-center justify-center bg-[#b5532c] text-xs font-bold uppercase tracking-[0.08em] text-white transition hover:bg-[#8c3f25] disabled:bg-[#6b625b]">{isDeleting ? 'Menghapus' : 'Ya, hapus'}</button></div>
+      {deletingMenu && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-espresso/55 p-4 backdrop-blur-sm"
+          role="presentation"
+        >
+          <div
+            className="w-full max-w-md rounded-[1.75rem] border border-line bg-surface p-6 shadow-lift md:p-8 fade-up"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-menu-title"
+          >
+            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-terracotta/10">
+              <Trash2 className="h-6 w-6 text-terracotta" aria-hidden="true" />
+            </span>
+            <h2 id="delete-menu-title" className="mt-5 font-display text-3xl leading-none text-espresso">
+              Hapus menu?
+            </h2>
+            <p className="mt-4 text-sm leading-7 text-muted">
+              Menu “{deletingMenu.name}” akan dihapus dari katalog. Tindakan ini tidak dapat
+              dibatalkan.
+            </p>
+            <div className="mt-7 flex gap-3">
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => setDeletingMenu(null)}
+                className="btn btn-outline flex-1"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={handleDelete}
+                className="btn btn-primary flex-1"
+              >
+                {isDeleting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    Menghapus…
+                  </>
+                ) : (
+                  'Ya, hapus'
+                )}
+              </button>
             </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </AdminLayout>
   );
 }

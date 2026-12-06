@@ -1,6 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { NavLink, useNavigate, Link } from 'react-router-dom';
-import { Coffee, CalendarDays, BarChart3, MessageSquare, LogOut, Menu, X, ExternalLink } from 'lucide-react';
+import {
+  BarChart3,
+  CalendarDays,
+  Coffee,
+  ExternalLink,
+  LogOut,
+  Menu,
+  MessageSquare,
+  X,
+} from 'lucide-react';
 import { useAuth } from './AuthProvider.jsx';
 
 const navItems = [
@@ -29,32 +38,83 @@ export default function AdminLayout({ children, title = 'Panel admin' }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#f7f2e9] text-[#281a13] md:flex">
-      <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between border-b border-[#ded2c1] bg-[#281a13] px-4 text-[#fffdf8] md:hidden">
-        <div>
-          <p className="font-serif text-xl leading-none">Himar Coffee</p>
-          <p className="mt-1 text-[0.6rem] font-bold uppercase tracking-[0.14em] text-[#b9c9af]">Ruang kerja admin</p>
-        </div>
-        <button type="button" onClick={() => setIsSidebarOpen((open) => !open)} className="inline-flex min-h-11 min-w-11 items-center justify-center border border-[#fffdf8]/25" aria-label={isSidebarOpen ? 'Tutup navigasi admin' : 'Buka navigasi admin'} aria-expanded={isSidebarOpen} aria-controls="admin-sidebar">
-          {isSidebarOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+    <div className="min-h-screen bg-cream text-espresso md:flex">
+      <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between border-b border-line bg-cream/85 px-4 backdrop-blur-xl md:hidden">
+        <Link to="/admin/menus" className="flex items-center gap-2.5">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-espresso p-1">
+            <img src="/logo-himar-mark.png" alt="" className="h-full w-full object-contain" />
+          </span>
+          <span>
+            <span className="block font-display text-lg leading-none text-espresso">
+              Himar Coffee
+            </span>
+            <span className="mt-1 block text-[0.56rem] font-semibold uppercase tracking-[0.18em] text-sage">
+              Ruang kerja admin
+            </span>
+          </span>
+        </Link>
+        <button
+          type="button"
+          onClick={() => setIsSidebarOpen((open) => !open)}
+          className="icon-btn h-11 w-11"
+          aria-label={isSidebarOpen ? 'Tutup navigasi admin' : 'Buka navigasi admin'}
+          aria-expanded={isSidebarOpen}
+          aria-controls="admin-sidebar"
+        >
+          {isSidebarOpen ? (
+            <X className="h-5 w-5" aria-hidden="true" />
+          ) : (
+            <Menu className="h-5 w-5" aria-hidden="true" />
+          )}
         </button>
       </header>
 
-      {isSidebarOpen && <button type="button" className="fixed inset-0 z-40 bg-[#281a13]/60 md:hidden" onClick={() => setIsSidebarOpen(false)} aria-label="Tutup navigasi admin" />}
+      {isSidebarOpen && (
+        <button
+          type="button"
+          className="fixed inset-0 z-40 bg-espresso/55 backdrop-blur-sm md:hidden"
+          onClick={() => setIsSidebarOpen(false)}
+          aria-label="Tutup navigasi admin"
+        />
+      )}
 
-      <aside id="admin-sidebar" className={`fixed inset-y-0 left-0 z-50 flex w-[18rem] flex-col bg-[#281a13] text-[#fffdf8] transition-transform duration-200 md:sticky md:top-0 md:h-screen md:translate-x-0 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-        <div className="border-b border-[#fffdf8]/12 px-6 py-7">
-          <Link to="/admin/menus" className="flex items-start gap-3" onClick={() => setIsSidebarOpen(false)}>
-            <span className="flex h-9 w-9 items-center justify-center bg-[#b5532c] font-serif text-lg text-white">H</span>
+      <aside
+        id="admin-sidebar"
+        className={`fixed inset-y-0 left-0 z-50 flex w-[18rem] flex-col overflow-hidden bg-espresso text-cream transition-transform duration-300 md:sticky md:top-0 md:h-screen md:translate-x-0 ${
+          isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <div
+          className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-terracotta/25 blur-3xl"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-sage/20 blur-3xl"
+          aria-hidden="true"
+        />
+
+        <div className="relative border-b border-cream/10 px-5 py-6">
+          <Link
+            to="/admin/menus"
+            className="flex items-center gap-3"
+            onClick={() => setIsSidebarOpen(false)}
+          >
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-espresso p-1 shadow-soft">
+              <img src="/logo-himar-mark.png" alt="" className="h-full w-full object-contain" />
+            </span>
             <span>
-              <span className="block font-serif text-xl leading-none">Himar Coffee</span>
-              <span className="mt-2 block text-[0.6rem] font-bold uppercase tracking-[0.16em] text-[#b9c9af]">Ruang kerja admin</span>
+              <span className="block font-display text-xl leading-none">Himar Coffee</span>
+              <span className="mt-1.5 block text-[0.56rem] font-semibold uppercase tracking-[0.2em] text-cream/50">
+                Ruang kerja admin
+              </span>
             </span>
           </Link>
         </div>
 
-        <nav className="flex-1 px-4 py-6" aria-label="Navigasi admin">
-          <p className="px-3 text-[0.62rem] font-bold uppercase tracking-[0.16em] text-[#fffdf8]/42">Kelola</p>
+        <nav className="relative flex-1 overflow-y-auto px-3 py-6" aria-label="Navigasi admin">
+          <p className="px-3 text-[0.6rem] font-semibold uppercase tracking-[0.18em] text-cream/35">
+            Kelola
+          </p>
           <div className="mt-3 grid gap-1">
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -63,25 +123,69 @@ export default function AdminLayout({ children, title = 'Panel admin' }) {
                   key={item.path}
                   to={item.path}
                   onClick={() => setIsSidebarOpen(false)}
-                  className={({ isActive }) => `flex min-h-12 items-center gap-3 border-l-2 px-3 text-sm transition ${isActive ? 'border-[#b5532c] bg-[#fffdf8]/8 text-[#fffdf8]' : 'border-transparent text-[#fffdf8]/62 hover:border-[#b5532c]/60 hover:text-[#fffdf8]'}`}
+                  className={({ isActive }) =>
+                    `group flex min-h-12 items-center gap-3 rounded-xl px-3 text-sm font-medium transition ${
+                      isActive
+                        ? 'bg-cream/12 text-cream shadow-soft'
+                        : 'text-cream/60 hover:bg-cream/[0.06] hover:text-cream'
+                    }`
+                  }
                 >
-                  <Icon className="h-4 w-4" aria-hidden="true" />
-                  {item.name}
+                  {({ isActive }) => (
+                    <>
+                      <span
+                        className={`flex h-8 w-8 items-center justify-center rounded-lg transition ${
+                          isActive
+                            ? 'bg-terracotta text-white'
+                            : 'bg-cream/[0.06] text-cream/60 group-hover:text-cream'
+                        }`}
+                      >
+                        <Icon className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      {item.name}
+                      {isActive && (
+                        <span
+                          className="ml-auto h-1.5 w-1.5 rounded-full bg-terracotta"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </>
+                  )}
                 </NavLink>
               );
             })}
           </div>
         </nav>
 
-        <div className="border-t border-[#fffdf8]/12 px-5 py-5">
-          <p className="text-[0.62rem] font-bold uppercase tracking-[0.14em] text-[#fffdf8]/42">Masuk sebagai</p>
-          <p className="mt-2 truncate text-sm text-[#fffdf8]">{user?.email || 'Admin Himar'}</p>
-          <div className="mt-5 grid gap-1">
-            <Link to="/" target="_blank" className="flex min-h-11 items-center gap-2 text-xs text-[#fffdf8]/62 transition hover:text-[#fffdf8]">
+        <div className="relative border-t border-cream/10 px-4 py-5">
+          <div className="flex items-center gap-3 rounded-2xl bg-cream/[0.06] p-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage/25 text-sm font-semibold uppercase text-cream">
+              {(user?.email || 'A').slice(0, 1)}
+            </span>
+            <div className="min-w-0">
+              <p className="text-[0.56rem] font-semibold uppercase tracking-[0.16em] text-cream/40">
+                Masuk sebagai
+              </p>
+              <p className="mt-0.5 truncate text-xs text-cream/85">
+                {user?.email || 'Admin Himar'}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-3 grid gap-0.5">
+            <Link
+              to="/"
+              target="_blank"
+              className="flex min-h-11 items-center gap-2.5 rounded-xl px-3 text-xs text-cream/60 transition hover:bg-cream/[0.06] hover:text-cream"
+            >
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
               Lihat web publik
             </Link>
-            <button type="button" onClick={handleLogout} className="flex min-h-11 items-center gap-2 text-left text-xs text-[#f5c4b5] transition hover:text-white">
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="flex min-h-11 items-center gap-2.5 rounded-xl px-3 text-left text-xs text-[#f0b8a6] transition hover:bg-terracotta/15 hover:text-white"
+            >
               <LogOut className="h-4 w-4" aria-hidden="true" />
               Keluar
             </button>
@@ -90,14 +194,18 @@ export default function AdminLayout({ children, title = 'Panel admin' }) {
       </aside>
 
       <main className="min-w-0 flex-1">
-        <header className="hidden min-h-20 items-center justify-between border-b border-[#ded2c1] bg-[#fffdf8] px-8 md:flex">
+        <header className="sticky top-0 z-20 hidden items-end justify-between gap-6 border-b border-line bg-cream/80 px-8 py-6 backdrop-blur-xl md:flex">
           <div>
-            <p className="text-[0.65rem] font-bold uppercase tracking-[0.15em] text-[#4f6d52]">Himar Coffee Garut</p>
-            <h1 className="mt-2 text-3xl leading-none text-[#281a13]">{title}</h1>
+            <p className="text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-sage">
+              Himar Coffee Garut
+            </p>
+            <h1 className="mt-1.5 font-display text-3xl leading-none text-espresso">{title}</h1>
           </div>
-          <p className="text-xs text-[#6b625b]">Atur hal yang pelanggan lihat di web publik.</p>
+          <p className="max-w-xs text-right text-xs leading-5 text-muted">
+            Atur hal yang pelanggan lihat di web publik.
+          </p>
         </header>
-        <div className="p-4 md:p-8">{children}</div>
+        <div className="p-4 pb-16 md:p-8 md:pb-16">{children}</div>
       </main>
     </div>
   );

@@ -43,8 +43,21 @@ export function CartProvider({ children }) {
   }, [note]);
 
   const addToCart = (menu, variant = null, quantity = 1) => {
+    // Jangan menaruh toast di dalam updater setItems. React Strict Mode dapat
+    // mengevaluasi updater lebih dari sekali saat development, sehingga efek
+    // samping seperti notifikasi bisa muncul ganda.
+    const variantName = variant?.name || null;
+    const existingItem = items.find(
+      (item) => item.menu_id === menu.id && (item.variant || null) === variantName
+    );
+
+    toast.success(
+      existingItem
+        ? `Jumlah ${menu.name} diperbarui di keranjang`
+        : `${menu.name} ditambahkan ke keranjang`
+    );
+
     setItems((prev) => {
-      const variantName = variant?.name || null;
       const extraPrice = variant?.extra_price || 0;
 
       const existingIndex = prev.findIndex(
@@ -55,11 +68,9 @@ export function CartProvider({ children }) {
         const next = [...prev];
         const nextQty = Math.min(50, next[existingIndex].quantity + quantity);
         next[existingIndex] = { ...next[existingIndex], quantity: nextQty };
-        toast.success(`Jumlah ${menu.name} diperbarui di keranjang`);
         return next;
       }
 
-      toast.success(`${menu.name} ditambahkan ke keranjang`);
       return [
         ...prev,
         {

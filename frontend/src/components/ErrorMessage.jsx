@@ -6,16 +6,14 @@ export default function ErrorMessage({
   onRetry,
 }) {
   return (
-    <div className="mx-auto my-8 max-w-xl border-y border-[#b5532c]/45 bg-[#fff8f3] px-5 py-8 text-center">
-      <AlertCircle className="mx-auto mb-4 h-7 w-7 text-[#b5532c]" aria-hidden="true" />
-      <h3 className="text-2xl leading-none text-[#281a13]">Data belum bisa dimuat</h3>
-      <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-[#6b625b]">{message}</p>
+    <div className="mx-auto my-8 flex max-w-xl flex-col items-center rounded-[1.75rem] border border-terracotta/20 bg-terracotta/5 px-6 py-10 text-center">
+      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-surface shadow-soft">
+        <AlertCircle className="h-6 w-6 text-terracotta" aria-hidden="true" />
+      </span>
+      <h3 className="mt-5 font-display text-2xl text-espresso">Data belum bisa dimuat</h3>
+      <p className="mx-auto mt-2 max-w-md text-sm leading-7 text-muted">{message}</p>
       {onRetry && (
-        <button
-          type="button"
-          onClick={onRetry}
-          className="mt-5 inline-flex min-h-11 items-center gap-2 border border-[#281a13] px-4 text-xs font-bold uppercase tracking-[0.1em] text-[#281a13] transition hover:bg-[#281a13] hover:text-[#fffdf8]"
-        >
+        <button type="button" onClick={onRetry} className="btn btn-dark btn-sm mt-6">
           <RefreshCw className="h-4 w-4" aria-hidden="true" />
           Coba lagi
         </button>

@@ -1,59 +1,100 @@
 import React from 'react';
+import { ArrowUpRight, Plus } from 'lucide-react';
 import ImageWithFallback from '../../components/ImageWithFallback.jsx';
 import { formatRupiah } from '../../lib/format.js';
 import { getMenuImage } from '../../lib/media.js';
-import { Plus } from 'lucide-react';
 
 export default function MenuCard({ menu, onSelect, featured = false }) {
   const isAvailable = menu.is_available !== false;
 
   return (
-    <article className={`group ${featured ? 'sm:col-span-2 lg:col-span-1' : ''}`}>
-      <div className={`block w-full text-left ${isAvailable ? '' : 'opacity-55'}`}>
-        <div className="image-frame aspect-[4/3] border border-[#ded2c1]">
-          <ImageWithFallback
-            src={getMenuImage(menu)}
-            alt={`Visual ${menu.name}`}
-            aspectRatio="h-full w-full"
-            fallbackLabel="Foto menu belum tersedia"
-            className="h-full transition duration-500 group-hover:scale-[1.03]"
-          />
-          {menu.is_featured && (
-            <span className="absolute left-3 top-3 bg-[#b5532c] px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-[0.12em] text-white">
-              Unggulan
-            </span>
-          )}
-          {!isAvailable && (
-            <span className="absolute right-3 top-3 bg-[#281a13] px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-[0.12em] text-white">
-              Habis
-            </span>
+    <article
+      className={`group card card-hover relative flex flex-col overflow-hidden ${
+        featured ? 'sm:col-span-2 lg:col-span-1' : ''
+      } ${isAvailable ? '' : 'opacity-90'}`}
+    >
+      <button
+        type="button"
+        onClick={() => onSelect(menu)}
+        className="relative block aspect-[4/3] w-full overflow-hidden text-left"
+        aria-label={`Lihat detail ${menu.name}`}
+      >
+        <ImageWithFallback
+          src={getMenuImage(menu)}
+          alt={`Visual ${menu.name}`}
+          aspectRatio="h-full w-full"
+          fallbackLabel="Foto menu belum tersedia"
+          className={`h-full w-full transition duration-700 ease-out group-hover:scale-[1.05] ${
+            isAvailable ? '' : 'grayscale'
+          }`}
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-espresso/30 via-transparent to-transparent opacity-0 transition duration-300 group-hover:opacity-100" />
+
+        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+          {menu.is_featured && <span className="badge badge-accent shadow-soft">Unggulan</span>}
+          {menu.category === 'Signature Coffee' && (
+            <span className="badge badge-dark">Signature</span>
           )}
         </div>
 
-        <div className="border-b border-[#ded2c1] py-4">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="text-[0.65rem] font-bold uppercase tracking-[0.14em] text-[#4f6d52]">{menu.category}</p>
-              <h3 className="mt-2 text-2xl leading-none text-[#281a13] transition group-hover:text-[#b5532c]">{menu.name}</h3>
-            </div>
-            <span className="pt-1 text-sm font-semibold text-[#b5532c]">{formatRupiah(menu.price)}</span>
-          </div>
-          {menu.description && <p className="mt-3 line-clamp-2 max-w-md text-sm leading-6 text-[#6b625b]">{menu.description}</p>}
+        {!isAvailable && (
+          <span className="badge absolute right-3 top-3 bg-espresso/85 text-cream backdrop-blur">
+            Habis
+          </span>
+        )}
+
+        <span className="absolute bottom-3 right-3 flex h-9 w-9 translate-y-2 items-center justify-center rounded-full bg-surface/90 text-espresso opacity-0 shadow-soft backdrop-blur transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+        </span>
+      </button>
+
+      <div className="flex flex-1 flex-col p-5">
+        <div className="flex items-center justify-between gap-3">
+          <span className="truncate text-[0.63rem] font-semibold uppercase tracking-[0.14em] text-sage">
+            {menu.category}
+          </span>
+          <span className="shrink-0 rounded-full bg-cream-deep px-2.5 py-1 text-xs font-semibold text-espresso">
+            {formatRupiah(menu.price)}
+          </span>
+        </div>
+
+        <button type="button" onClick={() => onSelect(menu)} className="mt-2 text-left">
+          <h3 className="font-display text-[1.45rem] leading-tight text-espresso transition group-hover:text-terracotta">
+            {menu.name}
+          </h3>
+        </button>
+
+        {menu.description && (
+          <p className="mt-2 line-clamp-2 text-[0.82rem] leading-6 text-muted">
+            {menu.description}
+          </p>
+        )}
+
+        <div className="mt-auto flex items-center justify-between gap-3 pt-5">
+          <span className="flex items-center gap-2 text-[0.7rem] font-medium text-muted">
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                isAvailable ? 'bg-sage' : 'bg-terracotta'
+              }`}
+              aria-hidden="true"
+            />
+            {isAvailable ? 'Tersedia' : 'Sedang habis'}
+          </span>
+
+          {isAvailable ? (
+            <button
+              type="button"
+              onClick={() => onSelect(menu)}
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-espresso text-cream transition hover:bg-terracotta"
+              aria-label={`Tambah ${menu.name} ke pesanan`}
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+            </button>
+          ) : (
+            <span className="text-[0.7rem] font-medium text-muted">Cek lagi nanti</span>
+          )}
         </div>
       </div>
-
-      {isAvailable && (
-        <button
-          type="button"
-          onClick={() => onSelect(menu)}
-          className="mt-3 inline-flex min-h-11 items-center gap-2 text-xs font-bold uppercase tracking-[0.1em] text-[#281a13] transition hover:text-[#b5532c]"
-        >
-          <span className="flex h-7 w-7 items-center justify-center border border-[#b5532c] text-[#b5532c] transition group-hover:bg-[#b5532c] group-hover:text-white">
-            <Plus className="h-4 w-4" aria-hidden="true" />
-          </span>
-          Tambah ke pesanan
-        </button>
-      )}
     </article>
   );
 }

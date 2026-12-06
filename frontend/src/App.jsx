@@ -15,12 +15,15 @@ import AdminMenus from './pages/admin/AdminMenus.jsx';
 import AdminEvents from './pages/admin/AdminEvents.jsx';
 import AdminDashboard from './pages/admin/AdminDashboard.jsx';
 import AdminChatLogs from './pages/admin/AdminChatLogs.jsx';
+import LoadingScreen from './components/LoadingScreen.jsx';
 
 function App() {
   return (
-    <AuthProvider>
-      <CartProvider>
-        <Routes>
+    <>
+      <LoadingScreen />
+      <AuthProvider>
+        <CartProvider>
+          <Routes>
           {/* Public Routes with Layout (Navbar, Footer, CartDrawer, ChatWidget) */}
           <Route
             path="/"
@@ -109,9 +112,10 @@ function App() {
 
           {/* 404 Fallback */}
           <Route path="*" element={<NotFound />} />
-        </Routes>
-      </CartProvider>
-    </AuthProvider>
+          </Routes>
+        </CartProvider>
+      </AuthProvider>
+    </>
   );
 }
 

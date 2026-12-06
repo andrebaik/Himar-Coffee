@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { X, Upload, Calendar } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { AlertCircle, Calendar, Loader2, Upload, X } from 'lucide-react';
 import client, { normalizeError } from '../../api/client.js';
 import toast from 'react-hot-toast';
 
@@ -35,6 +35,19 @@ export default function EventFormModal({
   const [generalError, setGeneralError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+
+  useEffect(() => {
+    document.body.classList.add('overlay-open');
+    const closeOnEscape = (event_) => {
+      if (event_.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', closeOnEscape);
+
+    return () => {
+      document.removeEventListener('keydown', closeOnEscape);
+      document.body.classList.remove('overlay-open');
+    };
+  }, [onClose]);
 
   // Upload handler
   const handleFileChange = async (e) => {
@@ -120,185 +133,191 @@ export default function EventFormModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#281a13]/65 p-0 md:items-center md:p-6" role="presentation">
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0"
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-espresso/60 p-0 backdrop-blur-sm md:items-center md:p-6"
+      role="presentation"
+    >
+      <button
+        type="button"
+        className="absolute inset-0 cursor-default"
         onClick={onClose}
+        aria-label="Tutup formulir event"
       />
 
-      {/* Modal */}
-      <div className="relative z-10 flex max-h-[94dvh] w-full max-w-2xl flex-col overflow-hidden border border-[#ded2c1] bg-[#fffdf8] shadow-[0_24px_70px_rgba(40,26,19,0.22)]" role="dialog" aria-modal="true" aria-labelledby="event-form-title">
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#ded2c1] bg-[#eee5d8] p-5">
-          <h2 id="event-form-title" className="text-3xl leading-none text-[#281a13]">
-            {isEditing ? 'Ubah Event' : 'Tambah Event Baru'}
-          </h2>
-          <button
-            onClick={onClose}
-            type="button"
-            className="inline-flex min-h-11 min-w-11 items-center justify-center text-[#6b625b] transition hover:bg-[#fffdf8] hover:text-[#281a13]"
-            aria-label="Tutup formulir event"
-          >
-            <X className="w-5 h-5" />
+      <div
+        className="relative z-10 flex max-h-[94dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[2rem] border border-line bg-surface shadow-lift md:rounded-[2rem]"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="event-form-title"
+      >
+        <div className="flex items-center justify-between gap-4 border-b border-line bg-cream/60 px-5 py-5 md:px-7">
+          <div>
+            <p className="text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-sage">
+              {isEditing ? 'Perbarui event' : 'Event baru'}
+            </p>
+            <h2
+              id="event-form-title"
+              className="mt-1 font-display text-2xl leading-none text-espresso md:text-3xl"
+            >
+              {isEditing ? 'Ubah Event' : 'Tambah Event Baru'}
+            </h2>
+          </div>
+          <button type="button" onClick={onClose} className="icon-btn" aria-label="Tutup formulir event">
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Scrollable Form */}
-        <form onSubmit={handleSubmit} className="flex-1 space-y-5 overflow-y-auto p-5 md:p-7">
-          {generalError && (
-            <div className="border-l-2 border-[#b5532c] bg-[#fff8f3] p-3 text-sm text-[#6b625b]" role="alert">
-              {generalError}
+        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+          <div className="flex-1 space-y-6 overflow-y-auto px-5 py-6 md:px-7">
+            {generalError && (
+              <div
+                className="flex items-start gap-3 rounded-2xl border border-terracotta/25 bg-terracotta/5 p-4 text-sm leading-6 text-espresso-soft"
+                role="alert"
+              >
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-terracotta" aria-hidden="true" />
+                <span>{generalError}</span>
+              </div>
+            )}
+
+            <div>
+              <label htmlFor="event-title" className="field-label">
+                Judul Event <span className="text-terracotta">*</span>
+              </label>
+              <input
+                id="event-title"
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Contoh: Live Acoustic Night"
+                className={`input ${fieldErrors.title ? 'input-error' : ''}`}
+              />
+              {fieldErrors.title && <p className="field-error">{fieldErrors.title}</p>}
             </div>
-          )}
 
-          {/* Judul Event */}
-          <div>
-            <label className="block text-xs font-semibold text-[#2B1B12] mb-1">
-              Judul Event <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Contoh: Live Acoustic Night"
-              className={`w-full p-2.5 bg-[#FAF4EA]/40 border rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-[#B5532C] ${
-                fieldErrors.title ? 'border-red-500' : 'border-[#E7DCCB]'
-              }`}
-            />
-            {fieldErrors.title && (
-              <p className="text-[11px] text-red-600 mt-1">{fieldErrors.title}</p>
-            )}
-          </div>
-
-          {/* Tanggal & Jam Event */}
-          <div>
-            <label className="block text-xs font-semibold text-[#2B1B12] mb-1">
-              Tanggal & Waktu (WIB) <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="datetime-local"
-              value={eventDate}
-              onChange={(e) => setEventDate(e.target.value)}
-              className={`w-full p-2.5 bg-[#FAF4EA]/40 border rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-[#B5532C] ${
-                fieldErrors.event_date ? 'border-red-500' : 'border-[#E7DCCB]'
-              }`}
-            />
-            {fieldErrors.event_date && (
-              <p className="text-[11px] text-red-600 mt-1">{fieldErrors.event_date}</p>
-            )}
-          </div>
-
-          {/* Lokasi */}
-          <div>
-            <label className="block text-xs font-semibold text-[#2B1B12] mb-1">
-              Lokasi / Panggung (opsional)
-            </label>
-            <input
-              type="text"
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              placeholder="Contoh: Panggung Indoor, Himar Coffee"
-              className="w-full p-2.5 bg-[#FAF4EA]/40 border border-[#E7DCCB] rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-[#B5532C]"
-            />
-          </div>
-
-          {/* Deskripsi */}
-          <div>
-            <label className="block text-xs font-semibold text-[#2B1B12] mb-1">
-              Deskripsi Event
-            </label>
-            <textarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Jelaskan detail acara, pengisi acara, atau ketentuan peserta..."
-              rows={3}
-              maxLength={2000}
-              className="w-full p-2.5 bg-[#FAF4EA]/40 border border-[#E7DCCB] rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-[#B5532C] resize-none"
-            />
-          </div>
-
-          {/* Upload Poster Event */}
-          <div>
-            <label className="block text-xs font-semibold text-[#2B1B12] mb-1">
-              Poster / Foto Event
-            </label>
-            <div className="flex items-center gap-4">
-              {imageUrl ? (
-                <div className="relative w-28 h-20 rounded-xl border border-[#E7DCCB] overflow-hidden bg-[#FAF4EA] shrink-0">
-                  <img
-                    src={imageUrl}
-                    alt="Preview"
-                    className="w-full h-full object-cover"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setImageUrl('')}
-                    className="absolute top-1 right-1 p-1 bg-black/60 text-white rounded-full hover:bg-black cursor-pointer"
-                  >
-                    <X className="w-3 h-3" />
-                  </button>
-                </div>
-              ) : (
-                <div className="w-28 h-20 rounded-xl border border-dashed border-[#E7DCCB] bg-[#FAF4EA]/50 flex items-center justify-center text-[#2B1B12]/40 shrink-0">
-                  <Calendar className="w-6 h-6" />
-                </div>
-              )}
-
-              <div className="space-y-1.5 flex-1">
-                <input
-                  type="file"
-                  id="event-photo"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={handleFileChange}
-                  disabled={isUploading}
-                  className="hidden"
-                />
-                <label
-                  htmlFor="event-photo"
-                  className="inline-flex items-center gap-2 px-3 py-2 bg-white hover:bg-[#FAF4EA] border border-[#E7DCCB] rounded-xl text-xs font-medium text-[#2B1B12] transition cursor-pointer shadow-2xs"
-                >
-                  <Upload className="w-3.5 h-3.5 text-[#B5532C]" />
-                  {isUploading ? 'Mengunggah...' : 'Pilih Poster'}
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div>
+                <label htmlFor="event-date" className="field-label">
+                  Tanggal & Waktu (WIB) <span className="text-terracotta">*</span>
                 </label>
+                <input
+                  id="event-date"
+                  type="datetime-local"
+                  value={eventDate}
+                  onChange={(e) => setEventDate(e.target.value)}
+                  className={`input ${fieldErrors.event_date ? 'input-error' : ''}`}
+                />
+                {fieldErrors.event_date && <p className="field-error">{fieldErrors.event_date}</p>}
+              </div>
+
+              <div>
+                <label htmlFor="event-location" className="field-label">
+                  Lokasi / Panggung (opsional)
+                </label>
+                <input
+                  id="event-location"
+                  type="text"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  placeholder="Contoh: Panggung Indoor, Himar Coffee"
+                  className="input"
+                />
               </div>
             </div>
-          </div>
 
-          {/* Switch Status Publikasi */}
-          <div className="pt-2 border-t border-[#E7DCCB]">
-            <label className="flex items-center gap-2 text-xs font-semibold text-[#2B1B12] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={isPublished}
-                onChange={(e) => setIsPublished(e.target.checked)}
-                className="w-4 h-4 text-[#B5532C] rounded border-[#E7DCCB] focus:ring-[#B5532C]"
+            <div>
+              <label htmlFor="event-description" className="field-label">
+                Deskripsi Event
+              </label>
+              <textarea
+                id="event-description"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Jelaskan detail acara, pengisi acara, atau ketentuan peserta..."
+                rows={3}
+                maxLength={2000}
+                className="input resize-none"
               />
-              <span>Terbitkan Event (Tampilkan ke Publik)</span>
-            </label>
+            </div>
+
+            <div>
+              <span className="field-label">Poster / Foto Event</span>
+              <div className="flex items-center gap-4">
+                {imageUrl ? (
+                  <div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-2xl border border-line bg-cream">
+                    <img src={imageUrl} alt="Preview poster event" className="h-full w-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => setImageUrl('')}
+                      className="absolute right-1.5 top-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-espresso/75 text-white backdrop-blur transition hover:bg-terracotta"
+                      aria-label="Hapus poster event"
+                    >
+                      <X className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex h-20 w-28 shrink-0 items-center justify-center rounded-2xl border border-dashed border-line bg-cream/60 text-muted">
+                    <Calendar className="h-6 w-6" aria-hidden="true" />
+                  </div>
+                )}
+
+                <div className="flex-1 space-y-2">
+                  <input
+                    type="file"
+                    id="event-photo"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handleFileChange}
+                    disabled={isUploading}
+                    className="hidden"
+                  />
+                  <label htmlFor="event-photo" className="btn btn-outline cursor-pointer">
+                    {isUploading ? (
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Upload className="h-4 w-4 text-terracotta" aria-hidden="true" />
+                    )}
+                    {isUploading ? 'Mengunggah…' : 'Pilih Poster'}
+                  </label>
+                  <p className="text-[0.68rem] leading-5 text-muted">
+                    Unggah poster agar event lebih mudah dikenali.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="border-t border-line pt-5">
+              <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-cream/40 p-4 transition hover:border-espresso/20">
+                <input
+                  type="checkbox"
+                  checked={isPublished}
+                  onChange={(e) => setIsPublished(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 accent-terracotta"
+                />
+                <span>
+                  <span className="block text-sm font-semibold text-espresso">Terbitkan event</span>
+                  <span className="mt-0.5 block text-xs leading-5 text-muted">
+                    Tampilkan event ini ke halaman publik Himar.
+                  </span>
+                </span>
+              </label>
+            </div>
           </div>
 
-          {/* Submit buttons */}
-          <div className="pt-4 border-t border-[#E7DCCB] flex justify-end gap-3">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2.5 rounded-xl border border-[#E7DCCB] text-xs font-medium text-[#2B1B12] hover:bg-[#FAF4EA] transition cursor-pointer"
-            >
+          <div className="flex items-center justify-end gap-3 border-t border-line bg-cream/60 px-5 py-4 md:px-7">
+            <button type="button" onClick={onClose} className="btn btn-outline">
               Batal
             </button>
             <button
               type="submit"
               disabled={isSubmitting || isUploading}
-              className="px-5 py-2.5 rounded-xl bg-[#B5532C] hover:bg-[#a04622] disabled:bg-gray-400 text-white text-xs font-medium transition cursor-pointer flex items-center gap-2"
+              className="btn btn-primary"
             >
               {isSubmitting ? (
                 <>
-                  <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>Menyimpan...</span>
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  Menyimpan…
                 </>
               ) : (
-                <span>Simpan Event</span>
+                'Simpan Event'
               )}
             </button>
           </div>

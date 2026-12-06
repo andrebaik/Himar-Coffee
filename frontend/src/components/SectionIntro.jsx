@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowUpRight } from 'lucide-react';
 
 export default function SectionIntro({
   eyebrow,
@@ -9,29 +10,43 @@ export default function SectionIntro({
   linkTo,
   tone = 'default',
 }) {
-  const toneClass = tone === 'light' ? 'text-[#fffdf8]' : 'text-[#281a13]';
-  const descriptionClass = tone === 'light' ? 'text-[#fffdf8]/72' : 'text-[#6b625b]';
+  const isLight = tone === 'light';
 
   return (
-    <div className={`flex flex-col gap-4 ${toneClass}`}>
-      {eyebrow && (
-        <span className={tone === 'light' ? 'eyebrow text-[#b9c9af]' : 'eyebrow'}>{eyebrow}</span>
-      )}
-      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-8">
-        <div className="max-w-2xl">
-          <h2 className="max-w-3xl text-4xl leading-[0.98] md:text-5xl">{title}</h2>
-          {description && (
-            <p className={`mt-4 max-w-xl text-sm leading-7 md:text-base ${descriptionClass}`}>
-              {description}
-            </p>
-          )}
-        </div>
-        {linkLabel && linkTo && (
-          <Link className={tone === 'light' ? 'editorial-link text-[#fffdf8]' : 'editorial-link'} to={linkTo}>
-            {linkLabel}
-          </Link>
+    <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-10">
+      <div className="max-w-2xl">
+        {eyebrow && (
+          <span className={isLight ? 'eyebrow eyebrow-light' : 'eyebrow'}>{eyebrow}</span>
+        )}
+        <h2
+          className={`section-title text-balance mt-5 ${isLight ? 'text-cream' : 'text-espresso'}`}
+        >
+          {title}
+        </h2>
+        {description && (
+          <p
+            className={`mt-4 max-w-xl text-sm leading-7 md:text-base ${
+              isLight ? 'text-cream/70' : 'text-muted'
+            }`}
+          >
+            {description}
+          </p>
         )}
       </div>
+
+      {linkLabel && linkTo && (
+        <Link
+          className={`btn btn-sm w-fit shrink-0 ${
+            isLight
+              ? 'border-cream/25 bg-transparent text-cream hover:bg-cream/10'
+              : 'btn-outline'
+          }`}
+          to={linkTo}
+        >
+          {linkLabel}
+          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      )}
     </div>
   );
 }
