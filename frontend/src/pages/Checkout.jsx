@@ -1,15 +1,22 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CreditCard, MapPin, ShoppingBag, Star, Store, Truck, AlertCircle } from 'lucide-react';
+import { CreditCard, Globe, MapPin, ShoppingBag, Star, Store, Truck, AlertCircle } from 'lucide-react';
 import { useCart } from '../features/cart/CartContext.jsx';
-import { createOrder } from '../api/orders.js';
+import { createOrder, getDeliverySettings } from '../api/orders.js';
 import { normalizeError } from '../api/client.js';
-import { formatRupiah } from '../lib/format.js';
+import { formatDozenQty, formatRupiah } from '../lib/format.js';
 import ImageWithFallback from '../components/ImageWithFallback.jsx';
+import { Reveal } from '../components/Motion.jsx';
 import toast from 'react-hot-toast';
 
-const DELIVERY_FEE = 8000;
-const DELIVERY_MIN_ORDER = 30000;
+const DEFAULT_SETTINGS = {
+  delivery_enabled: true,
+  delivery_fee: 8000,
+  delivery_min_order: 30000,
+  out_of_town_enabled: true,
+  out_of_town_fee: 25000,
+  out_of_town_min_qty: 36,
+};
 const SNAP_SANDBOX_URL = 'https://app.sandbox.midtrans.com/snap/snap.js';
 const SNAP_PRODUCTION_URL = 'https://app.midtrans.com/snap/snap.js';
 
@@ -31,7 +38,7 @@ const loadSnapScript = (clientKey) => {
 };
 
 export default function Checkout() {
-  const { items, note, estimatedTotal, effectiveTotal, clearCart } = useCart();
+  const { items, note, signatureQuantity, estimatedTotal, effectiveTotal, clearCart } = useCart();
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
@@ -45,6 +52,7 @@ export default function Checkout() {
   const [fieldErrors, setFieldErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [snapError, setSnapError] = useState(null);
+  const [deliverySettings, setDeliverySettings] = useState(DEFAULT_SETTINGS);
 
   const sortedItems = useMemo(() => {
     return [...items].sort((a, b) => {
@@ -54,13 +62,55 @@ export default function Checkout() {
     });
   }, [items]);
 
+  const nonSignatureItems = useMemo(
+    () => items.filter((item) => item.category !== 'Signature Coffee'),
+    [items]
+  );
+
   const isDelivery = form.fulfillment_type === 'delivery';
-  const deliveryFee = isDelivery ? DELIVERY_FEE : 0;
+  const isOutOfTown = form.fulfillment_type === 'out_of_town';
+  const isShipping = isDelivery || isOutOfTown;
+  const deliveryFee = isDelivery
+    ? deliverySettings.delivery_fee
+    : isOutOfTown
+      ? deliverySettings.out_of_town_fee
+      : 0;
   const grandTotal = estimatedTotal + deliveryFee;
-  const deliveryShortage = isDelivery ? Math.max(0, DELIVERY_MIN_ORDER - effectiveTotal) : 0;
+
+  const deliveryMinOrder = deliverySettings.delivery_min_order ?? 30000;
+  const deliveryShortage = isDelivery ? Math.max(0, deliveryMinOrder - effectiveTotal) : 0;
+  const deliveryProgress =
+    deliveryMinOrder > 0 ? Math.min(100, Math.round((effectiveTotal / deliveryMinOrder) * 100)) : 100;
+
+  const outOfTownMinQty = deliverySettings.out_of_town_min_qty ?? 36;
+  const outOfTownShortageQty = isOutOfTown ? Math.max(0, outOfTownMinQty - signatureQuantity) : 0;
+  const outOfTownProgress =
+    outOfTownMinQty > 0
+      ? Math.min(100, Math.round((signatureQuantity / outOfTownMinQty) * 100))
+      : 100;
+  const hasNonSignatureBlock = isOutOfTown && nonSignatureItems.length > 0;
 
   useEffect(() => {
     document.title = 'Checkout — Himar Coffee Garut';
+    let active = true;
+    getDeliverySettings()
+      .then((data) => {
+        if (!active || !data) return;
+        setDeliverySettings((prev) => ({ ...prev, ...data }));
+        setForm((prev) => {
+          if (prev.fulfillment_type === 'delivery' && data.delivery_enabled === false) {
+            return { ...prev, fulfillment_type: 'pickup' };
+          }
+          if (prev.fulfillment_type === 'out_of_town' && data.out_of_town_enabled === false) {
+            return { ...prev, fulfillment_type: 'pickup' };
+          }
+          return prev;
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, []);
 
   const setField = (name, value) => {
@@ -99,8 +149,10 @@ export default function Checkout() {
       errors.customer_phone = 'Nomor HP tidak valid (contoh: 081234567890)';
     }
 
-    if (isDelivery && !form.delivery_address.trim()) {
-      errors.delivery_address = 'Alamat pengiriman wajib diisi untuk Himar Delivery';
+    if (isShipping && !form.delivery_address.trim()) {
+      errors.delivery_address = isOutOfTown
+        ? 'Alamat lengkap beserta kota/kabupaten wajib diisi untuk Order Luar Kota'
+        : 'Alamat pengiriman wajib diisi untuk Himar Delivery';
     }
 
     setFieldErrors(errors);
@@ -125,8 +177,8 @@ export default function Checkout() {
         customer_name: form.customer_name.trim(),
         customer_phone: form.customer_phone.trim(),
         fulfillment_type: form.fulfillment_type,
-        delivery_address: isDelivery ? form.delivery_address.trim() : undefined,
-        delivery_map_url: isDelivery && form.delivery_map_url.trim() ? form.delivery_map_url.trim() : undefined,
+        delivery_address: isShipping ? form.delivery_address.trim() : undefined,
+        delivery_map_url: isShipping && form.delivery_map_url.trim() ? form.delivery_map_url.trim() : undefined,
       });
 
       try {
@@ -169,32 +221,47 @@ export default function Checkout() {
 
   if (items.length === 0) {
     return (
-      <div className="mx-auto max-w-3xl px-5 py-20 text-center">
-        <ShoppingBag className="mx-auto mb-4 h-10 w-10 text-[#b5532c]" aria-hidden="true" />
-        <h1 className="font-serif text-4xl text-[#281a13]">Tidak ada yang bisa di-checkout</h1>
-        <p className="mx-auto mt-4 max-w-md text-sm leading-7 text-[#6b625b]">
-          Keranjangmu masih kosong. Pilih menu favoritmu dulu, termasuk menu signature yang dihitung ganda untuk Himar Delivery.
-        </p>
-        <button
-          type="button"
-          onClick={() => navigate('/menu')}
-          className="mt-8 inline-flex min-h-12 items-center justify-center bg-[#b5532c] px-6 text-xs font-bold uppercase tracking-[0.1em] text-white transition hover:bg-[#8c3f25]"
-        >
-          Lihat Menu
-        </button>
+      <div className="bg-[#f3ece0] py-24">
+        <div className="editorial-container max-w-2xl text-center">
+          <ShoppingBag className="mx-auto mb-5 h-10 w-10 text-[#b5451d]" aria-hidden="true" />
+          <p className="editorial-kicker justify-center text-[#38533b]">Keranjang Kosong</p>
+          <h1 className="mt-4 font-serif text-4xl font-medium leading-[0.98] text-[#1a110c] md:text-5xl">
+            Belum ada pesanan untuk di-checkout.
+          </h1>
+          <p className="mx-auto mt-5 max-w-md text-sm leading-7 text-[#594d44]">
+            Pilih racikan favoritmu dari katalog — termasuk menu Signature Coffee yang dihitung 2× untuk Himar Delivery.
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate('/menu')}
+            className="mt-8 inline-flex min-h-12 items-center justify-center bg-[#b5451d] px-7 text-xs font-bold uppercase tracking-[0.14em] text-[#fbf7f0] transition hover:bg-[#873012]"
+          >
+            Buka Katalog Menu
+          </button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-12 md:py-16">
-      <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#4f6d52]">Checkout</p>
-      <h1 className="mt-3 font-serif text-4xl leading-none text-[#281a13] md:text-5xl">Selesaikan pesananmu</h1>
+    <div className="bg-[#f3ece0]">
+      <section className="bg-[#1a110c] text-[#fbf7f0]">
+        <div className="editorial-container py-12 md:py-16">
+          <p className="editorial-kicker text-[#e08b65]">
+            <span className="h-px w-7 bg-[#e08b65]" aria-hidden="true" />
+            Checkout Online · Midtrans
+          </p>
+          <h1 className="mt-4 font-serif text-4xl font-medium leading-[0.96] tracking-[-0.04em] text-[#fbf7f0] md:text-5xl">
+            Selesaikan <em className="font-normal italic text-[#e08b65]">pesananmu.</em>
+          </h1>
+        </div>
+      </section>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
-        {/* Form pelanggan & metode */}
-        <section aria-label="Data pemesan">
-          <h2 className="font-serif text-2xl text-[#281a13]">Data Pemesan</h2>
+      <div className="editorial-container py-12 md:py-16">
+        <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr]">
+          {/* Form pelanggan & metode */}
+          <section aria-label="Data pemesan">
+            <h2 className="font-serif text-3xl font-medium text-[#1a110c]">Data Pemesan</h2>
 
           <div className="mt-6 grid gap-5">
             <div>
@@ -240,50 +307,104 @@ export default function Checkout() {
           </div>
 
           <h2 className="mt-10 font-serif text-2xl text-[#281a13]">Metode Pesanan</h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="mt-4 grid gap-3 md:grid-cols-3">
             <button
               type="button"
               onClick={() => setField('fulfillment_type', 'pickup')}
-              aria-pressed={!isDelivery}
-              className={`flex min-h-24 items-start gap-3 border p-4 text-left transition ${
-                !isDelivery ? 'border-[#b5532c] bg-[#fff8f3]' : 'border-[#ded2c1] hover:border-[#b5532c]'
+              aria-pressed={form.fulfillment_type === 'pickup'}
+              className={`flex min-h-28 items-start gap-3 border p-4 text-left transition-all duration-300 active:scale-[0.98] ${
+                form.fulfillment_type === 'pickup' ? 'border-[#b5451d] bg-[#fff8f3] shadow-xs' : 'border-[#ded2c1] hover:border-[#b5451d]'
               }`}
             >
-              <Store className={`mt-0.5 h-5 w-5 ${!isDelivery ? 'text-[#b5532c]' : 'text-[#6b625b]'}`} aria-hidden="true" />
+              <Store className={`mt-0.5 h-5 w-5 shrink-0 ${form.fulfillment_type === 'pickup' ? 'text-[#b5532c]' : 'text-[#6b625b]'}`} aria-hidden="true" />
               <span>
                 <span className="block text-sm font-bold text-[#281a13]">Ambil di Kedai</span>
                 <span className="mt-1 block text-xs leading-5 text-[#6b625b]">Tanpa ongkir, tanpa minimum order. Ambil langsung di Tarogong Kidul.</span>
               </span>
             </button>
+
             <button
               type="button"
+              disabled={!deliverySettings.delivery_enabled}
               onClick={() => setField('fulfillment_type', 'delivery')}
               aria-pressed={isDelivery}
-              className={`flex min-h-24 items-start gap-3 border p-4 text-left transition ${
-                isDelivery ? 'border-[#b5532c] bg-[#fff8f3]' : 'border-[#ded2c1] hover:border-[#b5532c]'
+              className={`flex min-h-28 items-start gap-3 border p-4 text-left transition-all duration-300 ${
+                !deliverySettings.delivery_enabled
+                  ? 'cursor-not-allowed border-[#ded2c1] bg-[#eee5d8]/60 opacity-60'
+                  : isDelivery
+                    ? 'border-[#b5451d] bg-[#fff8f3] shadow-xs active:scale-[0.98]'
+                    : 'border-[#ded2c1] hover:border-[#b5451d] active:scale-[0.98]'
               }`}
             >
-              <Truck className={`mt-0.5 h-5 w-5 ${isDelivery ? 'text-[#b5532c]' : 'text-[#6b625b]'}`} aria-hidden="true" />
+              <Truck className={`mt-0.5 h-5 w-5 shrink-0 ${isDelivery ? 'text-[#b5532c]' : 'text-[#6b625b]'}`} aria-hidden="true" />
               <span>
-                <span className="block text-sm font-bold text-[#281a13]">Himar Delivery</span>
+                <span className="flex flex-wrap items-center gap-1.5 text-sm font-bold text-[#281a13]">
+                  Himar Delivery
+                  {!deliverySettings.delivery_enabled && (
+                    <span className="bg-[#b5532c] px-1.5 py-0.5 text-[0.55rem] uppercase tracking-[0.08em] text-white">
+                      Tutup
+                    </span>
+                  )}
+                </span>
                 <span className="mt-1 block text-xs leading-5 text-[#6b625b]">
-                  Ongkir flat {formatRupiah(DELIVERY_FEE)}. Minimum order {formatRupiah(DELIVERY_MIN_ORDER)} — menu signature dihitung ganda.
+                  {deliverySettings.delivery_enabled
+                    ? `Ongkir flat ${formatRupiah(deliverySettings.delivery_fee)}. Min. ${formatRupiah(deliveryMinOrder)} — menu signature dihitung 2×.`
+                    : 'Sedang dinonaktifkan sementara oleh kedai.'}
+                </span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              disabled={!deliverySettings.out_of_town_enabled}
+              onClick={() => setField('fulfillment_type', 'out_of_town')}
+              aria-pressed={isOutOfTown}
+              className={`flex min-h-28 items-start gap-3 border p-4 text-left transition-all duration-300 ${
+                !deliverySettings.out_of_town_enabled
+                  ? 'cursor-not-allowed border-[#ded2c1] bg-[#eee5d8]/60 opacity-60'
+                  : isOutOfTown
+                    ? 'border-[#b5451d] bg-[#fff8f3] shadow-xs active:scale-[0.98]'
+                    : 'border-[#ded2c1] hover:border-[#b5451d] active:scale-[0.98]'
+              }`}
+            >
+              <Globe className={`mt-0.5 h-5 w-5 shrink-0 ${isOutOfTown ? 'text-[#b5532c]' : 'text-[#6b625b]'}`} aria-hidden="true" />
+              <span>
+                <span className="flex flex-wrap items-center gap-1.5 text-sm font-bold text-[#281a13]">
+                  Order Luar Kota
+                  {deliverySettings.out_of_town_enabled ? (
+                    <span className="bg-[#4f6d52] px-1.5 py-0.5 text-[0.55rem] uppercase tracking-[0.08em] text-white">
+                      Signature Only
+                    </span>
+                  ) : (
+                    <span className="bg-[#b5532c] px-1.5 py-0.5 text-[0.55rem] uppercase tracking-[0.08em] text-white">
+                      Tutup
+                    </span>
+                  )}
+                </span>
+                <span className="mt-1 block text-xs leading-5 text-[#6b625b]">
+                  {deliverySettings.out_of_town_enabled
+                    ? `Khusus Signature Coffee. Min. ${formatDozenQty(outOfTownMinQty)} (boleh campur rasa), ongkir ${formatRupiah(deliverySettings.out_of_town_fee)}.`
+                    : 'Sedang dinonaktifkan sementara oleh kedai.'}
                 </span>
               </span>
             </button>
           </div>
 
-          {isDelivery && (
-            <div className="mt-5">
+          {isShipping && (
+            <div className="card-cascade mt-5">
               <label htmlFor="delivery_address" className="text-xs font-bold uppercase tracking-[0.12em] text-[#281a13]">
                 <MapPin className="mr-1 inline h-4 w-4" aria-hidden="true" />
-                Alamat pengiriman
+                {isOutOfTown ? 'Alamat tujuan luar kota (wajib lengkap)' : 'Alamat pengiriman'}
               </label>
               <textarea
                 id="delivery_address"
                 value={form.delivery_address}
                 onChange={(e) => setField('delivery_address', e.target.value)}
-                placeholder="Nama jalan, nomor rumah, patokan, kelurahan/kecamatan (area Garut)"
+                placeholder={
+                  isOutOfTown
+                    ? 'Nama jalan, nomor rumah, kecamatan, kota/kabupaten, provinsi, kode pos'
+                    : 'Nama jalan, nomor rumah, patokan, kelurahan/kecamatan (area Garut)'
+                }
                 rows={3}
                 maxLength={250}
                 className={`mt-2 w-full resize-none border bg-transparent p-3 text-sm leading-6 text-[#281a13] placeholder:text-[#6b625b]/70 focus:outline-none ${
@@ -352,8 +473,9 @@ export default function Checkout() {
         </section>
 
         {/* Ringkasan pesanan */}
-        <section aria-label="Ringkasan pesanan" className="h-fit border border-[#ded2c1] bg-[#fffdf8] p-6 md:p-8">
-          <h2 className="font-serif text-2xl text-[#281a13]">Ringkasan Pesanan</h2>
+        <Reveal variant="up" delay={100} className="h-fit">
+        <section aria-label="Ringkasan pesanan" className="border border-[#1a110c]/15 bg-[#fbf7f0] p-6 md:p-8">
+          <h2 className="font-serif text-3xl font-medium text-[#1a110c]">Ringkasan Pesanan</h2>
 
           <div className="mt-5 divide-y divide-[#ded2c1] border-y border-[#ded2c1]">
             {sortedItems.map((item) => {
@@ -394,7 +516,9 @@ export default function Checkout() {
               <dd className="font-semibold text-[#281a13]">{formatRupiah(estimatedTotal)}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-[#6b625b]">Ongkir {isDelivery ? '(Himar Delivery)' : '(pickup)'}</dt>
+              <dt className="text-[#6b625b]">
+                Ongkir {isDelivery ? '(Himar Delivery)' : isOutOfTown ? '(Luar Kota)' : '(pickup)'}
+              </dt>
               <dd className="font-semibold text-[#281a13]">{deliveryFee > 0 ? formatRupiah(deliveryFee) : 'Gratis'}</dd>
             </div>
             <div className="flex justify-between border-t border-[#ded2c1] pt-3 text-base">
@@ -403,13 +527,73 @@ export default function Checkout() {
             </div>
           </dl>
 
-          {isDelivery && deliveryShortage > 0 && (
-            <div className="mt-5 flex items-start gap-3 border border-[#b5532c]/45 bg-[#fff8f3] p-4 text-xs leading-5 text-[#6b625b]">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#b5532c]" aria-hidden="true" />
-              <p>
-                Kurang <strong className="text-[#b5532c]">{formatRupiah(deliveryShortage)}</strong> untuk mencapai minimum
-                Himar Delivery. Menu signature dihitung ganda — tambah menu signature untuk lebih mudah mencapai minimum.
-              </p>
+          {isDelivery && (
+            <div className="mt-5 border border-[#38533b]/30 bg-[#f2f6f2] p-4 text-xs leading-5 text-[#38533b]">
+              <div className="flex items-center justify-between font-bold uppercase tracking-[0.08em]">
+                <span>Progres Minimum Himar Delivery</span>
+                <span>{deliveryProgress}%</span>
+              </div>
+              <div className="mt-2 h-1.5 w-full overflow-hidden bg-[#d3c3ad]/60">
+                <div
+                  className="h-full bg-[#38533b] transition-[width] duration-500 ease-[var(--ease-out-expo)]"
+                  style={{ width: `${deliveryProgress}%` }}
+                />
+              </div>
+              {deliveryShortage > 0 ? (
+                <p className="mt-2.5 text-[#594d44]">
+                  Kurang <strong className="text-[#b5451d]">{formatRupiah(deliveryShortage)}</strong> untuk mencapai minimum
+                  Himar Delivery. Menu signature dihitung ganda — tambah menu signature untuk lebih mudah mencapai minimum.
+                </p>
+              ) : (
+                <p className="mt-2.5 font-semibold">
+                  Syarat minimum Himar Delivery terpenuhi. Pesanan siap diantar!
+                </p>
+              )}
+            </div>
+          )}
+
+          {isOutOfTown && (
+            <div className="mt-5 space-y-3">
+              {hasNonSignatureBlock && (
+                <div className="flex items-start gap-3 border border-[#b5451d] bg-[#fff8f3] p-4 text-xs leading-5 text-[#873012]">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#b5451d]" aria-hidden="true" />
+                  <div>
+                    <p className="font-bold uppercase tracking-[0.06em]">Khusus Produk Signature Coffee</p>
+                    <p className="mt-1 text-[#594d44]">
+                      Order Luar Kota hanya bisa berisi kategori <strong>Signature Coffee</strong>. Hapus item berikut dari keranjang untuk melanjutkan:{' '}
+                      <strong className="text-[#1a110c]">
+                        {nonSignatureItems.map((i) => i.name).join(', ')}
+                      </strong>
+                      .
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              <div className="border border-[#38533b]/30 bg-[#f2f6f2] p-4 text-xs leading-5 text-[#38533b]">
+                <div className="flex items-center justify-between font-bold uppercase tracking-[0.08em]">
+                  <span>Minimum Order Luar Kota</span>
+                  <span>
+                    {signatureQuantity} / {outOfTownMinQty} item ({outOfTownProgress}%)
+                  </span>
+                </div>
+                <div className="mt-2 h-1.5 w-full overflow-hidden bg-[#d3c3ad]/60">
+                  <div
+                    className="h-full bg-[#38533b] transition-[width] duration-500 ease-[var(--ease-out-expo)]"
+                    style={{ width: `${outOfTownProgress}%` }}
+                  />
+                </div>
+                {outOfTownShortageQty > 0 ? (
+                  <p className="mt-2.5 text-[#594d44]">
+                    Minimum pesanan luar kota adalah <strong>{formatDozenQty(outOfTownMinQty)}</strong> menu Signature Coffee (total gabungan, boleh campur rasa). Kurang{' '}
+                    <strong className="text-[#b5451d]">{outOfTownShortageQty} item</strong> lagi.
+                  </p>
+                ) : (
+                  <p className="mt-2.5 font-semibold">
+                    Syarat minimum {formatDozenQty(outOfTownMinQty)} Signature Coffee terpenuhi!
+                  </p>
+                )}
+              </div>
             </div>
           )}
 
@@ -423,16 +607,25 @@ export default function Checkout() {
           <button
             type="button"
             onClick={handlePay}
-            disabled={isSubmitting || (isDelivery && deliveryShortage > 0)}
-            className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 bg-[#b5532c] px-5 text-xs font-bold uppercase tracking-[0.1em] text-white transition hover:bg-[#8c3f25] disabled:cursor-not-allowed disabled:bg-[#6b625b]"
+            disabled={
+              isSubmitting ||
+              (isDelivery && (!deliverySettings.delivery_enabled || deliveryShortage > 0)) ||
+              (isOutOfTown &&
+                (!deliverySettings.out_of_town_enabled ||
+                  hasNonSignatureBlock ||
+                  outOfTownShortageQty > 0))
+            }
+            className="btn-editorial-primary mt-6 inline-flex min-h-13 w-full items-center justify-center gap-2.5 bg-[#b5451d] px-6 text-xs font-bold uppercase tracking-[0.14em] text-[#fbf7f0] disabled:cursor-not-allowed disabled:bg-[#594d44] disabled:transform-none disabled:shadow-none"
           >
             <CreditCard className="h-4 w-4" aria-hidden="true" />
             {isSubmitting ? 'Menyiapkan pembayaran…' : `Bayar ${formatRupiah(grandTotal)}`}
           </button>
-          <p className="mt-3 text-center text-[0.65rem] leading-4 text-[#6b625b]">
+          <p className="mt-3 text-center text-[0.68rem] leading-5 text-[#594d44]">
             Pembayaran aman via Midtrans (QRIS, e-wallet, VA, kartu). Status pesanan hanya dianggap lunas setelah konfirmasi dari Midtrans.
           </p>
         </section>
+        </Reveal>
+      </div>
       </div>
     </div>
   );

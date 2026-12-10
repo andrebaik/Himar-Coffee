@@ -12,7 +12,7 @@ export default function Login() {
   const [errorMessage, setErrorMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  if (user) return <Navigate to="/admin/menus" replace />;
+  if (user) return <Navigate to="/admin/orders" replace />;
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -26,26 +26,26 @@ export default function Login() {
     const result = await login(email.trim(), password);
     setIsSubmitting(false);
 
-    if (result.success) navigate('/admin/menus');
+    if (result.success) navigate('/admin/orders');
     else setErrorMessage(result.error);
   };
 
   return (
-    <div className="grid min-h-screen bg-[#f7f2e9] lg:grid-cols-[0.9fr_1.1fr]">
-      <div className="hidden bg-[#281a13] p-10 text-[#fffdf8] lg:flex lg:flex-col lg:justify-between lg:p-16">
+    <div className="grid min-h-screen bg-[#f3ece0] lg:grid-cols-[0.9fr_1.1fr]">
+      <div className="hidden bg-[#1a110c] p-10 text-[#fbf7f0] lg:flex lg:flex-col lg:justify-between lg:p-16">
         <div>
-          <Link to="/" className="inline-flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center bg-[#b5532c] font-serif text-xl">H</span>
+          <Link to="/" className="inline-flex items-center gap-4">
+            <img src="/logo/himar-emblem.webp" alt="Logo Himar Coffee" className="h-12 w-12 object-contain" />
             <span>
               <span className="block font-serif text-2xl leading-none">Himar Coffee</span>
-              <span className="mt-2 block text-[0.62rem] font-bold uppercase tracking-[0.16em] text-[#b9c9af]">Garut</span>
+              <span className="mt-2 block text-[0.62rem] font-bold uppercase tracking-[0.2em] text-[#e08b65]">Tarogong Kidul · Garut</span>
             </span>
           </Link>
         </div>
         <div className="max-w-md">
           <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#b9c9af]">Ruang kerja admin</p>
           <h1 className="mt-5 text-6xl leading-[0.95]">Atur apa yang pelanggan temukan di Himar.</h1>
-          <p className="mt-6 text-sm leading-7 text-[#fffdf8]/65">Kelola menu, jadwal event, dan percakapan pelanggan dari satu tempat.</p>
+          <p className="mt-6 text-sm leading-7 text-[#fffdf8]/65">Pantau pesanan masuk, kelola menu, jadwal event, dan percakapan pelanggan dari satu tempat.</p>
         </div>
         <p className="text-xs text-[#fffdf8]/42">Gunakan akun admin yang sudah terdaftar di Supabase Auth.</p>
       </div>

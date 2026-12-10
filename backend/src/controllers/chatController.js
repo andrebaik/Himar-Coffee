@@ -33,6 +33,11 @@ export const handleChat = async (req, res, next) => {
         label: 'Pesan via WhatsApp',
         url: `https://wa.me/${waNumber}?text=${encodeURIComponent(waText)}`,
       });
+      actions.push({
+        type: 'link',
+        label: 'Buka Menu & Checkout',
+        path: '/menu',
+      });
     } else if (aiResponse.intent === 'keluhan') {
       const waText = 'Halo Himar Coffee Garut, saya ingin menyampaikan masukan/keluhan:';
       actions.push({

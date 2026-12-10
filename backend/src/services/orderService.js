@@ -3,10 +3,18 @@ import { supabaseAdmin } from '../config/supabase.js';
 import { config } from '../config/env.js';
 import { getSnapClient } from '../config/midtrans.js';
 import { AppError } from '../utils/AppError.js';
+import { getDeliverySettings } from './settingsService.js';
 
 const SIGNATURE_CATEGORY = 'Signature Coffee';
 
 const formatRupiah = (num) => 'Rp' + num.toLocaleString('id-ID');
+
+const formatDozenQty = (qty) => {
+  if (qty >= 12 && qty % 12 === 0) {
+    return `${qty / 12} lusin (${qty} item)`;
+  }
+  return `${qty} item`;
+};
 
 const generateOrderCode = () => {
   const random = crypto.randomBytes(6).toString('hex').toUpperCase().slice(0, 8);
@@ -92,24 +100,99 @@ const resolveItems = async (items) => {
 };
 
 /**
- * Aturan Himar Delivery (amandemen spec 15.3):
- * - delivery: subtotal efektif (signature dihitung ganda) harus >= DELIVERY_MIN_ORDER
- * - pickup: tanpa minimum
+ * Aturan pengiriman (amandemen spec 15.3 + v2.6):
+ * - delivery (Himar Delivery Garut): harus aktif; subtotal efektif (signature 2x) >= delivery_min_order; alamat wajib.
+ * - out_of_town (Order Luar Kota): harus aktif; HANYA item Signature Coffee; total jumlah item >= out_of_town_min_qty (default 36 / 3 lusin); alamat wajib.
+ * - pickup: tanpa minimum, tanpa ongkir.
  */
-const validateDeliveryRules = (fulfillmentType, effectiveSubtotal) => {
-  if (fulfillmentType !== 'delivery') return;
+const validateFulfillmentRules = ({
+  fulfillmentType,
+  snapshot,
+  effectiveSubtotal,
+  deliveryAddress,
+  settings,
+}) => {
+  if (fulfillmentType === 'delivery') {
+    if (!settings.delivery_enabled) {
+      throw new AppError(
+        'VALIDATION_ERROR',
+        400,
+        'Layanan Himar Delivery sedang ditutup sementara oleh kedai. Silakan pilih Ambil di Kedai.',
+        [{ field: 'fulfillment_type', message: 'Himar Delivery sedang tidak aktif' }]
+      );
+    }
 
-  const minimum = config.DELIVERY_MIN_ORDER;
-  if (effectiveSubtotal < minimum) {
-    const shortage = minimum - effectiveSubtotal;
-    throw new AppError(
-      'VALIDATION_ERROR',
-      400,
-      `Minimum pesanan Himar Delivery adalah ${formatRupiah(minimum)}. Kurang ${formatRupiah(
-        shortage
-      )} lagi — menu signature dihitung ganda, coba tambah menu signature favoritmu!`,
-      [{ field: 'items', message: `Kurang ${formatRupiah(shortage)} dari minimum order delivery` }]
+    const minimum = settings.delivery_min_order;
+    if (effectiveSubtotal < minimum) {
+      const shortage = minimum - effectiveSubtotal;
+      throw new AppError(
+        'VALIDATION_ERROR',
+        400,
+        `Minimum pesanan Himar Delivery adalah ${formatRupiah(minimum)}. Kurang ${formatRupiah(
+          shortage
+        )} lagi — menu signature dihitung ganda, coba tambah menu signature favoritmu!`,
+        [{ field: 'items', message: `Kurang ${formatRupiah(shortage)} dari minimum order delivery` }]
+      );
+    }
+
+    if (!deliveryAddress || !deliveryAddress.trim()) {
+      throw new AppError('VALIDATION_ERROR', 400, 'Alamat pengiriman wajib diisi untuk Himar Delivery', [
+        { field: 'delivery_address', message: 'Alamat pengiriman wajib diisi' },
+      ]);
+    }
+    return;
+  }
+
+  if (fulfillmentType === 'out_of_town') {
+    if (!settings.out_of_town_enabled) {
+      throw new AppError(
+        'VALIDATION_ERROR',
+        400,
+        'Layanan Order Luar Kota sedang ditutup sementara oleh kedai.',
+        [{ field: 'fulfillment_type', message: 'Order Luar Kota sedang tidak aktif' }]
+      );
+    }
+
+    const nonSignature = snapshot.filter((item) => !item.is_signature);
+    if (nonSignature.length > 0) {
+      throw new AppError(
+        'VALIDATION_ERROR',
+        400,
+        `Order Luar Kota hanya berlaku untuk produk Signature Coffee. Hapus menu non-signature berikut: ${nonSignature
+          .map((i) => i.name)
+          .join(', ')}`,
+        [{ field: 'items', message: 'Order Luar Kota hanya untuk produk Signature Coffee' }]
+      );
+    }
+
+    const totalSignatureQty = snapshot.reduce(
+      (acc, item) => acc + (item.is_signature ? item.quantity : 0),
+      0
     );
+    const minQty = settings.out_of_town_min_qty;
+    if (totalSignatureQty < minQty) {
+      const shortage = minQty - totalSignatureQty;
+      throw new AppError(
+        'VALIDATION_ERROR',
+        400,
+        `Minimum pesanan Order Luar Kota adalah ${formatDozenQty(minQty)} menu Signature Coffee (boleh campur rasa). Saat ini baru ${totalSignatureQty} item — kurang ${shortage} item lagi.`,
+        [
+          {
+            field: 'items',
+            message: `Kurang ${shortage} item Signature Coffee dari minimal ${formatDozenQty(minQty)}`,
+          },
+        ]
+      );
+    }
+
+    if (!deliveryAddress || !deliveryAddress.trim()) {
+      throw new AppError(
+        'VALIDATION_ERROR',
+        400,
+        'Alamat pengiriman lengkap (beserta kota/kabupaten) wajib diisi untuk Order Luar Kota',
+        [{ field: 'delivery_address', message: 'Alamat pengiriman luar kota wajib diisi' }]
+      );
+    }
   }
 };
 
@@ -119,17 +202,25 @@ const validateDeliveryRules = (fulfillmentType, effectiveSubtotal) => {
 export const createOrder = async (payload) => {
   const { items, note, customer_name, customer_phone, fulfillment_type, delivery_address, delivery_map_url } = payload;
 
-  const { snapshot, subtotal, effectiveSubtotal } = await resolveItems(items);
-  validateDeliveryRules(fulfillment_type, effectiveSubtotal);
+  const [resolved, settings] = await Promise.all([resolveItems(items), getDeliverySettings()]);
+  const { snapshot, subtotal, effectiveSubtotal } = resolved;
 
-  const deliveryFee = fulfillment_type === 'delivery' ? config.DELIVERY_FEE : 0;
+  validateFulfillmentRules({
+    fulfillmentType: fulfillment_type,
+    snapshot,
+    effectiveSubtotal,
+    deliveryAddress: delivery_address,
+    settings,
+  });
+
+  const isShipped = fulfillment_type === 'delivery' || fulfillment_type === 'out_of_town';
+  const deliveryFee =
+    fulfillment_type === 'delivery'
+      ? settings.delivery_fee
+      : fulfillment_type === 'out_of_town'
+        ? settings.out_of_town_fee
+        : 0;
   const total = subtotal + deliveryFee;
-
-  if (fulfillment_type === 'delivery' && (!delivery_address || !delivery_address.trim())) {
-    throw new AppError('VALIDATION_ERROR', 400, 'Alamat pengiriman wajib diisi untuk Himar Delivery', [
-      { field: 'delivery_address', message: 'Alamat pengiriman wajib diisi' },
-    ]);
-  }
 
   const snap = getSnapClient();
   if (!snap) {
@@ -150,9 +241,9 @@ export const createOrder = async (payload) => {
         customer_name,
         customer_phone,
         fulfillment_type,
-        delivery_address: fulfillment_type === 'delivery' ? delivery_address.trim() : null,
+        delivery_address: isShipped ? delivery_address.trim() : null,
         delivery_map_url:
-          fulfillment_type === 'delivery' && delivery_map_url && delivery_map_url.trim()
+          isShipped && delivery_map_url && delivery_map_url.trim()
             ? delivery_map_url.trim()
             : null,
         note: note && note.trim() ? note.trim() : null,
@@ -165,7 +256,15 @@ export const createOrder = async (payload) => {
       .select()
       .single();
 
-    if (!error) order = data;
+    if (!error) {
+      order = data;
+    } else if (error.code === '23514') {
+      throw new AppError(
+        'INTERNAL_ERROR',
+        500,
+        'Skema database orders belum mendukung order luar kota. Jalankan migrasi SQL terbaru di docs/schema.sql terlebih dahulu.'
+      );
+    }
   }
 
   if (!order) {
@@ -184,7 +283,7 @@ export const createOrder = async (payload) => {
       id: 'DELIVERY_FEE',
       price: deliveryFee,
       quantity: 1,
-      name: 'Ongkir Himar Delivery',
+      name: fulfillment_type === 'out_of_town' ? 'Ongkir Order Luar Kota' : 'Ongkir Himar Delivery',
     });
   }
 
@@ -232,9 +331,7 @@ export const createOrder = async (payload) => {
 export const getOrderByCode = async (orderCode) => {
   const { data, error } = await supabaseAdmin
     .from('orders')
-    .select(
-      'order_code, customer_name, fulfillment_type, delivery_address, delivery_map_url, note, items, subtotal, delivery_fee, total, status, midtrans_payment_type, created_at, paid_at'
-    )
+    .select('*')
     .eq('order_code', orderCode)
     .maybeSingle();
 
@@ -242,7 +339,205 @@ export const getOrderByCode = async (orderCode) => {
     throw new AppError('NOT_FOUND', 404, 'Pesanan tidak ditemukan');
   }
 
-  return data;
+  return {
+    order_code: data.order_code,
+    customer_name: data.customer_name,
+    fulfillment_type: data.fulfillment_type,
+    fulfillment_status: data.fulfillment_status || 'waiting',
+    delivery_address: data.delivery_address,
+    delivery_map_url: data.delivery_map_url,
+    note: data.note,
+    items: data.items,
+    subtotal: data.subtotal,
+    delivery_fee: data.delivery_fee,
+    total: data.total,
+    status: data.status,
+    midtrans_payment_type: data.midtrans_payment_type,
+    created_at: data.created_at,
+    paid_at: data.paid_at,
+  };
+};
+
+const escapeIlike = (str) => str.replace(/[%_\\]/g, '\\$&');
+
+const normalizeAdminOrder = (row) => ({
+  ...row,
+  fulfillment_status: row.fulfillment_status || 'waiting',
+});
+
+/**
+ * Daftar pesanan untuk panel Admin dengan filter & paginasi.
+ */
+export const getAdminOrders = async ({
+  page = 1,
+  limit = 20,
+  status,
+  fulfillment_type,
+  fulfillment_status,
+  q,
+}) => {
+  const offset = (page - 1) * limit;
+
+  let query = supabaseAdmin.from('orders').select('*', { count: 'exact' });
+
+  if (status) {
+    query = query.eq('status', status);
+  }
+  if (fulfillment_type) {
+    query = query.eq('fulfillment_type', fulfillment_type);
+  }
+  if (fulfillment_status) {
+    query = query.eq('fulfillment_status', fulfillment_status);
+  }
+  if (q && q.trim()) {
+    const trimmed = q.trim();
+    const pattern = `%${escapeIlike(trimmed)}%`;
+    if (/^himar[-_]?/i.test(trimmed)) {
+      query = query.ilike('order_code', pattern);
+    } else {
+      query = query.ilike('customer_name', pattern);
+    }
+  }
+
+  query = query.order('created_at', { ascending: false }).range(offset, offset + limit - 1);
+
+  const { data, count, error } = await query;
+
+  if (error) {
+    if (error.code === '42703' || error.code === 'PGRST204') {
+      throw new AppError(
+        'INTERNAL_ERROR',
+        500,
+        'Kolom fulfillment_status belum tersedia di database. Jalankan migrasi SQL di docs/schema.sql terlebih dahulu.'
+      );
+    }
+    throw new AppError('INTERNAL_ERROR', 500, 'Gagal mengambil daftar pesanan');
+  }
+
+  return {
+    items: (data || []).map(normalizeAdminOrder),
+    page,
+    limit,
+    total: count || 0,
+  };
+};
+
+/**
+ * Ubah status progres dapur/pengantaran pesanan (hanya untuk pesanan berstatus paid).
+ */
+export const updateOrderFulfillment = async (orderId, fulfillmentStatus) => {
+  const { data: existing, error: fetchError } = await supabaseAdmin
+    .from('orders')
+    .select('*')
+    .eq('id', orderId)
+    .maybeSingle();
+
+  if (fetchError || !existing) {
+    throw new AppError('NOT_FOUND', 404, 'Pesanan tidak ditemukan');
+  }
+
+  if (existing.status !== 'paid') {
+    throw new AppError(
+      'VALIDATION_ERROR',
+      400,
+      'Hanya pesanan yang sudah dibayar yang dapat diperbarui progres pemenuhannya',
+      [{ field: 'fulfillment_status', message: 'Pesanan belum berstatus paid' }]
+    );
+  }
+
+  const isShippingOrder =
+    existing.fulfillment_type === 'delivery' || existing.fulfillment_type === 'out_of_town';
+
+  if (fulfillmentStatus === 'delivering' && !isShippingOrder) {
+    throw new AppError(
+      'VALIDATION_ERROR',
+      400,
+      'Status pengantaran (delivering) hanya berlaku untuk pesanan Himar Delivery atau Order Luar Kota',
+      [{ field: 'fulfillment_status', message: 'Pesanan ini bertipe ambil di kedai (pickup)' }]
+    );
+  }
+
+  if (fulfillmentStatus === 'ready' && existing.fulfillment_type !== 'pickup') {
+    throw new AppError(
+      'VALIDATION_ERROR',
+      400,
+      'Status siap diambil (ready) hanya berlaku untuk pesanan ambil di kedai (pickup)',
+      [{ field: 'fulfillment_status', message: 'Pesanan ini bertipe pengiriman' }]
+    );
+  }
+
+  const { data: updated, error: updateError } = await supabaseAdmin
+    .from('orders')
+    .update({
+      fulfillment_status: fulfillmentStatus,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', orderId)
+    .select('*')
+    .single();
+
+  if (updateError || !updated) {
+    if (updateError && (updateError.code === '42703' || updateError.code === 'PGRST204')) {
+      throw new AppError(
+        'INTERNAL_ERROR',
+        500,
+        'Kolom fulfillment_status belum tersedia di database. Jalankan migrasi SQL di docs/schema.sql terlebih dahulu.'
+      );
+    }
+    throw new AppError('INTERNAL_ERROR', 500, 'Gagal memperbarui progres pesanan');
+  }
+
+  return normalizeAdminOrder(updated);
+};
+
+/**
+ * Batalkan pesanan yang masih menunggu pembayaran (pending).
+ * Pesanan berstatus paid tidak dapat dibatalkan dari endpoint ini.
+ */
+export const cancelPendingOrder = async (orderId) => {
+  const { data: existing, error: fetchError } = await supabaseAdmin
+    .from('orders')
+    .select('*')
+    .eq('id', orderId)
+    .maybeSingle();
+
+  if (fetchError || !existing) {
+    throw new AppError('NOT_FOUND', 404, 'Pesanan tidak ditemukan');
+  }
+
+  if (existing.status === 'paid') {
+    throw new AppError(
+      'VALIDATION_ERROR',
+      400,
+      'Pesanan yang sudah dibayar tidak dapat dibatalkan dari panel ini',
+      [{ field: 'status', message: 'Pesanan sudah berstatus paid' }]
+    );
+  }
+
+  if (existing.status !== 'pending') {
+    throw new AppError(
+      'VALIDATION_ERROR',
+      400,
+      `Pesanan berstatus "${existing.status}" tidak dapat dibatalkan`,
+      [{ field: 'status', message: `Status saat ini: ${existing.status}` }]
+    );
+  }
+
+  const { data: updated, error: updateError } = await supabaseAdmin
+    .from('orders')
+    .update({
+      status: 'cancelled',
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', orderId)
+    .select('*')
+    .single();
+
+  if (updateError || !updated) {
+    throw new AppError('INTERNAL_ERROR', 500, 'Gagal membatalkan pesanan');
+  }
+
+  return normalizeAdminOrder(updated);
 };
 
 const mapTransactionStatus = (transactionStatus, fraudStatus) => {

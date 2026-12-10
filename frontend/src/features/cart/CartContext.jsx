@@ -5,6 +5,7 @@ const CartContext = createContext(null);
 
 const STORAGE_KEY_ITEMS = 'himar_cart_items';
 const STORAGE_KEY_NOTE = 'himar_cart_note';
+const MAX_ITEM_QUANTITY = 200;
 
 export function CartProvider({ children }) {
   const [items, setItems] = useState(() => {
@@ -53,7 +54,7 @@ export function CartProvider({ children }) {
 
       if (existingIndex > -1) {
         const next = [...prev];
-        const nextQty = Math.min(50, next[existingIndex].quantity + quantity);
+        const nextQty = Math.min(MAX_ITEM_QUANTITY, next[existingIndex].quantity + quantity);
         next[existingIndex] = { ...next[existingIndex], quantity: nextQty };
         toast.success(`Jumlah ${menu.name} diperbarui di keranjang`);
         return next;
@@ -69,7 +70,7 @@ export function CartProvider({ children }) {
           category: menu.category,
           variant: variantName,
           extra_price: extraPrice,
-          quantity: Math.min(50, quantity),
+          quantity: Math.min(MAX_ITEM_QUANTITY, quantity),
           image_url: menu.image_url,
         },
       ];
@@ -83,7 +84,7 @@ export function CartProvider({ children }) {
           if (item.menu_id === menu_id && (item.variant || null) === (variant || null)) {
             const nextQty = item.quantity + delta;
             if (nextQty <= 0) return null;
-            return { ...item, quantity: Math.min(50, nextQty) };
+            return { ...item, quantity: Math.min(MAX_ITEM_QUANTITY, nextQty) };
           }
           return item;
         })
@@ -112,6 +113,10 @@ export function CartProvider({ children }) {
   };
 
   const totalQuantity = items.reduce((acc, cur) => acc + cur.quantity, 0);
+  const signatureQuantity = items.reduce(
+    (acc, cur) => acc + (cur.category === 'Signature Coffee' ? cur.quantity : 0),
+    0
+  );
   const estimatedTotal = items.reduce(
     (acc, cur) => acc + (cur.price + (cur.extra_price || 0)) * cur.quantity,
     0
@@ -136,6 +141,7 @@ export function CartProvider({ children }) {
         removeFromCart,
         clearCart,
         totalQuantity,
+        signatureQuantity,
         estimatedTotal,
         effectiveTotal,
       }}

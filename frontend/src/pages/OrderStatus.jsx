@@ -1,11 +1,43 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { CheckCircle2, XCircle, Clock, MapPin, Store, RefreshCw, ReceiptText } from 'lucide-react';
+import { CheckCircle2, XCircle, Clock, MapPin, Store, RefreshCw, ReceiptText, Coffee, Truck, PackageCheck, Globe } from 'lucide-react';
 import { getOrderStatus } from '../api/orders.js';
 import { formatRupiah } from '../lib/format.js';
+import { Reveal } from '../components/Motion.jsx';
 import toast from 'react-hot-toast';
 
 const POLL_INTERVAL_MS = 3000;
+const FULFILLMENT_POLL_MS = 6000;
+
+const getFulfillmentSteps = (fulfillmentType) =>
+  fulfillmentType === 'out_of_town'
+    ? [
+        { key: 'waiting', label: 'Antrean dapur', desc: 'Pesanan masuk ke barista', icon: ReceiptText },
+        { key: 'preparing', label: 'Disiapkan', desc: 'Signature Coffee sedang dikemas', icon: Coffee },
+        { key: 'delivering', label: 'Dikirim (Luar Kota)', desc: 'Paket menuju kota tujuan', icon: Globe },
+        { key: 'completed', label: 'Selesai', desc: 'Pesanan telah diterima', icon: PackageCheck },
+      ]
+    : fulfillmentType === 'delivery'
+      ? [
+          { key: 'waiting', label: 'Antrean dapur', desc: 'Pesanan masuk ke barista', icon: ReceiptText },
+          { key: 'preparing', label: 'Disiapkan', desc: 'Minuman & menu sedang diracik', icon: Coffee },
+          { key: 'delivering', label: 'Diantar', desc: 'Kurir menuju titik lokasimu', icon: Truck },
+          { key: 'completed', label: 'Selesai', desc: 'Pesanan telah tiba', icon: PackageCheck },
+        ]
+      : [
+          { key: 'waiting', label: 'Antrean dapur', desc: 'Pesanan masuk ke barista', icon: ReceiptText },
+          { key: 'preparing', label: 'Disiapkan', desc: 'Minuman & menu sedang diracik', icon: Coffee },
+          { key: 'ready', label: 'Siap diambil', desc: 'Ambil pesanan di meja bar', icon: Store },
+          { key: 'completed', label: 'Selesai', desc: 'Pesanan telah diterima', icon: PackageCheck },
+        ];
+
+const FULFILLMENT_HEADLINES = {
+  waiting: 'Pesananmu sudah masuk antrean dan segera disiapkan barista.',
+  preparing: 'Barista sedang meracik pesananmu dengan hangat!',
+  ready: 'Pesananmu sudah siap diambil di meja bar Himar Coffee!',
+  delivering: 'Pesananmu sedang dalam perjalanan lewat Himar Delivery!',
+  completed: 'Pesanan selesai. Selamat menikmati sajian Himar Coffee!',
+};
 
 const STATUS_META = {
   pending: {
@@ -56,31 +88,38 @@ export default function OrderStatus() {
   useEffect(() => {
     let active = true;
 
+    const scheduleNext = (data) => {
+      clearTimeout(pollRef.current);
+      if (!active || !data) return;
+
+      if (data.status === 'pending') {
+        pollRef.current = setTimeout(fetchStatus, POLL_INTERVAL_MS);
+      } else if (data.status === 'paid' && (data.fulfillment_status || 'waiting') !== 'completed') {
+        pollRef.current = setTimeout(fetchStatus, FULFILLMENT_POLL_MS);
+      }
+    };
+
     const fetchStatus = async () => {
       try {
         const data = await getOrderStatus(code);
         if (!active) return;
         setOrder(data);
         setError(null);
-
-        if (data.status !== 'pending') {
-          clearInterval(pollRef.current);
-        }
+        scheduleNext(data);
       } catch (err) {
         if (!active) return;
         setError(err?.response?.data?.error?.message || 'Pesanan tidak ditemukan');
-        clearInterval(pollRef.current);
+        clearTimeout(pollRef.current);
       } finally {
         if (active) setIsLoading(false);
       }
     };
 
     fetchStatus();
-    pollRef.current = setInterval(fetchStatus, POLL_INTERVAL_MS);
 
     return () => {
       active = false;
-      clearInterval(pollRef.current);
+      clearTimeout(pollRef.current);
     };
   }, [code]);
 
@@ -116,26 +155,111 @@ export default function OrderStatus() {
   const meta = STATUS_META[order.status] || STATUS_META.pending;
   const StatusIcon = meta.icon;
   const isPaid = order.status === 'paid';
+  const fulfillmentStatus = order.fulfillment_status || 'waiting';
+  const steps = getFulfillmentSteps(order.fulfillment_type);
+  const activeStepIdx = Math.max(
+    0,
+    steps.findIndex((s) => s.key === fulfillmentStatus)
+  );
+  const statusHeadline = isPaid
+    ? FULFILLMENT_HEADLINES[fulfillmentStatus] || meta.description
+    : meta.description;
 
   return (
-    <div className="mx-auto max-w-3xl px-5 py-12 md:py-16">
-      <div className={`border p-6 md:p-8 ${meta.tone}`} role="status" aria-live="polite">
-        <div className="flex items-start gap-4">
-          <StatusIcon className="h-8 w-8 shrink-0" aria-hidden="true" />
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.14em]">Kode Pesanan: {order.order_code}</p>
-            <h1 className="mt-2 font-serif text-3xl leading-none md:text-4xl">{meta.label}</h1>
-            <p className="mt-3 text-sm leading-6">{meta.description}</p>
-            {order.status === 'pending' && (
-              <p className="mt-2 inline-flex items-center gap-2 text-xs font-semibold">
-                <RefreshCw className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                Memeriksa status pembayaran otomatis…
-              </p>
-            )}
-          </div>
+    <div className="bg-[#f3ece0]">
+      <section className="bg-[#1a110c] text-[#fbf7f0]">
+        <div className="editorial-container max-w-4xl py-10 md:py-14">
+          <p className="editorial-kicker text-[#e08b65]">
+            <span className="h-px w-7 bg-[#e08b65]" aria-hidden="true" />
+            Pelacakan Pesanan · {order.order_code}
+          </p>
+          <h1 className="mt-4 font-serif text-4xl font-medium leading-[0.96] tracking-[-0.04em] text-[#fbf7f0] md:text-5xl">
+            {meta.label}
+          </h1>
+          <p className="mt-4 max-w-2xl text-sm leading-7 text-[#f3ece0]/74">{statusHeadline}</p>
+          {order.status === 'pending' && (
+            <p className="mt-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#e08b65]">
+              <RefreshCw className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              Memeriksa status pembayaran otomatis…
+            </p>
+          )}
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-4xl px-5 py-10 md:py-14">
+      <Reveal variant="up">
+      <div className={`border p-5 md:p-6 ${meta.tone}`} role="status" aria-live="polite">
+        <div className="flex items-center gap-3.5">
+          <StatusIcon className="h-6 w-6 shrink-0" aria-hidden="true" />
+          <p className="text-xs font-bold uppercase tracking-[0.14em]">
+            Kode Pesanan: {order.order_code} · Status: {meta.label}
+          </p>
         </div>
       </div>
+      </Reveal>
 
+      {isPaid && (
+        <Reveal variant="up" delay={90}>
+        <section
+          aria-label="Progres pemenuhan pesanan"
+          className="mt-6 border border-[#ded2c1] bg-[#fffdf8] p-6 md:p-8"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-[0.68rem] font-bold uppercase tracking-[0.14em] text-[#4f6d52]">
+              Progres Pesanan
+            </p>
+            {fulfillmentStatus !== 'completed' && (
+              <span className="inline-flex items-center gap-1.5 text-xs text-[#6b625b]">
+                <RefreshCw className="h-3 w-3 animate-spin text-[#b5532c]" aria-hidden="true" />
+                Diperbarui otomatis
+              </span>
+            )}
+          </div>
+
+          <ol className="mt-5 grid gap-3 sm:grid-cols-4">
+            {steps.map((step, idx) => {
+              const StepIcon = step.icon;
+              const isDone = idx < activeStepIdx || fulfillmentStatus === 'completed';
+              const isCurrent = idx === activeStepIdx && fulfillmentStatus !== 'completed';
+              return (
+                <li
+                  key={step.key}
+                  className={`border p-4 transition-all duration-500 ease-[var(--ease-out-expo)] ${
+                    isCurrent
+                      ? 'border-[#b5532c] bg-[#fff8f3] shadow-xs'
+                      : isDone
+                        ? 'border-[#6f8f72]/60 bg-[#f2f6f2]'
+                        : 'border-[#ded2c1] bg-transparent opacity-60'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <StepIcon
+                      className={`h-4 w-4 ${
+                        isCurrent
+                          ? 'text-[#b5532c]'
+                          : isDone
+                            ? 'text-[#4f6d52]'
+                            : 'text-[#6b625b]'
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span className="text-[0.62rem] font-bold uppercase tracking-[0.12em] text-[#6b625b]">
+                      0{idx + 1}
+                    </span>
+                  </div>
+                  <p className="mt-3 text-xs font-bold uppercase tracking-[0.08em] text-[#281a13]">
+                    {step.label}
+                  </p>
+                  <p className="mt-1 text-xs leading-5 text-[#6b625b]">{step.desc}</p>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+        </Reveal>
+      )}
+
+      <Reveal variant="up" delay={160}>
       <section aria-label="Detail pesanan" className="mt-8 border border-[#ded2c1] bg-[#fffdf8] p-6 md:p-8">
         <h2 className="flex items-center gap-2 font-serif text-2xl text-[#281a13]">
           <ReceiptText className="h-5 w-5 text-[#b5532c]" aria-hidden="true" />
@@ -180,7 +304,12 @@ export default function OrderStatus() {
 
         <div className="mt-6 grid gap-3 border-t border-[#ded2c1] pt-5 text-sm text-[#6b625b] sm:grid-cols-2">
           <p className="flex items-center gap-2">
-            {order.fulfillment_type === 'delivery' ? (
+            {order.fulfillment_type === 'out_of_town' ? (
+              <>
+                <Globe className="h-4 w-4 shrink-0 text-[#4f6d52]" aria-hidden="true" />
+                <span>Order Luar Kota — {order.delivery_address}</span>
+              </>
+            ) : order.fulfillment_type === 'delivery' ? (
               <>
                 <MapPin className="h-4 w-4 shrink-0 text-[#4f6d52]" aria-hidden="true" />
                 <span>Himar Delivery — {order.delivery_address}</span>
@@ -192,7 +321,8 @@ export default function OrderStatus() {
               </>
             )}
           </p>
-          {order.fulfillment_type === 'delivery' && order.delivery_map_url && (
+          {(order.fulfillment_type === 'delivery' || order.fulfillment_type === 'out_of_town') &&
+            order.delivery_map_url && (
             <p className="sm:col-span-2">
               Titik lokasi:{' '}
               <a
@@ -214,24 +344,27 @@ export default function OrderStatus() {
           {order.note && <p className="sm:col-span-2">Catatan: {order.note}</p>}
         </div>
       </section>
+      </Reveal>
 
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-        {isPaid && (
-          <button
-            type="button"
-            onClick={() => toast.success('Pesananmu sedang diproses barista!')}
-            className="inline-flex min-h-12 items-center justify-center bg-[#6f8f72] px-6 text-xs font-bold uppercase tracking-[0.1em] text-white transition hover:bg-[#5a745d]"
-          >
-            Pesanan Diterima
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => {
+            navigator.clipboard?.writeText(order.order_code);
+            toast.success(`Kode ${order.order_code} disalin`);
+          }}
+          className="inline-flex min-h-12 items-center justify-center bg-[#6f8f72] px-6 text-xs font-bold uppercase tracking-[0.1em] text-white transition hover:bg-[#5a745d]"
+        >
+          Salin Kode Pesanan
+        </button>
         <button
           type="button"
           onClick={() => navigate('/menu')}
-          className="inline-flex min-h-12 items-center justify-center border border-[#281a13] px-6 text-xs font-bold uppercase tracking-[0.1em] text-[#281a13] transition hover:bg-[#281a13] hover:text-white"
+          className="inline-flex min-h-12 items-center justify-center border border-[#1a110c] px-6 text-xs font-bold uppercase tracking-[0.12em] text-[#1a110c] transition hover:bg-[#1a110c] hover:text-[#fbf7f0]"
         >
           Pesan Lagi
         </button>
+      </div>
       </div>
     </div>
   );

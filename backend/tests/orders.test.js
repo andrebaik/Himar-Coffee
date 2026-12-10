@@ -4,13 +4,30 @@ import request from 'supertest';
 
 // State mock dibuat via vi.hoisted agar bisa dipakai di dalam vi.mock factory.
 const h = vi.hoisted(() => {
-  const state = { menus: [], orders: [] };
+  const state = { menus: [], orders: [], store_settings: [] };
 
   const exec = (q) => {
     if (q.table === 'menus') {
       const ids = q.inFilter ? q.inFilter.ids : [];
       const data = state.menus.filter((m) => ids.includes(m.id));
       return { data, error: null };
+    }
+
+    if (q.table === 'store_settings') {
+      if (q.op === 'upsert') {
+        const idx = state.store_settings.findIndex((s) => s.key === q.payload.key);
+        if (idx >= 0) {
+          state.store_settings[idx] = { ...state.store_settings[idx], ...q.payload };
+        } else {
+          state.store_settings.push({ ...q.payload });
+        }
+        return { data: q.payload, error: null };
+      }
+
+      const rows = state.store_settings.filter((s) =>
+        Object.entries(q.eqFilters).every(([col, val]) => s[col] === val)
+      );
+      return { data: q.isSingle ? rows[0] || null : rows, error: null };
     }
 
     if (q.table === 'orders') {
@@ -33,17 +50,53 @@ const h = vi.hoisted(() => {
         return { data: q.selectCols ? rows[0] || null : null, error: null };
       }
 
-      const rows = state.orders.filter((o) =>
-        Object.entries(q.eqFilters).every(([col, val]) => o[col] === val)
-      );
-      return { data: rows[0] || null, error: null };
+      const filtered = state.orders.filter((o) => {
+        const eqMatch = Object.entries(q.eqFilters).every(([col, val]) => o[col] === val);
+        if (!eqMatch) return false;
+        if (q.ilikeFilter) {
+          const needle = q.ilikeFilter.pattern.replace(/%/g, '').toLowerCase();
+          const fieldVal = String(o[q.ilikeFilter.col] || '').toLowerCase();
+          if (!fieldVal.includes(needle)) return false;
+        }
+        return true;
+      });
+
+      if (q.isSingle) {
+        return { data: filtered[0] || null, error: null };
+      }
+
+      const sorted = [...filtered];
+      if (q.orderBy) {
+        const { col, ascending } = q.orderBy;
+        sorted.sort((a, b) => {
+          if (a[col] === b[col]) return 0;
+          return ascending ? (a[col] > b[col] ? 1 : -1) : a[col] < b[col] ? 1 : -1;
+        });
+      }
+
+      const paged = q.rangeBounds
+        ? sorted.slice(q.rangeBounds.from, q.rangeBounds.to + 1)
+        : sorted;
+
+      return { data: paged, count: sorted.length, error: null };
     }
 
     return { data: null, error: null };
   };
 
   const makeBuilder = (table) => {
-    const q = { table, op: null, payload: null, eqFilters: {}, inFilter: null, selectCols: null };
+    const q = {
+      table,
+      op: null,
+      payload: null,
+      eqFilters: {},
+      inFilter: null,
+      ilikeFilter: null,
+      orderBy: null,
+      rangeBounds: null,
+      selectCols: null,
+      isSingle: false,
+    };
     const builder = {
       select(cols) {
         q.selectCols = cols;
@@ -57,6 +110,18 @@ const h = vi.hoisted(() => {
         q.eqFilters[col] = val;
         return builder;
       },
+      ilike(col, pattern) {
+        q.ilikeFilter = { col, pattern };
+        return builder;
+      },
+      order(col, opts = {}) {
+        q.orderBy = { col, ascending: Boolean(opts.ascending) };
+        return builder;
+      },
+      range(from, to) {
+        q.rangeBounds = { from, to };
+        return builder;
+      },
       insert(payload) {
         q.op = 'insert';
         q.payload = payload;
@@ -67,10 +132,17 @@ const h = vi.hoisted(() => {
         q.payload = payload;
         return builder;
       },
+      upsert(payload) {
+        q.op = 'upsert';
+        q.payload = payload;
+        return builder;
+      },
       maybeSingle() {
+        q.isSingle = true;
         return builder;
       },
       single() {
+        q.isSingle = true;
         return builder;
       },
       then(resolve, reject) {
@@ -86,10 +158,14 @@ const h = vi.hoisted(() => {
     return builder;
   };
 
-  const supabaseAdmin = { from: (table) => makeBuilder(table) };
+  const getUser = vi.fn();
+  const supabaseAdmin = {
+    from: (table) => makeBuilder(table),
+    auth: { getUser },
+  };
   const createTransaction = vi.fn();
 
-  return { state, supabaseAdmin, createTransaction };
+  return { state, supabaseAdmin, createTransaction, getUser };
 });
 
 vi.mock('../src/config/supabase.js', () => ({
@@ -106,12 +182,18 @@ process.env.MIDTRANS_SERVER_KEY = 'SB-Mid-server-test';
 process.env.MIDTRANS_CLIENT_KEY = 'SB-Mid-client-test';
 process.env.DELIVERY_FEE = '8000';
 process.env.DELIVERY_MIN_ORDER = '30000';
+process.env.DELIVERY_ENABLED = 'true';
+process.env.OUT_OF_TOWN_ENABLED = 'true';
+process.env.OUT_OF_TOWN_FEE = '25000';
+process.env.OUT_OF_TOWN_MIN_QTY = '36';
 
 const { default: app } = await import('../src/app.js');
+const { resetSettingsCache } = await import('../src/services/settingsService.js');
 
 const AMERICANO_ID = '11111111-1111-1111-1111-111111111111';
 const LOST_SHEEP_ID = '22222222-2222-2222-2222-222222222222';
 const SOLD_OUT_ID = '33333333-3333-3333-3333-333333333333';
+const MERRY_GLOSS_ID = '44444444-4444-4444-4444-444444444444';
 
 const seedState = () => {
   h.state.menus = [
@@ -132,6 +214,14 @@ const seedState = () => {
       is_available: true,
     },
     {
+      id: MERRY_GLOSS_ID,
+      name: 'Merry Gloss',
+      price: 25000,
+      category: 'Signature Coffee',
+      variants: [],
+      is_available: true,
+    },
+    {
       id: SOLD_OUT_ID,
       name: 'Menu Habis',
       price: 10000,
@@ -141,6 +231,8 @@ const seedState = () => {
     },
   ];
   h.state.orders = [];
+  h.state.store_settings = [];
+  resetSettingsCache();
 };
 
 const baseOrderBody = (overrides = {}) => ({
@@ -463,5 +555,369 @@ describe('POST /api/v1/payments/notifications (Webhook Midtrans)', () => {
     expect(res.body.data.processed).toBe(true);
     expect(res.body.data.status).toBe('expired');
     expect(h.state.orders[0].paid_at).toBeFalsy();
+  });
+});
+
+describe('Admin Orders Management (/api/v1/admin/orders)', () => {
+  const ORDER_PAID_DELIVERY_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const ORDER_PAID_PICKUP_ID = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+  const ORDER_PENDING_ID = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+
+  beforeEach(() => {
+    seedState();
+    const adminEmail = (process.env.ADMIN_EMAILS || 'himar@admin.com').split(',')[0].trim();
+    h.getUser.mockResolvedValue({
+      data: { user: { id: 'admin-1', email: adminEmail } },
+      error: null,
+    });
+
+    h.state.orders = [
+      {
+        id: ORDER_PAID_DELIVERY_ID,
+        order_code: 'HIMAR-DLV00001',
+        customer_name: 'Rina Garut',
+        customer_phone: '081234567890',
+        fulfillment_type: 'delivery',
+        fulfillment_status: 'waiting',
+        delivery_address: 'Jl. Pembangunan No. 12',
+        delivery_map_url: 'https://www.google.com/maps?q=-7.21,107.90',
+        items: [{ menu_id: LOST_SHEEP_ID, name: 'The Lost Sheep', quantity: 1, unit_price: 32000 }],
+        subtotal: 32000,
+        delivery_fee: 8000,
+        total: 40000,
+        status: 'paid',
+        midtrans_payment_type: 'qris',
+        created_at: '2026-11-27T10:00:00.000Z',
+        paid_at: '2026-11-27T10:01:00.000Z',
+      },
+      {
+        id: ORDER_PAID_PICKUP_ID,
+        order_code: 'HIMAR-PKP00002',
+        customer_name: 'Budi Tarogong',
+        customer_phone: '089876543210',
+        fulfillment_type: 'pickup',
+        fulfillment_status: 'preparing',
+        delivery_address: null,
+        delivery_map_url: null,
+        items: [{ menu_id: AMERICANO_ID, name: 'Americano', quantity: 2, unit_price: 22000 }],
+        subtotal: 44000,
+        delivery_fee: 0,
+        total: 44000,
+        status: 'paid',
+        midtrans_payment_type: 'gopay',
+        created_at: '2026-11-27T09:30:00.000Z',
+        paid_at: '2026-11-27T09:31:00.000Z',
+      },
+      {
+        id: ORDER_PENDING_ID,
+        order_code: 'HIMAR-PND00003',
+        customer_name: 'Citra',
+        customer_phone: '081111222333',
+        fulfillment_type: 'pickup',
+        fulfillment_status: 'waiting',
+        delivery_address: null,
+        delivery_map_url: null,
+        items: [{ menu_id: AMERICANO_ID, name: 'Americano', quantity: 1, unit_price: 22000 }],
+        subtotal: 22000,
+        delivery_fee: 0,
+        total: 22000,
+        status: 'pending',
+        created_at: '2026-11-27T10:05:00.000Z',
+      },
+    ];
+  });
+
+  it('menolak akses tanpa token admin (401)', async () => {
+    const res = await request(app).get('/api/v1/admin/orders');
+    expect(res.status).toBe(401);
+    expect(res.body.error.code).toBe('UNAUTHORIZED');
+  });
+
+  it('mengembalikan daftar pesanan dengan filter status dan pencarian kode', async () => {
+    const res = await request(app)
+      .get('/api/v1/admin/orders?status=paid&q=HIMAR-DLV')
+      .set('Authorization', 'Bearer admin-token');
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.total).toBe(1);
+    expect(res.body.data.items[0].order_code).toBe('HIMAR-DLV00001');
+  });
+
+  it('memperbarui progres pemenuhan pesanan delivery yang sudah paid dan terlihat di halaman publik', async () => {
+    const patchRes = await request(app)
+      .patch(`/api/v1/admin/orders/${ORDER_PAID_DELIVERY_ID}/fulfillment`)
+      .set('Authorization', 'Bearer admin-token')
+      .send({ fulfillment_status: 'delivering' });
+
+    expect(patchRes.status).toBe(200);
+    expect(patchRes.body.data.fulfillment_status).toBe('delivering');
+
+    const publicRes = await request(app).get('/api/v1/orders/HIMAR-DLV00001');
+    expect(publicRes.status).toBe(200);
+    expect(publicRes.body.data.fulfillment_status).toBe('delivering');
+    expect(publicRes.body.data.customer_phone).toBeUndefined();
+  });
+
+  it('menolak perubahan progres pemenuhan untuk pesanan yang belum dibayar (pending)', async () => {
+    const res = await request(app)
+      .patch(`/api/v1/admin/orders/${ORDER_PENDING_ID}/fulfillment`)
+      .set('Authorization', 'Bearer admin-token')
+      .send({ fulfillment_status: 'preparing' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
+  });
+
+  it('menolak status delivering untuk pesanan pickup dan status ready untuk pesanan delivery', async () => {
+    const pickupRes = await request(app)
+      .patch(`/api/v1/admin/orders/${ORDER_PAID_PICKUP_ID}/fulfillment`)
+      .set('Authorization', 'Bearer admin-token')
+      .send({ fulfillment_status: 'delivering' });
+    expect(pickupRes.status).toBe(400);
+
+    const deliveryRes = await request(app)
+      .patch(`/api/v1/admin/orders/${ORDER_PAID_DELIVERY_ID}/fulfillment`)
+      .set('Authorization', 'Bearer admin-token')
+      .send({ fulfillment_status: 'ready' });
+    expect(deliveryRes.status).toBe(400);
+  });
+
+  it('membatalkan pesanan pending menjadi cancelled tetapi menolak pembatalan pesanan paid', async () => {
+    const cancelPending = await request(app)
+      .patch(`/api/v1/admin/orders/${ORDER_PENDING_ID}/cancel`)
+      .set('Authorization', 'Bearer admin-token');
+
+    expect(cancelPending.status).toBe(200);
+    expect(cancelPending.body.data.status).toBe('cancelled');
+
+    const cancelPaid = await request(app)
+      .patch(`/api/v1/admin/orders/${ORDER_PAID_PICKUP_ID}/cancel`)
+      .set('Authorization', 'Bearer admin-token');
+
+    expect(cancelPaid.status).toBe(400);
+    expect(cancelPaid.body.error.code).toBe('VALIDATION_ERROR');
+  });
+});
+
+describe('Delivery Settings Toggle & Order Luar Kota (v2.6)', () => {
+  const ORDER_OOT_PAID_ID = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+
+  beforeEach(() => {
+    seedState();
+    h.createTransaction.mockReset();
+    h.createTransaction.mockResolvedValue({
+      token: 'snap-token-test',
+      redirect_url: 'https://app.sandbox.midtrans.com/snap/v2/vttoken/snap-token-test',
+    });
+
+    const adminEmail = (process.env.ADMIN_EMAILS || 'himar@admin.com').split(',')[0].trim();
+    h.getUser.mockResolvedValue({
+      data: { user: { id: 'admin-1', email: adminEmail } },
+      error: null,
+    });
+  });
+
+  it('GET /api/v1/orders/settings mengembalikan konfigurasi default pengiriman', async () => {
+    const res = await request(app).get('/api/v1/orders/settings');
+
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({
+      delivery_enabled: true,
+      delivery_fee: 8000,
+      delivery_min_order: 30000,
+      out_of_town_enabled: true,
+      out_of_town_fee: 25000,
+      out_of_town_min_qty: 36,
+    });
+  });
+
+  it('PATCH /api/v1/admin/settings/delivery menolak tanpa token admin (401)', async () => {
+    const res = await request(app)
+      .patch('/api/v1/admin/settings/delivery')
+      .send({ delivery_enabled: false });
+
+    expect(res.status).toBe(401);
+    expect(res.body.error.code).toBe('UNAUTHORIZED');
+  });
+
+  it('admin mematikan Himar Delivery → order delivery ditolak 400, pickup tetap lolos', async () => {
+    const toggleRes = await request(app)
+      .patch('/api/v1/admin/settings/delivery')
+      .set('Authorization', 'Bearer admin-token')
+      .send({ delivery_enabled: false });
+
+    expect(toggleRes.status).toBe(200);
+    expect(toggleRes.body.data.delivery_enabled).toBe(false);
+
+    const deliveryOrder = await request(app)
+      .post('/api/v1/orders')
+      .send(
+        baseOrderBody({
+          items: [{ menu_id: LOST_SHEEP_ID, quantity: 1 }],
+          fulfillment_type: 'delivery',
+          delivery_address: 'Jl. Patriot No. 12, Garut',
+        })
+      );
+
+    expect(deliveryOrder.status).toBe(400);
+    expect(deliveryOrder.body.error.code).toBe('VALIDATION_ERROR');
+    expect(deliveryOrder.body.error.message).toContain('ditutup');
+
+    const pickupOrder = await request(app)
+      .post('/api/v1/orders')
+      .send(baseOrderBody());
+
+    expect(pickupOrder.status).toBe(201);
+  });
+
+  it('out_of_town menolak jika ada menu non-signature meski jumlah >= 36 (400)', async () => {
+    const res = await request(app)
+      .post('/api/v1/orders')
+      .send(
+        baseOrderBody({
+          items: [
+            { menu_id: LOST_SHEEP_ID, quantity: 36 },
+            { menu_id: AMERICANO_ID, quantity: 1 },
+          ],
+          fulfillment_type: 'out_of_town',
+          delivery_address: 'Jl. Dago No. 10, Bandung, Jawa Barat',
+        })
+      );
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
+    expect(res.body.error.message).toContain('Signature Coffee');
+    expect(res.body.error.message).toContain('Americano');
+  });
+
+  it('out_of_town menolak jika total item Signature kurang dari 3 lusin / 36 item (400)', async () => {
+    const res = await request(app)
+      .post('/api/v1/orders')
+      .send(
+        baseOrderBody({
+          items: [
+            { menu_id: LOST_SHEEP_ID, quantity: 20 },
+            { menu_id: MERRY_GLOSS_ID, quantity: 15 },
+          ],
+          fulfillment_type: 'out_of_town',
+          delivery_address: 'Jl. Dago No. 10, Bandung, Jawa Barat',
+        })
+      );
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
+    expect(res.body.error.message).toContain('3 lusin (36 item)');
+    expect(res.body.error.message).toContain('kurang 1 item');
+  });
+
+  it('out_of_town menolak jika alamat kosong (400)', async () => {
+    const res = await request(app)
+      .post('/api/v1/orders')
+      .send(
+        baseOrderBody({
+          items: [{ menu_id: LOST_SHEEP_ID, quantity: 36 }],
+          fulfillment_type: 'out_of_town',
+          delivery_address: '',
+        })
+      );
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
+  });
+
+  it('out_of_town lolos (201) untuk gabungan beberapa menu Signature >= 36 item (3 lusin) + ongkir luar kota', async () => {
+    const res = await request(app)
+      .post('/api/v1/orders')
+      .send(
+        baseOrderBody({
+          items: [
+            { menu_id: LOST_SHEEP_ID, quantity: 20 },
+            { menu_id: MERRY_GLOSS_ID, quantity: 16 },
+          ],
+          fulfillment_type: 'out_of_town',
+          delivery_address: 'Jl. Dago No. 10, Bandung, Jawa Barat',
+        })
+      );
+
+    expect(res.status).toBe(201);
+    // 20 * 20000 + 16 * 25000 = 400000 + 400000 = 800000
+    expect(res.body.data.subtotal).toBe(800000);
+    expect(res.body.data.delivery_fee).toBe(25000);
+    expect(res.body.data.total).toBe(825000);
+  });
+
+  it('out_of_town mendukung pesanan grosir > 50 pcs (mis. 5 lusin / 60 pcs satu menu)', async () => {
+    const res = await request(app)
+      .post('/api/v1/orders')
+      .send(
+        baseOrderBody({
+          items: [{ menu_id: LOST_SHEEP_ID, quantity: 60 }],
+          fulfillment_type: 'out_of_town',
+          delivery_address: 'Jl. Braga No. 5, Bandung, Jawa Barat',
+        })
+      );
+
+    expect(res.status).toBe(201);
+    expect(res.body.data.subtotal).toBe(1200000);
+    expect(res.body.data.delivery_fee).toBe(25000);
+    expect(res.body.data.total).toBe(1225000);
+  });
+
+  it('admin mengubah minimal jumlah & ongkir luar kota dan langsung berlaku saat checkout', async () => {
+    const patchRes = await request(app)
+      .patch('/api/v1/admin/settings/delivery')
+      .set('Authorization', 'Bearer admin-token')
+      .send({ out_of_town_min_qty: 24, out_of_town_fee: 30000 });
+
+    expect(patchRes.status).toBe(200);
+    expect(patchRes.body.data.out_of_town_min_qty).toBe(24);
+
+    const orderRes = await request(app)
+      .post('/api/v1/orders')
+      .send(
+        baseOrderBody({
+          items: [{ menu_id: LOST_SHEEP_ID, quantity: 24 }],
+          fulfillment_type: 'out_of_town',
+          delivery_address: 'Jl. Asia Afrika No. 1, Bandung',
+        })
+      );
+
+    expect(orderRes.status).toBe(201);
+    expect(orderRes.body.data.subtotal).toBe(480000);
+    expect(orderRes.body.data.delivery_fee).toBe(30000);
+    expect(orderRes.body.data.total).toBe(510000);
+  });
+
+  it('admin fulfillment mengizinkan delivering dan menolak ready untuk pesanan out_of_town', async () => {
+    h.state.orders = [
+      {
+        id: ORDER_OOT_PAID_ID,
+        order_code: 'HIMAR-OOT00001',
+        customer_name: 'Sari Bandung',
+        customer_phone: '081234567890',
+        fulfillment_type: 'out_of_town',
+        fulfillment_status: 'preparing',
+        delivery_address: 'Jl. Dago No. 10, Bandung',
+        items: [{ menu_id: LOST_SHEEP_ID, name: 'The Lost Sheep', quantity: 5, unit_price: 20000 }],
+        subtotal: 100000,
+        delivery_fee: 25000,
+        total: 125000,
+        status: 'paid',
+        created_at: '2026-12-10T10:00:00.000Z',
+      },
+    ];
+
+    const readyRes = await request(app)
+      .patch(`/api/v1/admin/orders/${ORDER_OOT_PAID_ID}/fulfillment`)
+      .set('Authorization', 'Bearer admin-token')
+      .send({ fulfillment_status: 'ready' });
+    expect(readyRes.status).toBe(400);
+
+    const deliveringRes = await request(app)
+      .patch(`/api/v1/admin/orders/${ORDER_OOT_PAID_ID}/fulfillment`)
+      .set('Authorization', 'Bearer admin-token')
+      .send({ fulfillment_status: 'delivering' });
+    expect(deliveringRes.status).toBe(200);
+    expect(deliveringRes.body.data.fulfillment_status).toBe('delivering');
   });
 });

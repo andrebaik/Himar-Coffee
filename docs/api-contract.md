@@ -415,7 +415,7 @@ Menghasilkan link WhatsApp (`wa.me`) berisi teks pesanan yang sudah diformat.
 |-------|------|-------|-----------|
 | `items` | array | Ya | Array item pesanan (1-30 item) |
 | `items[].menu_id` | uuid | Ya | ID menu |
-| `items[].quantity` | integer | Ya | Jumlah (1-50) |
+| `items[].quantity` | integer | Ya | Jumlah (1-200) |
 | `items[].variant` | string | Tidak | Nama varian (misal "Iced") |
 | `note` | string | Tidak | Catatan tambahan (max 200 karakter) |
 
@@ -484,14 +484,14 @@ minimum dan tanpa ongkir.
 |-------|------|-------|-----------|
 | `items` | array | Ya | Array item pesanan (1-30 item) |
 | `items[].menu_id` | uuid | Ya | ID menu |
-| `items[].quantity` | integer | Ya | Jumlah (1-50) |
+| `items[].quantity` | integer | Ya | Jumlah (1-200) |
 | `items[].variant` | string | Tidak | Nama varian (misal "Hot"/"Cold") |
 | `note` | string | Tidak | Catatan tambahan (max 200 karakter) |
 | `customer_name` | string | Ya | Nama pemesan (2-60 karakter) |
 | `customer_phone` | string | Ya | Nomor HP (9-16 digit, awalan 0/62/8) |
-| `fulfillment_type` | string | Ya | `pickup` atau `delivery` |
-| `delivery_address` | string | Kondisional | Wajib jika `fulfillment_type=delivery` (max 250 karakter) |
-| `delivery_map_url` | string | Tidak | Link titik lokasi Google Maps (URL http/https, max 500). Hanya disimpan untuk `delivery`; dikosongkan otomatis untuk `pickup` |
+| `fulfillment_type` | string | Ya | `pickup`, `delivery`, atau `out_of_town` |
+| `delivery_address` | string | Kondisional | Wajib jika `fulfillment_type` adalah `delivery` atau `out_of_town` (max 250 karakter) |
+| `delivery_map_url` | string | Tidak | Link titik lokasi Google Maps (URL http/https, max 500). Disimpan untuk `delivery` dan `out_of_town`; dikosongkan otomatis untuk `pickup` |
 
 **Curl:**
 
@@ -1264,6 +1264,80 @@ curl "http://localhost:4000/api/v1/admin/chat-logs?intent=tanya_menu" \
 
 ---
 
+### 4.10 Daftar Pesanan Masuk (Admin)
+
+```
+GET /api/v1/admin/orders
+```
+
+Menampilkan daftar pesanan online untuk panel barista/admin dengan filter dan paginasi.
+
+**Query Parameters:**
+
+| Parameter | Tipe | Deskripsi |
+|-----------|------|-----------|
+| `page` | integer | Halaman (default `1`) |
+| `limit` | integer | Jumlah per halaman (default `20`, max `100`) |
+| `status` | string | Filter status bayar: `pending`, `paid`, `failed`, `expired`, `cancelled` |
+| `fulfillment_type` | string | Filter metode: `pickup`, `delivery`, atau `out_of_town` |
+| `fulfillment_status` | string | Filter progres: `waiting`, `preparing`, `ready`, `delivering`, `completed` |
+| `q` | string | Pencarian kode pesanan (`HIMAR-...`) atau nama pelanggan |
+
+**Respons 200:** `{ "success": true, "data": { "items": [...], "page": 1, "limit": 20, "total": 12 } }`
+
+---
+
+### 4.11 Perbarui Progres Pemenuhan Pesanan (Admin)
+
+```
+PATCH /api/v1/admin/orders/:id/fulfillment
+```
+
+Memperbarui status progres dapur/pengantaran. Hanya berlaku untuk pesanan berstatus `paid`. Status `ready` khusus `pickup`, sedangkan `delivering` khusus `delivery` atau `out_of_town`.
+
+**Body (JSON):** `{ "fulfillment_status": "waiting | preparing | ready | delivering | completed" }`
+
+---
+
+### 4.12 Batalkan Pesanan Pending (Admin)
+
+```
+PATCH /api/v1/admin/orders/:id/cancel
+```
+
+Membatalkan pesanan yang masih menunggu pembayaran (`status = 'pending'` → `'cancelled'`). Pesanan `paid` ditolak (`400 VALIDATION_ERROR`).
+
+---
+
+### 4.13 Pengaturan Pengiriman (Publik & Admin — v2.6)
+
+```
+GET /api/v1/orders/settings        (publik, tanpa auth)
+GET /api/v1/admin/settings/delivery (admin, requireAdmin)
+PATCH /api/v1/admin/settings/delivery (admin, requireAdmin)
+```
+
+Mengambil dan memperbarui status on/off layanan **Himar Delivery** dan **Order Luar Kota** (`out_of_town`) beserta tarif ongkir dan minimal order.
+
+**Body `PATCH` (JSON, minimal 1 field):**
+
+| Field | Tipe | Deskripsi |
+|-------|------|-----------|
+| `delivery_enabled` | boolean | Aktif/nonaktifkan Himar Delivery area Garut |
+| `delivery_fee` | integer | Ongkir Himar Delivery (Rupiah, `>= 0`) |
+| `delivery_min_order` | integer | Minimal subtotal efektif Himar Delivery (`>= 0`) |
+| `out_of_town_enabled` | boolean | Aktif/nonaktifkan Order Luar Kota (`out_of_town`) |
+| `out_of_town_fee` | integer | Ongkir Order Luar Kota (Rupiah, `>= 0`) |
+| `out_of_town_min_qty` | integer | Minimal jumlah gabungan item Signature Coffee untuk Order Luar Kota (`1–1000`, default `36` = 3 lusin) |
+
+**Aturan `out_of_town` pada `POST /api/v1/orders`:**
+- Hanya berlaku jika `out_of_town_enabled = true`.
+- **Hanya mengizinkan produk kategori `Signature Coffee`**. Menu non-signature ditolak (`400 VALIDATION_ERROR`).
+- **Minimal order** dihitung dari **total gabungan jumlah item Signature Coffee** (boleh campur rasa/menu) dan wajib `>= out_of_town_min_qty` (default **36 item / 3 lusin**).
+- Alamat pengiriman lengkap wajib diisi.
+
+---
+
 ## 5. Kontrak ai-service (FastAPI)
 
 Layanan AI dibangun tim AI menggunakan FastAPI. Backend Express berkomunikasi dengan ai-service melalui HTTP. Jika `AI_MOCK=true`, backend menggunakan mock internal dan tidak menghubungi ai-service.
@@ -1427,6 +1501,6 @@ Aturan validasi yang diterapkan backend (Joi) untuk setiap resource.
 |-------|--------|
 | `items` | Array, wajib, 1-30 item |
 | `items[].menu_id` | UUID, wajib |
-| `items[].quantity` | Integer, wajib, 1-50 |
+| `items[].quantity` | Integer, wajib, 1-200 |
 | `items[].variant` | String, opsional |
 | `note` | String, opsional, max 200 karakter |

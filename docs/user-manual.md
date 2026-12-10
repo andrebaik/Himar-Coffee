@@ -93,6 +93,15 @@ Portal Admin dirancang khusus agar tim pengelola Himar Coffee dapat memperbarui 
 2. Anda dapat melihat percakapan pelanggan dengan asisten AI, kategori maksud pertanyaan (*intent*), tingkat keyakinan (*confidence*), serta jawaban yang diberikan.
 3. Fitur ini sangat berguna untuk mengevaluasi pertanyaan apa yang paling sering diajukan pelanggan serta membaca keluhan yang masuk.
 
+### 2.6 Mengelola Pesanan Masuk Online (`/admin/orders`)
+1. Klik menu **"Pesanan Masuk"** di urutan teratas navigasi admin.
+2. Pesanan yang sudah dibayar pelanggan lewat Midtrans ditandai badge hijau **Dibayar**. Jangan meracik pesanan yang masih berstatus **Menunggu bayar**.
+3. Gunakan tombol aksi cepat satu klik di sisi kanan kartu pesanan:
+   - **Mulai Racik** → memberi tahu pelanggan bahwa minuman sedang disiapkan.
+   - **Siap Diambil** (*khusus Ambil di kedai*) atau **Kirim Kurir** (*khusus Himar Delivery*).
+   - **Selesaikan** → menandai pesanan tuntas.
+4. Untuk pesanan **Himar Delivery**, klik **"Buka Titik Google Maps"** untuk navigasi kurir, atau klik **"Hubungi WA"** untuk menghubungi nomor pelanggan secara langsung.
+
 ---
 
 ## Bagian 3: Tips Pemeliharaan & Troubleshooting

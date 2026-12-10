@@ -21,6 +21,10 @@ const envSchema = Joi.object({
   MIDTRANS_IS_PRODUCTION: Joi.string().allow('').default('false'),
   DELIVERY_FEE: Joi.number().integer().min(0).default(8000),
   DELIVERY_MIN_ORDER: Joi.number().integer().min(0).default(30000),
+  DELIVERY_ENABLED: Joi.string().allow('').default('true'),
+  OUT_OF_TOWN_ENABLED: Joi.string().allow('').default('true'),
+  OUT_OF_TOWN_FEE: Joi.number().integer().min(0).default(25000),
+  OUT_OF_TOWN_MIN_QTY: Joi.number().integer().min(1).max(1000).default(36),
 }).unknown(true);
 
 const { error, value } = envSchema.validate(process.env, {
@@ -53,6 +57,10 @@ const config = {
   MIDTRANS_IS_PRODUCTION: value.MIDTRANS_IS_PRODUCTION === 'true',
   DELIVERY_FEE: value.DELIVERY_FEE,
   DELIVERY_MIN_ORDER: value.DELIVERY_MIN_ORDER,
+  DELIVERY_ENABLED: value.DELIVERY_ENABLED !== 'false',
+  OUT_OF_TOWN_ENABLED: value.OUT_OF_TOWN_ENABLED !== 'false',
+  OUT_OF_TOWN_FEE: value.OUT_OF_TOWN_FEE,
+  OUT_OF_TOWN_MIN_QTY: value.OUT_OF_TOWN_MIN_QTY,
 };
 
 export default config;
