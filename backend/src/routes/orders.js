@@ -7,6 +7,7 @@ import { orderLimiter } from '../middleware/rateLimit.js';
 const router = Router();
 
 // Amandemen spec 15.4: checkout utama via Midtrans Snap.
+router.get('/settings', orderController.getDeliverySettingsHandler);
 router.post('/', orderLimiter, validate(createOrderSchema), orderController.createOrder);
 router.get('/:code', orderController.getOrderStatus);
 

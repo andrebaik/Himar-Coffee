@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { CheckCircle2, XCircle, Clock, MapPin, Store, RefreshCw, ReceiptText, Coffee, Truck, PackageCheck } from 'lucide-react';
+import { CheckCircle2, XCircle, Clock, MapPin, Store, RefreshCw, ReceiptText, Coffee, Truck, PackageCheck, Globe } from 'lucide-react';
 import { getOrderStatus } from '../api/orders.js';
 import { formatRupiah } from '../lib/format.js';
 import { Reveal } from '../components/Motion.jsx';
@@ -10,19 +10,26 @@ const POLL_INTERVAL_MS = 3000;
 const FULFILLMENT_POLL_MS = 6000;
 
 const getFulfillmentSteps = (fulfillmentType) =>
-  fulfillmentType === 'delivery'
+  fulfillmentType === 'out_of_town'
     ? [
         { key: 'waiting', label: 'Antrean dapur', desc: 'Pesanan masuk ke barista', icon: ReceiptText },
-        { key: 'preparing', label: 'Disiapkan', desc: 'Minuman & menu sedang diracik', icon: Coffee },
-        { key: 'delivering', label: 'Diantar', desc: 'Kurir menuju titik lokasimu', icon: Truck },
-        { key: 'completed', label: 'Selesai', desc: 'Pesanan telah tiba', icon: PackageCheck },
-      ]
-    : [
-        { key: 'waiting', label: 'Antrean dapur', desc: 'Pesanan masuk ke barista', icon: ReceiptText },
-        { key: 'preparing', label: 'Disiapkan', desc: 'Minuman & menu sedang diracik', icon: Coffee },
-        { key: 'ready', label: 'Siap diambil', desc: 'Ambil pesanan di meja bar', icon: Store },
+        { key: 'preparing', label: 'Disiapkan', desc: 'Signature Coffee sedang dikemas', icon: Coffee },
+        { key: 'delivering', label: 'Dikirim (Luar Kota)', desc: 'Paket menuju kota tujuan', icon: Globe },
         { key: 'completed', label: 'Selesai', desc: 'Pesanan telah diterima', icon: PackageCheck },
-      ];
+      ]
+    : fulfillmentType === 'delivery'
+      ? [
+          { key: 'waiting', label: 'Antrean dapur', desc: 'Pesanan masuk ke barista', icon: ReceiptText },
+          { key: 'preparing', label: 'Disiapkan', desc: 'Minuman & menu sedang diracik', icon: Coffee },
+          { key: 'delivering', label: 'Diantar', desc: 'Kurir menuju titik lokasimu', icon: Truck },
+          { key: 'completed', label: 'Selesai', desc: 'Pesanan telah tiba', icon: PackageCheck },
+        ]
+      : [
+          { key: 'waiting', label: 'Antrean dapur', desc: 'Pesanan masuk ke barista', icon: ReceiptText },
+          { key: 'preparing', label: 'Disiapkan', desc: 'Minuman & menu sedang diracik', icon: Coffee },
+          { key: 'ready', label: 'Siap diambil', desc: 'Ambil pesanan di meja bar', icon: Store },
+          { key: 'completed', label: 'Selesai', desc: 'Pesanan telah diterima', icon: PackageCheck },
+        ];
 
 const FULFILLMENT_HEADLINES = {
   waiting: 'Pesananmu sudah masuk antrean dan segera disiapkan barista.',
@@ -297,7 +304,12 @@ export default function OrderStatus() {
 
         <div className="mt-6 grid gap-3 border-t border-[#ded2c1] pt-5 text-sm text-[#6b625b] sm:grid-cols-2">
           <p className="flex items-center gap-2">
-            {order.fulfillment_type === 'delivery' ? (
+            {order.fulfillment_type === 'out_of_town' ? (
+              <>
+                <Globe className="h-4 w-4 shrink-0 text-[#4f6d52]" aria-hidden="true" />
+                <span>Order Luar Kota — {order.delivery_address}</span>
+              </>
+            ) : order.fulfillment_type === 'delivery' ? (
               <>
                 <MapPin className="h-4 w-4 shrink-0 text-[#4f6d52]" aria-hidden="true" />
                 <span>Himar Delivery — {order.delivery_address}</span>
@@ -309,7 +321,8 @@ export default function OrderStatus() {
               </>
             )}
           </p>
-          {order.fulfillment_type === 'delivery' && order.delivery_map_url && (
+          {(order.fulfillment_type === 'delivery' || order.fulfillment_type === 'out_of_town') &&
+            order.delivery_map_url && (
             <p className="sm:col-span-2">
               Titik lokasi:{' '}
               <a

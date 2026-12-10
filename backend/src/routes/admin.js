@@ -10,6 +10,7 @@ import {
   orderIdSchema,
   adminOrderQuerySchema,
   orderFulfillmentSchema,
+  deliverySettingsUpdateSchema,
 } from '../validators/adminValidator.js';
 import { menuIdSchema } from '../validators/menuValidator.js';
 import { eventIdSchema } from '../validators/eventValidator.js';
@@ -52,6 +53,14 @@ router.patch(
   '/orders/:id/cancel',
   validate(orderIdSchema, 'params'),
   adminController.cancelOrderHandler
+);
+
+// Delivery & out-of-town settings
+router.get('/settings/delivery', adminController.getDeliverySettingsHandler);
+router.patch(
+  '/settings/delivery',
+  validate(deliverySettingsUpdateSchema),
+  adminController.updateDeliverySettingsHandler
 );
 
 export default router;

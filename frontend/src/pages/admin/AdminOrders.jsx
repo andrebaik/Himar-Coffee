@@ -15,8 +15,10 @@ import {
   PackageCheck,
   Sparkles,
   AlertTriangle,
+  Globe,
 } from 'lucide-react';
 import AdminLayout from '../../features/admin/AdminLayout.jsx';
+import DeliverySettingsPanel from '../../features/admin/DeliverySettingsPanel.jsx';
 import {
   getAdminOrders,
   updateOrderFulfillment,
@@ -62,6 +64,8 @@ const FULFILLMENT_LABELS = {
   completed: 'Selesai',
 };
 
+const isShippingType = (type) => type === 'delivery' || type === 'out_of_town';
+
 const getNextAction = (order) => {
   if (order.status !== 'paid') return null;
   const current = order.fulfillment_status || 'waiting';
@@ -69,6 +73,9 @@ const getNextAction = (order) => {
     return { next: 'preparing', label: 'Mulai Racik', icon: Coffee };
   }
   if (current === 'preparing') {
+    if (order.fulfillment_type === 'out_of_town') {
+      return { next: 'delivering', label: 'Kirim Ekspedisi', icon: Globe };
+    }
     return order.fulfillment_type === 'delivery'
       ? { next: 'delivering', label: 'Kirim Kurir', icon: Truck }
       : { next: 'ready', label: 'Siap Diambil', icon: Store };
@@ -80,7 +87,7 @@ const getNextAction = (order) => {
 };
 
 const getAllowedFulfillmentOptions = (fulfillmentType) =>
-  fulfillmentType === 'delivery'
+  isShippingType(fulfillmentType)
     ? [
         { value: 'waiting', label: 'Antrean dapur' },
         { value: 'preparing', label: 'Sedang diracik' },
@@ -241,6 +248,8 @@ export default function AdminOrders() {
           </button>
         </div>
 
+        <DeliverySettingsPanel />
+
         {/* Baris Pencarian & Filter */}
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           <div className="relative">
@@ -308,6 +317,7 @@ export default function AdminOrders() {
               <option value="">Semua metode</option>
               <option value="pickup">Ambil di kedai (Pickup)</option>
               <option value="delivery">Himar Delivery</option>
+              <option value="out_of_town">Order Luar Kota</option>
             </select>
           </div>
 
@@ -408,7 +418,12 @@ export default function AdminOrders() {
                           {order.midtrans_payment_type ? ` · ${order.midtrans_payment_type}` : ''}
                         </span>
                         <span className="inline-flex items-center gap-1.5 border border-[#4f6d52]/40 bg-[#fffdf8] px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-[0.08em] text-[#4f6d52]">
-                          {order.fulfillment_type === 'delivery' ? (
+                          {order.fulfillment_type === 'out_of_town' ? (
+                            <>
+                              <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+                              Order Luar Kota
+                            </>
+                          ) : order.fulfillment_type === 'delivery' ? (
                             <>
                               <Truck className="h-3.5 w-3.5" aria-hidden="true" />
                               Himar Delivery
@@ -449,7 +464,7 @@ export default function AdminOrders() {
                           )}
                         </div>
 
-                        {order.fulfillment_type === 'delivery' && (
+                        {isShippingType(order.fulfillment_type) && (
                           <div className="border-t border-[#ded2c1] pt-3 text-xs leading-6 text-[#281a13]">
                             <p className="text-[0.65rem] font-bold uppercase tracking-[0.12em] text-[#6b625b]">
                               Alamat pengiriman

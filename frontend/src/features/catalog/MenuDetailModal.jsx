@@ -157,7 +157,7 @@ export default function MenuDetailModal({ menu, onClose }) {
               <span className="mb-3 block text-xs font-bold uppercase tracking-[0.12em] text-[#1a110c]">
                 Jumlah
               </span>
-              <div className="flex items-center gap-5">
+              <div className="flex flex-wrap items-center gap-4">
                 <div className="flex min-h-12 items-center border border-[#1a110c]">
                   <button
                     type="button"
@@ -172,17 +172,40 @@ export default function MenuDetailModal({ menu, onClose }) {
                   </span>
                   <button
                     type="button"
-                    onClick={() => setQuantity((value) => Math.min(50, value + 1))}
+                    onClick={() => setQuantity((value) => Math.min(200, value + 1))}
                     className="inline-flex min-h-11 min-w-11 items-center justify-center text-[#1a110c] transition-colors duration-200 hover:bg-[#e6dac6]"
                     aria-label="Tambah jumlah"
                   >
                     <Plus className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
+                {activeMenu.category === 'Signature Coffee' && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setQuantity((value) => Math.min(200, value + 12))}
+                      className="min-h-10 border border-[#38533b] px-3 text-[0.68rem] font-bold uppercase tracking-[0.08em] text-[#38533b] transition hover:bg-[#38533b] hover:text-[#fbf7f0]"
+                    >
+                      +1 Lusin (12)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setQuantity(36)}
+                      className="min-h-10 border border-[#b5451d] px-3 text-[0.68rem] font-bold uppercase tracking-[0.08em] text-[#b5451d] transition hover:bg-[#b5451d] hover:text-[#fbf7f0]"
+                    >
+                      Set 3 Lusin (36)
+                    </button>
+                  </div>
+                )}
                 <p className="text-sm text-[#594d44]">
                   Total sementara <strong className="text-[#1a110c]">{formatRupiah(totalPrice)}</strong>
                 </p>
               </div>
+              {activeMenu.category === 'Signature Coffee' && (
+                <p className="mt-2.5 text-xs leading-5 text-[#594d44]">
+                  Menu Signature Coffee mendukung <strong>Order Luar Kota</strong> (minimal gabungan 3 lusin / 36 item).
+                </p>
+              )}
             </div>
           </div>
 

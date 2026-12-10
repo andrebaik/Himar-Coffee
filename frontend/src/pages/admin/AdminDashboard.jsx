@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { BarChart3, ExternalLink, RefreshCw } from 'lucide-react';
 import AdminLayout from '../../features/admin/AdminLayout.jsx';
+import DeliverySettingsPanel from '../../features/admin/DeliverySettingsPanel.jsx';
 
 const buildEmbedUrl = (rawUrl) => {
   if (!rawUrl) return '';
@@ -26,6 +27,8 @@ export default function AdminDashboard() {
         <div className="border-b border-[#ded2c1] pb-6">
           <p className="max-w-2xl text-sm leading-7 text-[#6b625b]">Buka ringkasan penjualan dan pola menu yang membantu kamu menyiapkan operasional kedai.</p>
         </div>
+
+        <DeliverySettingsPanel />
 
         {dashboardUrl ? (
           <div className="overflow-hidden border border-[#ded2c1] bg-[#fffdf8]">

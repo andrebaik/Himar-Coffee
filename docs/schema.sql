@@ -58,7 +58,7 @@ CREATE TABLE IF NOT EXISTS orders (
   order_code TEXT NOT NULL UNIQUE,
   customer_name TEXT NOT NULL,
   customer_phone TEXT NOT NULL,
-  fulfillment_type TEXT NOT NULL CHECK (fulfillment_type IN ('pickup','delivery')),
+  fulfillment_type TEXT NOT NULL CHECK (fulfillment_type IN ('pickup','delivery','out_of_town')),
   fulfillment_status TEXT NOT NULL DEFAULT 'waiting'
     CHECK (fulfillment_status IN ('waiting','preparing','ready','delivering','completed')),
   delivery_address TEXT,
@@ -77,10 +77,24 @@ CREATE TABLE IF NOT EXISTS orders (
   updated_at TIMESTAMPTZ DEFAULT now()
 );
 
+-- Tabel pengaturan toko (v2.6: toggle on/off Himar Delivery & Order Luar Kota)
+CREATE TABLE IF NOT EXISTS store_settings (
+  key TEXT PRIMARY KEY,
+  value JSONB NOT NULL DEFAULT '{}',
+  updated_at TIMESTAMPTZ DEFAULT now()
+);
+ALTER TABLE store_settings ENABLE ROW LEVEL SECURITY;
+
 -- Migrasi inkremental v2.5 (jalankan di SQL Editor Supabase bila tabel orders sudah dibuat sebelumnya):
 ALTER TABLE orders
   ADD COLUMN IF NOT EXISTS fulfillment_status TEXT NOT NULL DEFAULT 'waiting'
   CHECK (fulfillment_status IN ('waiting','preparing','ready','delivering','completed'));
+
+-- Migrasi inkremental v2.6 (jalankan di SQL Editor Supabase):
+ALTER TABLE orders DROP CONSTRAINT IF EXISTS orders_fulfillment_type_check;
+ALTER TABLE orders
+  ADD CONSTRAINT orders_fulfillment_type_check
+  CHECK (fulfillment_type IN ('pickup','delivery','out_of_town'));
 
 -- RLS aktif di semua tabel; backend memakai secret key (bypass RLS)
 -- Storage: bucket publik 'menu-images'

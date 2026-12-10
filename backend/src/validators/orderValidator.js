@@ -7,9 +7,9 @@ const itemsSchema = Joi.array()
         'string.guid': 'ID menu tidak valid',
         'any.required': 'ID menu wajib diisi',
       }),
-      quantity: Joi.number().integer().min(1).max(50).required().messages({
+      quantity: Joi.number().integer().min(1).max(200).required().messages({
         'number.min': 'Jumlah item minimal 1',
-        'number.max': 'Jumlah item maksimal 50',
+        'number.max': 'Jumlah item maksimal 200',
         'any.required': 'Jumlah item wajib diisi',
       }),
       variant: Joi.string().trim().max(50).optional().allow('', null),
@@ -58,8 +58,8 @@ export const createOrderSchema = Joi.object({
       format: 'Nomor HP tidak valid (contoh: 081234567890)',
       'any.required': 'Nomor HP wajib diisi',
     }),
-  fulfillment_type: Joi.string().valid('pickup', 'delivery').required().messages({
-    'any.only': 'Metode pesanan harus pickup atau delivery',
+  fulfillment_type: Joi.string().valid('pickup', 'delivery', 'out_of_town').required().messages({
+    'any.only': 'Metode pesanan harus pickup, delivery, atau out_of_town',
     'any.required': 'Metode pesanan wajib dipilih',
   }),
   delivery_address: Joi.string().trim().max(250).optional().allow('', null).messages({

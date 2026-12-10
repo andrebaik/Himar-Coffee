@@ -92,11 +92,11 @@ export const adminOrderQuerySchema = Joi.object({
       'any.only': 'Filter status pembayaran tidak valid',
     }),
   fulfillment_type: Joi.string()
-    .valid('pickup', 'delivery')
+    .valid('pickup', 'delivery', 'out_of_town')
     .allow('')
     .optional()
     .messages({
-      'any.only': 'Filter tipe pemenuhan harus pickup atau delivery',
+      'any.only': 'Filter tipe pemenuhan harus pickup, delivery, atau out_of_town',
     }),
   fulfillment_status: Joi.string()
     .valid('waiting', 'preparing', 'ready', 'delivering', 'completed')
@@ -117,3 +117,19 @@ export const orderFulfillmentSchema = Joi.object({
       'any.required': 'Status pemenuhan wajib diisi',
     }),
 });
+
+export const deliverySettingsUpdateSchema = Joi.object({
+  delivery_enabled: Joi.boolean().optional(),
+  delivery_fee: Joi.number().integer().min(0).max(500000).optional(),
+  delivery_min_order: Joi.number().integer().min(0).max(5000000).optional(),
+  out_of_town_enabled: Joi.boolean().optional(),
+  out_of_town_fee: Joi.number().integer().min(0).max(500000).optional(),
+  out_of_town_min_qty: Joi.number().integer().min(1).max(1000).optional().messages({
+    'number.min': 'Minimal order luar kota sekurang-kurangnya 1 item',
+    'number.max': 'Minimal order luar kota maksimal 1000 item',
+  }),
+})
+  .min(1)
+  .messages({
+    'object.min': 'Minimal satu pengaturan pengiriman harus diisi',
+  });

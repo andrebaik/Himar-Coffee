@@ -3,6 +3,11 @@ import client from './client.js';
 /**
  * Amandemen v2: checkout online dengan Midtrans Snap.
  */
+export const getDeliverySettings = async () => {
+  const res = await client.get('/orders/settings');
+  return res.data.data;
+};
+
 export const createOrder = async (payload) => {
   const res = await client.post('/orders', payload);
   return res.data.data;
@@ -32,5 +37,15 @@ export const updateOrderFulfillment = async (orderId, fulfillmentStatus) => {
 
 export const cancelAdminOrder = async (orderId) => {
   const res = await client.patch(`/admin/orders/${orderId}/cancel`);
+  return res.data.data;
+};
+
+export const getAdminDeliverySettings = async () => {
+  const res = await client.get('/admin/settings/delivery');
+  return res.data.data;
+};
+
+export const updateAdminDeliverySettings = async (payload) => {
+  const res = await client.patch('/admin/settings/delivery', payload);
   return res.data.data;
 };

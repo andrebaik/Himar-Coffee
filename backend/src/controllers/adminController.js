@@ -9,6 +9,7 @@ import {
   updateOrderFulfillment,
   cancelPendingOrder,
 } from '../services/orderService.js';
+import { getDeliverySettings, updateDeliverySettings } from '../services/settingsService.js';
 
 // ===== MENUS =====
 
@@ -230,6 +231,26 @@ export const cancelOrderHandler = async (req, res, next) => {
   try {
     const data = await cancelPendingOrder(req.params.id);
     return success(res, data, 'Pesanan berhasil dibatalkan');
+  } catch (err) {
+    next(err);
+  }
+};
+
+// ===== DELIVERY SETTINGS =====
+
+export const getDeliverySettingsHandler = async (req, res, next) => {
+  try {
+    const data = await getDeliverySettings();
+    return success(res, data);
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const updateDeliverySettingsHandler = async (req, res, next) => {
+  try {
+    const data = await updateDeliverySettings(req.body);
+    return success(res, data, 'Pengaturan pengiriman berhasil diperbarui');
   } catch (err) {
     next(err);
   }

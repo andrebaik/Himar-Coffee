@@ -2,14 +2,21 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { X, Plus, Minus, Trash2, ShoppingBag, Send, AlertCircle, ExternalLink, CreditCard, Star, Truck } from 'lucide-react';
 import { useCart } from './CartContext.jsx';
-import { formatRupiah } from '../../lib/format.js';
+import { formatDozenQty, formatRupiah } from '../../lib/format.js';
 import ImageWithFallback from '../../components/ImageWithFallback.jsx';
 import { usePresence } from '../../components/Motion.jsx';
-import { createWhatsappOrderLink } from '../../api/orders.js';
+import { createWhatsappOrderLink, getDeliverySettings } from '../../api/orders.js';
 import { normalizeError } from '../../api/client.js';
 import toast from 'react-hot-toast';
 
-const DELIVERY_MIN_ORDER = 30000;
+const DEFAULT_SETTINGS = {
+  delivery_enabled: true,
+  delivery_fee: 8000,
+  delivery_min_order: 30000,
+  out_of_town_enabled: true,
+  out_of_town_fee: 25000,
+  out_of_town_min_qty: 36,
+};
 
 export default function CartDrawer() {
   const {
@@ -28,11 +35,19 @@ export default function CartDrawer() {
 
   const [isLoading, setIsLoading] = useState(false);
   const [popupBlockedUrl, setPopupBlockedUrl] = useState(null);
+  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   const closeButtonRef = useRef(null);
   const { shouldRender, isEntered } = usePresence(isOpen, 380);
 
   useEffect(() => {
     if (!isOpen) return undefined;
+
+    let active = true;
+    getDeliverySettings()
+      .then((data) => {
+        if (active && data) setSettings((prev) => ({ ...prev, ...data }));
+      })
+      .catch(() => {});
 
     closeButtonRef.current?.focus();
     document.body.classList.add('overlay-open');
@@ -42,6 +57,7 @@ export default function CartDrawer() {
     document.addEventListener('keydown', closeOnEscape);
 
     return () => {
+      active = false;
       document.removeEventListener('keydown', closeOnEscape);
       document.body.classList.remove('overlay-open');
     };
@@ -98,8 +114,10 @@ export default function CartDrawer() {
     }
   };
 
-  const deliveryShortage = Math.max(0, DELIVERY_MIN_ORDER - effectiveTotal);
-  const deliveryProgress = Math.min(100, Math.round((effectiveTotal / DELIVERY_MIN_ORDER) * 100));
+  const deliveryMinOrder = settings.delivery_min_order ?? 30000;
+  const deliveryShortage = Math.max(0, deliveryMinOrder - effectiveTotal);
+  const deliveryProgress =
+    deliveryMinOrder > 0 ? Math.min(100, Math.round((effectiveTotal / deliveryMinOrder) * 100)) : 100;
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end" role="presentation">
@@ -192,26 +210,37 @@ export default function CartDrawer() {
                         >
                           <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </button>
-                        <div className="flex min-h-11 items-center border border-[#1a110c]">
-                          <button
-                            type="button"
-                            onClick={() => updateQuantity(item.menu_id, item.variant, -1)}
-                            className="inline-flex min-h-11 min-w-10 items-center justify-center transition-colors duration-200 hover:bg-[#e6dac6]"
-                            aria-label="Kurangi jumlah"
-                          >
-                            <Minus className="h-3.5 w-3.5" aria-hidden="true" />
-                          </button>
-                          <span className="min-w-8 text-center text-sm font-semibold" aria-live="polite">
-                            {item.quantity}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => updateQuantity(item.menu_id, item.variant, 1)}
-                            className="inline-flex min-h-11 min-w-10 items-center justify-center transition-colors duration-200 hover:bg-[#e6dac6]"
-                            aria-label="Tambah jumlah"
-                          >
-                            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                          </button>
+                        <div className="flex flex-col items-end gap-1.5">
+                          <div className="flex min-h-11 items-center border border-[#1a110c]">
+                            <button
+                              type="button"
+                              onClick={() => updateQuantity(item.menu_id, item.variant, -1)}
+                              className="inline-flex min-h-11 min-w-10 items-center justify-center transition-colors duration-200 hover:bg-[#e6dac6]"
+                              aria-label="Kurangi jumlah"
+                            >
+                              <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                            <span className="min-w-8 text-center text-sm font-semibold" aria-live="polite">
+                              {item.quantity}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => updateQuantity(item.menu_id, item.variant, 1)}
+                              className="inline-flex min-h-11 min-w-10 items-center justify-center transition-colors duration-200 hover:bg-[#e6dac6]"
+                              aria-label="Tambah jumlah"
+                            >
+                              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                          </div>
+                          {isSignature && (
+                            <button
+                              type="button"
+                              onClick={() => updateQuantity(item.menu_id, item.variant, 12)}
+                              className="border border-[#38533b]/50 px-2 py-0.5 text-[0.6rem] font-bold uppercase tracking-[0.08em] text-[#38533b] transition hover:bg-[#38533b] hover:text-[#fbf7f0]"
+                            >
+                              +12 (1 lusin)
+                            </button>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -234,31 +263,43 @@ export default function CartDrawer() {
                 <div className="mt-2 text-right text-xs text-[#594d44]">{note.length}/200</div>
               </div>
 
-              <div className="border border-[#38533b]/30 bg-[#f2f6f2] p-4 text-sm leading-6 text-[#38533b]">
-                <div className="flex items-center justify-between gap-2 font-semibold">
-                  <span className="inline-flex items-center gap-2">
-                    <Truck className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    Info Himar Delivery
-                  </span>
-                  <span className="text-xs font-bold uppercase tracking-[0.08em]">{deliveryProgress}%</span>
+              {settings.delivery_enabled ? (
+                <div className="border border-[#38533b]/30 bg-[#f2f6f2] p-4 text-sm leading-6 text-[#38533b]">
+                  <div className="flex items-center justify-between gap-2 font-semibold">
+                    <span className="inline-flex items-center gap-2">
+                      <Truck className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      Info Himar Delivery
+                    </span>
+                    <span className="text-xs font-bold uppercase tracking-[0.08em]">{deliveryProgress}%</span>
+                  </div>
+                  <div className="mt-2.5 h-1.5 w-full overflow-hidden bg-[#d3c3ad]/60">
+                    <div
+                      className="h-full bg-[#38533b] transition-[width] duration-500 ease-[var(--ease-out-expo)]"
+                      style={{ width: `${deliveryProgress}%` }}
+                    />
+                  </div>
+                  {deliveryShortage > 0 ? (
+                    <p className="mt-2.5 text-xs leading-5">
+                      Minimum pesanan delivery {formatRupiah(deliveryMinOrder)}. Menu <strong>signature</strong> dihitung
+                      ganda — tambah {formatRupiah(deliveryShortage)} lagi untuk bisa delivery.
+                    </p>
+                  ) : (
+                    <p className="mt-2.5 text-xs font-semibold leading-5">
+                      Syarat minimum Himar Delivery terpenuhi! Ongkir flat {formatRupiah(settings.delivery_fee)} tersedia di checkout.
+                    </p>
+                  )}
                 </div>
-                <div className="mt-2.5 h-1.5 w-full overflow-hidden bg-[#d3c3ad]/60">
-                  <div
-                    className="h-full bg-[#38533b] transition-[width] duration-500 ease-[var(--ease-out-expo)]"
-                    style={{ width: `${deliveryProgress}%` }}
-                  />
+              ) : (
+                <div className="border border-[#b5451d]/40 bg-[#fff8f3] p-4 text-xs leading-5 text-[#873012]">
+                  <p className="font-bold uppercase tracking-[0.08em]">Himar Delivery Ditutup Sementara</p>
+                  <p className="mt-1 text-[#594d44]">
+                    Layanan antar area Garut sedang nonaktif. Kamu tetap bisa <strong>Ambil di Kedai</strong>
+                    {settings.out_of_town_enabled
+                      ? ` atau pilih Order Luar Kota (khusus Signature Coffee, min. ${formatDozenQty(settings.out_of_town_min_qty ?? 36)}).`
+                      : '.'}
+                  </p>
                 </div>
-                {deliveryShortage > 0 ? (
-                  <p className="mt-2.5 text-xs leading-5">
-                    Minimum pesanan delivery {formatRupiah(DELIVERY_MIN_ORDER)}. Menu <strong>signature</strong> dihitung
-                    ganda — tambah {formatRupiah(deliveryShortage)} lagi untuk bisa delivery.
-                  </p>
-                ) : (
-                  <p className="mt-2.5 text-xs font-semibold leading-5">
-                    Syarat minimum Himar Delivery terpenuhi! Ongkir flat Rp8.000 tersedia di checkout.
-                  </p>
-                )}
-              </div>
+              )}
 
               {popupBlockedUrl && (
                 <div className="border border-[#b5451d]/45 bg-[#fff8f3] p-4 text-sm text-[#594d44]">
