@@ -249,7 +249,7 @@ export default function Checkout() {
   return (
     <div className="craft-ui-layer bg-[#fffbf2] text-black">
       <section className="border-b border-black bg-[#1e1d19] text-white">
-        <div className="mx-auto max-w-[1170px] px-6 py-12 md:py-16">
+        <div className="mx-auto max-w-[1520px] px-4 py-12 sm:px-8 md:py-16 lg:px-12">
           <p
             className="text-3xl text-[#c7a17a]"
             style={{ fontFamily: 'var(--craft-font-script)' }}

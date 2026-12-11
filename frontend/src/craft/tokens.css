@@ -142,14 +142,27 @@ body.theme-craftcoffee {
 
 /* Transparent state over dark hero */
 .craft-scope #elementor-header.craft-header-bar.is-transparent {
+  --craft-header-divider: rgba(255, 255, 255, 0.34);
   background-color: transparent;
-  border-bottom: 1px solid var(--craft-border-light);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.42);
 }
 
 /* Solid top state on pages without dark top hero (matches blog-list.html 5e2123d) */
 .craft-scope #elementor-header.craft-header-bar.is-solid-top {
+  --craft-header-divider: rgba(0, 0, 0, 0.16);
   background-color: var(--craft-bg);
-  border-bottom: 1px solid var(--craft-black);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.22);
+}
+
+.craft-scope .craft-header-bar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1px;
+  pointer-events: none;
+  background-color: var(--craft-header-divider, rgba(255, 255, 255, 0.34));
 }
 
 .craft-scope #elementor-header.craft-header-bar.is-hidden-on-scroll {
@@ -160,8 +173,9 @@ body.theme-craftcoffee {
 
 /* Sticky header that slides in on scroll >= 100px (matches style.css #elementor-sticky-header) */
 .craft-scope #elementor-sticky-header.craft-header-bar {
+  --craft-header-divider: rgba(0, 0, 0, 0.16);
   background-color: var(--craft-bg);
-  border-bottom: 1px solid var(--craft-black);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.22);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
   opacity: 0;
   pointer-events: none;
@@ -176,29 +190,42 @@ body.theme-craftcoffee {
 }
 
 .craft-scope .craft-header-inner {
-  max-width: 1170px;
+  width: 100%;
+  max-width: 1520px;
   margin: 0 auto;
-  padding: 0 24px;
-  min-height: 84px;
+  padding: 0 clamp(16px, 3.5vw, 52px);
+  min-height: 82px;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 16px;
+  align-items: stretch;
+  gap: 0;
 }
 
 /* Left navigation links — authentic Craft bebas_neuebold 20px uppercase with animated underline */
-.craft-scope .craft-nav-left .themegoods-navigation-wrapper .nav {
+.craft-scope .craft-nav-left {
   display: flex;
   align-items: center;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  gap: 26px;
+  padding: 0 28px;
+  border-left: 1px solid var(--craft-header-divider, rgba(255, 255, 255, 0.34));
+  border-right: 1px solid var(--craft-header-divider, rgba(255, 255, 255, 0.34));
+}
+
+.craft-scope .craft-nav-left .themegoods-navigation-wrapper .nav {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap;
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 28px;
 }
 
 .craft-scope .craft-nav-left .themegoods-navigation-wrapper .nav > li {
-  margin: 0;
-  padding: 0;
+  float: none !important;
+  display: flex !important;
+  align-items: center !important;
+  margin: 0 !important;
+  padding: 0 !important;
   position: relative;
 }
 
@@ -265,37 +292,53 @@ body.theme-craftcoffee {
   color: var(--craft-black);
 }
 
-/* Center logo — medallion style matching Craft home-3 & blog-list */
+/* Center logo — circular medallion matching Craft home-3.html */
 .craft-scope .craft-logo-center {
   display: flex;
   justify-content: center;
   align-items: center;
+  padding: 0 28px;
+  position: relative;
+  z-index: 40;
 }
 
 .craft-scope .craft-logo-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 102px;
+  height: 102px;
+  border-radius: 9999px;
+  background-color: #141311;
+  border: 2px solid #ffffff;
+  box-shadow:
+    0 0 0 2px #141311,
+    0 8px 22px rgba(0, 0, 0, 0.24);
+  padding: 11px;
+  margin-bottom: -34px;
   text-decoration: none;
-  padding: 6px 10px;
   transition: transform 0.28s ease;
 }
 
+.craft-scope #elementor-sticky-header .craft-logo-link {
+  width: 66px;
+  height: 66px;
+  padding: 7px;
+  margin-bottom: 0;
+  box-shadow: 0 0 0 2px #141311;
+}
+
 .craft-scope .craft-logo-link:hover {
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 }
 
 .craft-scope .craft-logo-img {
-  height: 62px;
-  width: auto;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
   display: block;
-  transition: filter 0.25s ease, height 0.25s ease;
-}
-
-/* Ensure high contrast (WCAG AAA) of light cream Himar logo on cream sticky/solid header */
-.craft-scope .craft-header-bar.is-solid-cream .craft-logo-img {
-  filter: brightness(0);
+  filter: none !important;
+  transition: transform 0.25s ease;
 }
 
 /* Right actions — Pesanan button + Mobile menu trigger */
@@ -304,6 +347,9 @@ body.theme-craftcoffee {
   align-items: center;
   justify-content: flex-end;
   gap: 12px;
+  padding: 0 28px;
+  border-left: 1px solid var(--craft-header-divider, rgba(255, 255, 255, 0.34));
+  border-right: 1px solid var(--craft-header-divider, rgba(255, 255, 255, 0.34));
 }
 
 .craft-scope .craft-order-btn {
@@ -652,10 +698,21 @@ body.loaded #loftloader-wrapper.craft-loftloader,
 
   .craft-scope .craft-logo-center {
     justify-content: flex-start;
+    padding: 0;
   }
 
-  .craft-scope .craft-logo-img {
-    height: 52px;
+  .craft-scope .craft-logo-link,
+  .craft-scope #elementor-sticky-header .craft-logo-link {
+    width: 64px;
+    height: 64px;
+    padding: 7px;
+    margin-bottom: -14px;
+  }
+
+  .craft-scope .craft-actions-right {
+    padding: 0;
+    border-left: none;
+    border-right: none;
   }
 
   .craft-scope .craft-mobile-trigger {

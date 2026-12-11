@@ -4,9 +4,10 @@
    ========================================================================== */
 
 .craft-scope .craft-home-container {
-  max-width: 1170px;
+  width: 100%;
+  max-width: 1520px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 clamp(16px, 3.5vw, 52px);
 }
 
 .craft-scope .craft-script-kicker {
@@ -148,8 +149,26 @@
    ========================================================================== */
 
 .craft-scope .craft-hero-slider.slider-parallax-wrapper {
-  height: 750px;
-  background-color: #1c1b18;
+  height: 820px;
+  background-color: #6b6b69;
+  position: relative;
+}
+
+.craft-scope .craft-hero-slider.slider-parallax-wrapper::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -24px;
+  transform: translateX(-50%);
+  width: 1px;
+  height: 112px;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.6) 0%,
+    rgba(0, 0, 0, 0.35) 100%
+  );
+  z-index: 6;
+  pointer-events: none;
 }
 
 .craft-scope .craft-hero-slider .slide.is-active {
@@ -158,9 +177,13 @@
 }
 
 .craft-scope .craft-hero-slider .slide .image-container::before {
-  background: rgba(0, 0, 0, 0.36) !important;
+  background: rgba(82, 82, 80, 0.45) !important;
   z-index: 2;
   pointer-events: none;
+}
+
+.craft-scope .craft-hero-slider .slide .image-container img {
+  filter: grayscale(80%) contrast(0.92) brightness(0.76);
 }
 
 .craft-scope .craft-hero-slider .slide .image-container > div {
@@ -172,20 +195,20 @@
   z-index: 3;
   text-align: left !important;
   justify-content: flex-start !important;
-  margin-top: 20px;
+  margin-top: 28px;
 }
 
 .craft-scope .craft-hero-standard-wrapper {
   width: 100%;
-  max-width: 1170px;
+  max-width: 1520px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 clamp(16px, 3.5vw, 52px);
   display: flex;
   justify-content: flex-start !important;
 }
 
 .craft-scope .craft-hero-caption.caption {
-  width: min(100%, 580px) !important;
+  width: min(100%, 660px) !important;
   margin: 0 !important;
 }
 
@@ -1044,7 +1067,7 @@
 }
 
 .craft-scope #footer-wrapper .craft-footer-split-copy {
-  padding: 64px 56px 64px max(24px, calc((100vw - 1170px) / 2 + 24px));
+  padding: 64px 56px 64px max(24px, calc((100vw - 1520px) / 2 + clamp(16px, 3.5vw, 52px)));
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1132,11 +1155,12 @@
 
 .craft-scope #footer-wrapper .craft-footer-black-box-wrap {
   background-color: var(--craft-black);
-  padding: 58px 24px;
+  padding: 58px clamp(16px, 3.5vw, 52px);
 }
 
 .craft-scope #footer-wrapper .craft-footer-boxed-grid {
-  max-width: 1020px;
+  width: 100%;
+  max-width: 1420px;
   margin: 0 auto;
   border: 1px solid rgba(255, 255, 255, 0.25);
   display: grid;
