@@ -204,9 +204,9 @@ body.theme-craftcoffee {
 
 .craft-scope .craft-header-inner {
   width: 100%;
-  max-width: 100%;
+  max-width: 1520px;
   margin: 0 auto;
-  padding: 0 clamp(16px, 2.5vw, 40px);
+  padding: 0 clamp(16px, 3.5vw, 52px);
   min-height: 82px;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
