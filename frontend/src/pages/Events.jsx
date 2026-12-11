@@ -1,17 +1,19 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Clock3, History } from 'lucide-react';
 import client, { normalizeError } from '../api/client.js';
-import EventCard from '../features/events/EventCard.jsx';
 import { EventCardSkeleton } from '../components/Skeleton.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import EmptyState from '../components/EmptyState.jsx';
-import { Reveal } from '../components/Motion.jsx';
+import CraftEventListItem from '../craft/components/CraftEventListItem.jsx';
+import { useCraftPlugins } from '../craft/useCraftPlugins.js';
 
 export default function Events() {
   const [scope, setScope] = useState('upcoming');
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  const listScopeRef = useRef(null);
 
   const fetchEvents = async () => {
     setLoading(true);
@@ -30,41 +32,47 @@ export default function Events() {
     fetchEvents();
   }, [scope]);
 
+  useCraftPlugins(`events:${scope}:${events.length}`, {
+    ready: !loading,
+    scopeRef: listScopeRef,
+  });
+
   return (
-    <div>
-      {/* Editorial Espresso Cover Band */}
-      <section className="bg-[#1a110c] text-[#fbf7f0]">
-        <div className="border-b border-[#f3ece0]/15">
-          <div className="editorial-container flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3.5 text-[0.65rem] font-bold uppercase tracking-[0.2em] text-[#f3ece0]/62">
+    <div data-elementor-type="wp-page" data-elementor-id="3359" className="elementor custom-css-style">
+      {/* Craft Parallax Dark Hero */}
+      <section
+        className="craft-page-hero is-events-hero themegoods-parallax elementor-section elementor-top-section elementor-element"
+        data-element_type="section"
+      >
+        <div className="craft-page-hero-overlay" aria-hidden="true" />
+        <div className="craft-page-hero-inner">
+          <div className="craft-page-hero-meta">
             <span>Agenda &amp; Komunitas · Garut</span>
-            <span className="text-[#e08b65]">Jl. Patriot No. 12 · Tarogong Kidul</span>
+            <span className="craft-page-hero-meta-accent">Jl. Patriot No. 12 · Tarogong Kidul</span>
           </div>
-        </div>
 
-        <div className="editorial-container grid gap-8 py-14 md:py-20 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
-          <Reveal variant="up">
-            <p className="editorial-kicker text-[#e08b65]">
-              <span className="h-px w-7 bg-[#e08b65]" aria-hidden="true" />
-              Agenda Himar
-            </p>
-            <h1 className="mt-5 max-w-2xl font-serif text-[clamp(2.6rem,5.8vw,4.8rem)] font-medium leading-[0.94] tracking-[-0.045em] text-[#fbf7f0]">
-              Pertemuan kecil yang membuat kedai terasa{' '}
-              <em className="font-normal italic text-[#e08b65]">lebih dekat.</em>
-            </h1>
-          </Reveal>
+          <div className="craft-page-hero-grid">
+            <div className="smoove" data-minwidth="769" data-offset="15%">
+              <span className="craft-script-kicker">Agenda Himar</span>
+              <h1 className="craft-page-hero-title">
+                Pertemuan kecil yang membuat kedai terasa lebih dekat.
+              </h1>
+            </div>
 
-          <Reveal variant="up" delay={120}>
-            <p className="border-t border-[#f3ece0]/15 pt-6 text-sm leading-7 text-[#f3ece0]/72 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
-              Dari panggung akustik sore sampai sesi seduh bareng komunitas kopi Garut. Simpan jadwal yang ingin kamu datangi bersama teman.
-            </p>
-          </Reveal>
+            <div className="craft-page-hero-aside smoove" data-minwidth="769" data-offset="15%">
+              <p className="craft-page-hero-desc">
+                Dari panggung akustik sore sampai sesi seduh bareng komunitas kopi Garut. Simpan jadwal yang ingin kamu datangi bersama teman.
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section className="section-space bg-[#f3ece0]">
-        <div className="editorial-container">
+      {/* Blog List + Timeline (blog-list.html) */}
+      <section className="craft-events-main" ref={listScopeRef}>
+        <div className="craft-home-container">
           <div
-            className="flex flex-wrap items-center gap-3 border-b border-[#d3c3ad] pb-6"
+            className="craft-events-tabs"
             role="tablist"
             aria-label="Filter jadwal event"
           >
@@ -73,36 +81,29 @@ export default function Events() {
               role="tab"
               aria-selected={scope === 'upcoming'}
               onClick={() => setScope('upcoming')}
-              className={`inline-flex min-h-11 items-center gap-2.5 border px-5 text-[0.7rem] font-bold uppercase tracking-[0.14em] transition-all duration-300 ease-[var(--ease-out-quart)] active:scale-[0.97] ${
-                scope === 'upcoming'
-                  ? 'border-[#1a110c] bg-[#1a110c] text-[#fbf7f0] shadow-[0_8px_20px_rgba(26,17,12,0.14)]'
-                  : 'border-[#d3c3ad] bg-[#fbf7f0] text-[#594d44] hover:-translate-y-0.5 hover:border-[#1a110c] hover:text-[#1a110c]'
-              }`}
+              className={`craft-category-pill ${scope === 'upcoming' ? 'is-active active' : ''}`}
             >
-              <Clock3 className="h-4 w-4" aria-hidden="true" />
-              Mendatang
+              <Clock3 className="mr-2 h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Mendatang</span>
             </button>
+
             <button
               type="button"
               role="tab"
               aria-selected={scope === 'past'}
               onClick={() => setScope('past')}
-              className={`inline-flex min-h-11 items-center gap-2.5 border px-5 text-[0.7rem] font-bold uppercase tracking-[0.14em] transition-all duration-300 ease-[var(--ease-out-quart)] active:scale-[0.97] ${
-                scope === 'past'
-                  ? 'border-[#1a110c] bg-[#1a110c] text-[#fbf7f0] shadow-[0_8px_20px_rgba(26,17,12,0.14)]'
-                  : 'border-[#d3c3ad] bg-[#fbf7f0] text-[#594d44] hover:-translate-y-0.5 hover:border-[#1a110c] hover:text-[#1a110c]'
-              }`}
+              className={`craft-category-pill ${scope === 'past' ? 'is-active active' : ''}`}
             >
-              <History className="h-4 w-4" aria-hidden="true" />
-              Sudah berlalu
+              <History className="mr-2 h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Sudah berlalu</span>
             </button>
           </div>
 
-          <div className="mt-14">
+          <div className="mt-10">
             {error ? (
               <ErrorMessage message={error} onRetry={fetchEvents} />
             ) : loading ? (
-              <div className="grid gap-6 md:grid-cols-3">
+              <div className="grid gap-7">
                 <EventCardSkeleton />
                 <EventCardSkeleton />
                 <EventCardSkeleton />
@@ -117,23 +118,24 @@ export default function Events() {
                 }
               />
             ) : (
-              <div key={scope} className="grid gap-12">
-                <div className="card-cascade">
-                  <EventCard event={events[0]} featured />
-                </div>
-                {events.length > 1 && (
-                  <div className="grid gap-8 md:grid-cols-2">
-                    {events.slice(1).map((event, idx) => (
-                      <div
-                        key={event.id}
-                        className="card-cascade"
-                        style={{ '--stagger-delay': `${(idx + 1) * 70}ms` }}
-                      >
-                        <EventCard event={event} />
+              <div
+                key={scope}
+                className="elementor-element elementor-widget elementor-widget-craftcoffee-blog-posts"
+                data-element_type="widget"
+                data-widget_type="craftcoffee-blog-posts.default"
+              >
+                <div className="elementor-widget-container">
+                  <div className="blog-post-content-wrapper layout-list craft-timeline-list">
+                    {events.map((event, idx) => (
+                      <div key={event.id} className="craft-timeline-entry">
+                        <span className="craft-timeline-marker" aria-hidden="true">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <CraftEventListItem event={event} showArchiveLink={false} />
                       </div>
                     ))}
                   </div>
-                )}
+                </div>
               </div>
             )}
           </div>

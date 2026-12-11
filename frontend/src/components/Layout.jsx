@@ -7,7 +7,7 @@ import ChatWidget from '../features/chat/ChatWidget.jsx';
 import { useCraftPlugins } from '../craft/useCraftPlugins.js';
 
 // Routes whose topmost section is a full-bleed dark hero beneath the transparent Craft header
-const TRANSPARENT_HERO_ROUTES = new Set(['/']);
+const TRANSPARENT_HERO_ROUTES = new Set(['/', '/menu', '/events', '/kunjungi']);
 
 function ScrollToHash() {
   const { pathname, hash } = useLocation();

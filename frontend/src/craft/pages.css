@@ -1,0 +1,769 @@
+/* ==========================================================================
+   Craft Public Inner Pages — Menu (menu.html), Events (blog-list.html),
+   and Visit (contact-us-1.html). Scoped strictly to .craft-scope.
+   ========================================================================== */
+
+/* Shared Inner Page Dark Parallax Hero Banner (menu.html 1ef6e22 & contact-us-1.html 7817036) */
+.craft-scope .craft-page-hero {
+  position: relative;
+  overflow: hidden;
+  background-color: #12110f;
+  background-position: center;
+  background-size: cover;
+  color: var(--craft-white);
+  padding: 138px 0 76px;
+}
+
+.craft-scope .craft-page-hero.is-menu-hero {
+  background-image: url('/images/himar-editorial-1.jpg');
+}
+
+.craft-scope .craft-page-hero.is-events-hero {
+  background-image: url('/images/himar-editorial-2.jpg');
+}
+
+.craft-scope .craft-page-hero.is-visit-hero {
+  background-image: url('/images/himar-visit-cafe.jpg');
+}
+
+.craft-scope .craft-page-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.76) 0%,
+    rgba(0, 0, 0, 0.64) 55%,
+    rgba(18, 17, 15, 0.84) 100%
+  );
+  z-index: 1;
+  pointer-events: none;
+}
+
+.craft-scope .craft-page-hero-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 1170px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.craft-scope .craft-page-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding-bottom: 18px;
+  margin-bottom: 34px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+  font-family: var(--craft-font-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.craft-scope .craft-page-hero-meta-accent {
+  color: var(--craft-accent);
+}
+
+.craft-scope .craft-page-hero-grid {
+  display: grid;
+  grid-template-columns: 1.18fr 0.82fr;
+  gap: 44px;
+  align-items: end;
+}
+
+.craft-scope .craft-page-hero-title {
+  margin-top: 6px;
+  font-family: var(--craft-font-display);
+  font-size: clamp(44px, 6.2vw, 82px);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--craft-white);
+}
+
+.craft-scope .craft-page-hero-aside {
+  border-left: 1px solid rgba(255, 255, 255, 0.25);
+  padding-left: 32px;
+}
+
+.craft-scope .craft-page-hero-desc {
+  font-family: var(--craft-font-body);
+  font-size: 15px;
+  line-height: 1.78;
+  color: rgba(255, 255, 255, 0.84);
+  padding: 0;
+  margin: 0;
+}
+
+.craft-scope .craft-page-hero-count {
+  margin-top: 14px;
+  font-family: var(--craft-font-display);
+  font-size: 19px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--craft-accent);
+  padding: 0;
+}
+
+.craft-scope .craft-page-hero-actions {
+  margin-top: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+/* ==========================================================================
+   Menu Page (/menu — menu.html craftcoffee-food-menu + shop category filter)
+   ========================================================================== */
+
+.craft-scope .craft-menu-main {
+  padding: 72px 0 96px;
+  background-color: var(--craft-bg);
+}
+
+.craft-scope .craft-menu-toolbar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 24px;
+  align-items: end;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--craft-black);
+}
+
+.craft-scope .craft-search-field {
+  max-width: 540px;
+}
+
+.craft-scope .craft-search-label {
+  display: block;
+  margin-bottom: 10px;
+  font-family: var(--craft-font-display);
+  font-size: 18px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--craft-black);
+}
+
+.craft-scope .craft-search-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--craft-black);
+  background-color: var(--craft-surface);
+}
+
+.craft-scope .craft-search-input-wrap:focus-within {
+  border-color: var(--craft-accent-dark);
+  box-shadow: 0 0 0 2px rgba(199, 161, 122, 0.25);
+}
+
+.craft-scope .craft-search-icon {
+  position: absolute;
+  left: 14px;
+  width: 17px;
+  height: 17px;
+  color: var(--craft-black);
+  pointer-events: none;
+}
+
+.craft-scope input.craft-search-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 44px 10px 42px !important;
+  border: 0 !important;
+  background-color: transparent !important;
+  font-family: var(--craft-font-body) !important;
+  font-size: 15px !important;
+  line-height: 1.5 !important;
+  color: var(--craft-black) !important;
+}
+
+.craft-scope input.craft-search-input::placeholder {
+  color: rgba(0, 0, 0, 0.48) !important;
+}
+
+.craft-scope input.craft-search-input:focus {
+  outline: none;
+}
+
+.craft-scope .craft-search-clear {
+  position: absolute;
+  right: 4px;
+  min-width: 40px;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent !important;
+  border: 0 !important;
+  color: var(--craft-ink-soft) !important;
+  cursor: pointer;
+  padding: 0 !important;
+}
+
+.craft-scope .craft-search-clear:hover {
+  color: var(--craft-black) !important;
+}
+
+/* Category Filter Tabs (style.css:10321 .page-shop-categories-filter) */
+.craft-scope .craft-category-filter {
+  margin-top: 26px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.craft-scope button.craft-category-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 18px !important;
+  font-family: var(--craft-font-display) !important;
+  font-size: 19px !important;
+  font-weight: 700 !important;
+  letter-spacing: 1.5px !important;
+  line-height: 1 !important;
+  text-transform: uppercase !important;
+  border: 1px solid var(--craft-black) !important;
+  background-color: var(--craft-bg) !important;
+  color: var(--craft-black) !important;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.craft-scope button.craft-category-pill:hover {
+  background-color: var(--craft-bg-subtle) !important;
+}
+
+.craft-scope button.craft-category-pill.is-active {
+  background-color: var(--craft-black) !important;
+  color: var(--craft-white) !important;
+  border-color: var(--craft-black) !important;
+}
+
+/* Menu Category Section Headings (menu.html de65ca7) */
+.craft-scope .craft-menu-sections {
+  margin-top: 52px;
+  display: grid;
+  gap: 56px;
+}
+
+.craft-scope .craft-menu-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 28px;
+  border-bottom: 2px solid var(--craft-black);
+}
+
+.craft-scope .craft-menu-section-title {
+  font-family: var(--craft-font-display);
+  font-size: clamp(34px, 4.2vw, 48px);
+  line-height: 1;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--craft-black);
+  margin: 0;
+}
+
+.craft-scope .craft-menu-section-note {
+  font-family: var(--craft-font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: #6f4e2a;
+}
+
+/* Two-column Craft Food Menu Grid (menu.html 418c9ea / 8cf675f) */
+.craft-scope .craft-food-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 38px;
+}
+
+.craft-scope .craft-food-item.food-menu-grid-wrapper {
+  margin: 0 !important;
+  background-color: var(--craft-surface);
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.craft-scope .craft-food-item.food-menu-grid-wrapper.is-highlighted {
+  border: 1px solid var(--craft-black);
+}
+
+.craft-scope .craft-food-item.food-menu-grid-wrapper.is-clickable {
+  cursor: pointer;
+}
+
+.craft-scope .craft-food-item.food-menu-grid-wrapper.is-clickable:hover {
+  border-color: var(--craft-black);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.08);
+}
+
+.craft-scope .craft-food-item.food-menu-grid-wrapper.is-unavailable {
+  opacity: 0.58;
+}
+
+/* Black top highlight bar from menu.html (.food-menu-content-highlight-holder) */
+.craft-scope .craft-food-highlight-bar {
+  background-color: var(--craft-black);
+  color: var(--craft-white);
+  padding: 5px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.craft-scope .craft-food-highlight-bar span {
+  font-family: var(--craft-font-display);
+  font-size: 15px;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: var(--craft-accent);
+}
+
+.craft-scope .craft-food-highlight-bar span.is-soldout {
+  color: var(--craft-white);
+}
+
+.craft-scope .craft-food-row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px;
+  align-items: start;
+}
+
+/* Small 76x76 slot so 67–237px API photos stay sharp and empty photos show cream block (PRD 5.3 & K8) */
+.craft-scope .craft-food-thumb {
+  width: 76px;
+  height: 76px;
+  flex-shrink: 0;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  background-color: var(--craft-bg-subtle);
+  overflow: hidden;
+}
+
+.craft-scope .craft-food-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Flex title + classic dotted leader line + price without table-cell overflow on mobile */
+.craft-scope .craft-food-top-line {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.craft-scope button.craft-food-title-btn {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  color: var(--craft-black) !important;
+}
+
+.craft-scope button.craft-food-title-btn:disabled {
+  cursor: default;
+}
+
+.craft-scope .craft-food-title {
+  font-family: var(--craft-font-display) !important;
+  font-size: 26px !important;
+  line-height: 1.08 !important;
+  letter-spacing: 0.6px !important;
+  text-transform: uppercase !important;
+  color: var(--craft-black) !important;
+  margin: 0 !important;
+}
+
+.craft-scope .craft-food-item.is-clickable:hover .craft-food-title {
+  color: #6f4e2a !important;
+}
+
+.craft-scope .craft-food-dots {
+  flex: 1;
+  min-width: 16px;
+  border-bottom: 2px dotted rgba(0, 0, 0, 0.45);
+  transform: translateY(-4px);
+}
+
+.craft-scope .craft-food-price {
+  flex-shrink: 0;
+  font-family: var(--craft-font-display);
+  font-size: 23px;
+  line-height: 1;
+  letter-spacing: 0.8px;
+  color: var(--craft-black);
+}
+
+.craft-scope .craft-food-bottom-line {
+  margin-top: 8px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.craft-scope .craft-food-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.craft-scope .craft-food-cat {
+  font-family: var(--craft-font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: #6f4e2a;
+  padding: 0;
+  margin: 0;
+}
+
+.craft-scope .craft-food-desc {
+  margin-top: 4px;
+  font-family: var(--craft-font-body);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--craft-ink-soft);
+  padding: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.craft-scope button.craft-food-add-btn {
+  flex-shrink: 0;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--craft-black) !important;
+  color: var(--craft-white) !important;
+  border: 1px solid var(--craft-black) !important;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.craft-scope button.craft-food-add-btn:hover,
+.craft-scope button.craft-food-add-btn:focus-visible {
+  background-color: var(--craft-bg) !important;
+  color: var(--craft-black) !important;
+}
+
+/* ==========================================================================
+   Events Page (/events — blog-list.html timeline + layout-list)
+   ========================================================================== */
+
+.craft-scope .craft-events-main {
+  padding: 72px 0 96px;
+  background-color: var(--craft-bg);
+}
+
+.craft-scope .craft-events-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--craft-black);
+}
+
+.craft-scope .craft-timeline-list {
+  position: relative;
+  margin-top: 48px;
+  padding-left: 44px;
+  display: grid;
+  gap: 36px;
+}
+
+.craft-scope .craft-timeline-list::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 14px;
+  width: 2px;
+  background-color: var(--craft-black);
+}
+
+.craft-scope .craft-timeline-entry {
+  position: relative;
+}
+
+.craft-scope .craft-timeline-marker {
+  position: absolute;
+  left: -44px;
+  top: 22px;
+  width: 30px;
+  height: 30px;
+  background-color: var(--craft-black);
+  color: var(--craft-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--craft-font-display);
+  font-size: 15px;
+  letter-spacing: 1px;
+}
+
+/* ==========================================================================
+   Visit Page (/kunjungi — contact-us-1.html Opening Hours, Dividers, Address, Map)
+   ========================================================================== */
+
+.craft-scope .craft-visit-page-main {
+  padding: 84px 0;
+  background-color: var(--craft-bg);
+}
+
+.craft-scope .craft-contact-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 56px;
+  align-items: start;
+}
+
+.craft-scope .craft-contact-block-heading {
+  font-family: var(--craft-font-display);
+  font-size: 36px;
+  line-height: 1.05;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--craft-black);
+  margin: 0;
+}
+
+.craft-scope .craft-contact-kicker {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--craft-font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #6f4e2a;
+}
+
+.craft-scope .craft-hours-table {
+  margin-top: 18px;
+  border-top: 2px solid var(--craft-black);
+}
+
+.craft-scope .craft-hours-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.22);
+}
+
+.craft-scope .craft-hours-day {
+  font-family: var(--craft-font-display);
+  font-size: 24px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--craft-black);
+}
+
+.craft-scope .craft-hours-time {
+  font-family: var(--craft-font-display);
+  font-size: 24px;
+  letter-spacing: 1px;
+  color: #6f4e2a;
+}
+
+.craft-scope .craft-contact-note {
+  margin-top: 14px;
+  font-family: var(--craft-font-body);
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--craft-ink-soft);
+  padding: 0;
+}
+
+.craft-scope .craft-contact-divider {
+  margin: 34px 0;
+  height: 1px;
+  background-color: var(--craft-black);
+}
+
+.craft-scope .craft-contact-subgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+}
+
+.craft-scope .craft-contact-subheading {
+  font-family: var(--craft-font-display);
+  font-size: 28px;
+  line-height: 1.08;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--craft-black);
+  margin: 0;
+}
+
+.craft-scope .craft-contact-photo-card {
+  border: 1px solid var(--craft-black);
+  background-color: var(--craft-surface);
+  padding: 14px;
+}
+
+.craft-scope .craft-contact-photo-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 6px 4px;
+  border-top: 1px solid rgba(0, 0, 0, 0.16);
+  margin-top: 12px;
+  font-family: var(--craft-font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: var(--craft-ink-soft);
+}
+
+/* Embedded Map Section (contact-us-1.html dfa7f53) */
+.craft-scope .craft-map-section {
+  padding: 76px 0 88px;
+  background-color: var(--craft-bg-subtle);
+  border-top: 1px solid var(--craft-black);
+}
+
+.craft-scope .craft-map-frame {
+  border: 1px solid var(--craft-black);
+  background-color: var(--craft-surface);
+  height: 460px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.craft-scope .craft-map-frame iframe {
+  width: 100% !important;
+  height: 100% !important;
+  border: 0 !important;
+  display: block;
+}
+
+.craft-scope .craft-visit-closing {
+  background-color: var(--craft-charcoal);
+  color: var(--craft-white);
+  padding: 76px 0;
+}
+
+.craft-scope .craft-visit-closing-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+}
+
+/* Responsive adjustments (360px, 768px, 1024px, 1280px+) */
+@media (max-width: 1024px) {
+  .craft-scope .craft-page-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .craft-scope .craft-page-hero-aside {
+    border-left: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.22);
+    padding-left: 0;
+    padding-top: 20px;
+  }
+
+  .craft-scope .craft-food-menu-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .craft-scope .craft-contact-grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+}
+
+@media (max-width: 767px) {
+  .craft-scope .craft-page-hero {
+    padding: 112px 0 56px;
+  }
+
+  .craft-scope .craft-page-hero-inner {
+    padding: 0 16px;
+  }
+
+  .craft-scope .craft-menu-toolbar {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+
+  .craft-scope .craft-food-row {
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .craft-scope .craft-food-thumb {
+    width: 64px;
+    height: 64px;
+  }
+
+  .craft-scope .craft-food-dots {
+    display: none;
+  }
+
+  .craft-scope .craft-food-top-line {
+    justify-content: space-between;
+  }
+
+  .craft-scope .craft-timeline-list {
+    padding-left: 0;
+  }
+
+  .craft-scope .craft-timeline-list::before,
+  .craft-scope .craft-timeline-marker {
+    display: none;
+  }
+
+  .craft-scope .craft-contact-subgrid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .craft-scope .craft-map-frame {
+    height: 340px;
+  }
+}

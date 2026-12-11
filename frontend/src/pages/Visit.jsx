@@ -1,207 +1,214 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, Clock3, MapPin, MessageCircle, Navigation } from 'lucide-react';
 import ImageWithFallback from '../components/ImageWithFallback.jsx';
-import { Reveal } from '../components/Motion.jsx';
+import { useCraftPlugins } from '../craft/useCraftPlugins.js';
 
 const whatsappUrl = 'https://wa.me/62895620019593';
 const mapsUrl = 'https://www.google.com/maps/search/?api=1&query=Himar+Coffee+Garut';
 const mapsEmbedUrl = 'https://www.google.com/maps?q=Himar%20Coffee%20Garut&output=embed';
 
-const visitImage =
-  'https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=1400&q=85';
+const visitImage = '/images/himar-visit-cafe.jpg';
 
 export default function Visit() {
+  const visitScopeRef = useRef(null);
+
+  useCraftPlugins('visit', {
+    ready: true,
+    scopeRef: visitScopeRef,
+  });
+
   return (
-    <div>
-      {/* Editorial Espresso Cover Band */}
-      <section className="bg-[#1a110c] text-[#fbf7f0]">
-        <div className="border-b border-[#f3ece0]/15">
-          <div className="editorial-container flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3.5 text-[0.65rem] font-bold uppercase tracking-[0.2em] text-[#f3ece0]/62">
+    <div
+      ref={visitScopeRef}
+      data-elementor-type="wp-page"
+      data-elementor-id="4106"
+      className="elementor custom-css-style"
+    >
+      {/* Craft Parallax Dark Hero (contact-us-1.html 7817036) */}
+      <section
+        className="craft-page-hero is-visit-hero themegoods-parallax elementor-section elementor-top-section elementor-element"
+        data-element_type="section"
+      >
+        <div className="craft-page-hero-overlay" aria-hidden="true" />
+        <div className="craft-page-hero-inner">
+          <div className="craft-page-hero-meta">
             <span>Tarogong Kidul · Garut</span>
             <span className="hidden md:inline">7°12′S 107°54′E · Jl. Patriot No. 12</span>
-            <span className="text-[#e08b65]">Buka Setiap Hari · 10.00–22.00 WIB</span>
+            <span className="craft-page-hero-meta-accent">Buka Setiap Hari · 10.00–22.00 WIB</span>
           </div>
-        </div>
 
-        <div className="editorial-container grid gap-10 py-14 md:py-20 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
-          <Reveal variant="up">
-            <p className="editorial-kicker text-[#e08b65]">
-              <span className="h-px w-7 bg-[#e08b65]" aria-hidden="true" />
-              Kunjungi Himar
-            </p>
-            <h1 className="mt-5 max-w-2xl font-serif text-[clamp(2.6rem,5.8vw,4.8rem)] font-medium leading-[0.94] tracking-[-0.045em] text-[#fbf7f0]">
-              Mampir, duduk, dan minum{' '}
-              <em className="font-normal italic text-[#e08b65]">pelan.</em>
-            </h1>
-          </Reveal>
-
-          <Reveal variant="up" delay={120} className="space-y-6 border-t border-[#f3ece0]/15 pt-6 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
-            <p className="text-sm leading-7 text-[#f3ece0]/72">
-              Kami ada di Tarogong Kidul, Garut. Buka setiap hari dari pagi sampai malam — cocok untuk bekerja, bertemu teman, atau singgah sebentar di sela hari.
-            </p>
-            <div className="flex flex-wrap items-center gap-4">
-              <a
-                href={mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-editorial-primary inline-flex min-h-12 items-center gap-2.5 bg-[#b5451d] px-6 text-xs font-bold uppercase tracking-[0.14em] text-[#fbf7f0] hover:bg-[#cf5326]"
-              >
-                <Navigation className="h-4 w-4" aria-hidden="true" />
-                Buka rute
-              </a>
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex min-h-12 items-center gap-2 border-b border-[#f3ece0]/45 pb-1 text-xs font-bold uppercase tracking-[0.14em] text-[#fbf7f0] transition-colors duration-300 hover:border-[#e08b65] hover:text-[#e08b65]"
-              >
-                Tanya barista
-                <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
-              </a>
+          <div className="craft-page-hero-grid">
+            <div className="smoove" data-minwidth="769" data-offset="15%">
+              <span className="craft-script-kicker">Kunjungi Himar</span>
+              <h1 className="craft-page-hero-title">Mampir, duduk, dan minum pelan.</h1>
             </div>
-          </Reveal>
-        </div>
-      </section>
 
-      {/* Info & Space Photo Spread */}
-      <section className="section-space bg-[#f3ece0]">
-        <div className="editorial-container grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-start lg:gap-16">
-          <div className="divide-y divide-[#d3c3ad] border-y border-[#d3c3ad]">
-            <Reveal variant="up" className="flex gap-5 py-8 transition-all duration-300 hover:pl-2">
-              <MapPin className="mt-1 h-5 w-5 shrink-0 text-[#b5451d]" aria-hidden="true" />
-              <div>
-                <p className="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-[#38533b]">
-                  01 / Alamat
-                </p>
-                <h2 className="mt-2 text-2xl font-medium text-[#1a110c]">Jl. Patriot No. 12</h2>
-                <p className="mt-2 text-sm leading-7 text-[#594d44]">
-                  Tarogong Kidul, Kabupaten Garut, Jawa Barat
-                </p>
+            <div className="craft-page-hero-aside smoove" data-minwidth="769" data-offset="15%">
+              <p className="craft-page-hero-desc">
+                Kami ada di Tarogong Kidul, Garut. Buka setiap hari dari pagi sampai malam — cocok untuk bekerja, bertemu teman, atau singgah sebentar di sela hari.
+              </p>
+
+              <div className="craft-page-hero-actions">
                 <a
-                  className="editorial-link mt-4 inline-flex"
                   href={mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  className="craft-btn-solid"
                 >
-                  Lihat di Google Maps
+                  <Navigation className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Buka rute</span>
                 </a>
-              </div>
-            </Reveal>
-
-            <Reveal variant="up" delay={80} className="flex gap-5 py-8 transition-all duration-300 hover:pl-2">
-              <Clock3 className="mt-1 h-5 w-5 shrink-0 text-[#b5451d]" aria-hidden="true" />
-              <div>
-                <p className="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-[#38533b]">
-                  02 / Jam Seduh
-                </p>
-                <h2 className="mt-2 text-2xl font-medium text-[#1a110c]">Senin sampai Minggu</h2>
-                <p className="mt-2 text-sm leading-7 text-[#594d44]">
-                  10.00 sampai 22.00 WIB · Pesanan online &amp; Himar Delivery aktif selama jam operasional.
-                </p>
-              </div>
-            </Reveal>
-
-            <Reveal variant="up" delay={160} className="flex gap-5 py-8 transition-all duration-300 hover:pl-2">
-              <MessageCircle className="mt-1 h-5 w-5 shrink-0 text-[#b5451d]" aria-hidden="true" />
-              <div>
-                <p className="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-[#38533b]">
-                  03 / Reservasi &amp; Rombongan
-                </p>
-                <h2 className="mt-2 text-2xl font-medium text-[#1a110c]">Hubungi sebelum datang</h2>
-                <p className="mt-2 text-sm leading-7 text-[#594d44]">
-                  Untuk rombongan besar atau kegiatan komunitas, kabari barista lebih dulu agar area duduk bisa kami siapkan.
-                </p>
                 <a
-                  className="editorial-link mt-4 inline-flex"
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  className="craft-btn-outline is-light"
                 >
-                  WhatsApp barista
+                  <span>Tanya barista</span>
+                  <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </a>
               </div>
-            </Reveal>
+            </div>
           </div>
+        </div>
+      </section>
 
-          <Reveal variant="scale" delay={100}>
-            <figure className="group border border-[#1a110c]/15 bg-[#fbf7f0]">
-              <div className="image-frame aspect-[4/3] bg-[#e6dac6]">
+      {/* Contact-us-1.html Main Info Grid: Opening Hours, Dividers, Address, Group Booking, Photo */}
+      <section className="craft-visit-page-main">
+        <div className="craft-home-container">
+          <div className="craft-contact-grid">
+            {/* Left Column: Opening Hours + Address + Group Booking */}
+            <div className="smoove" data-minwidth="769" data-offset="15%">
+              <span className="craft-contact-kicker">02 / Jam Seduh</span>
+              <h2 className="craft-contact-block-heading">Jam Buka</h2>
+
+              <div className="craft-hours-table">
+                <div className="craft-hours-row">
+                  <span className="craft-hours-day flex items-center gap-2.5">
+                    <Clock3 className="h-5 w-5 shrink-0 text-[#6f4e2a]" aria-hidden="true" />
+                    Senin sampai Minggu
+                  </span>
+                  <span className="craft-hours-time">10.00 – 22.00 WIB</span>
+                </div>
+              </div>
+              <p className="craft-contact-note">
+                10.00 sampai 22.00 WIB · Pesanan online &amp; Himar Delivery aktif selama jam operasional.
+              </p>
+
+              <div className="craft-contact-divider" aria-hidden="true" />
+
+              <div className="craft-contact-subgrid">
+                <div>
+                  <span className="craft-contact-kicker">01 / Alamat</span>
+                  <h3 className="craft-contact-subheading flex items-center gap-2">
+                    <MapPin className="h-5 w-5 shrink-0 text-[#6f4e2a]" aria-hidden="true" />
+                    Jl. Patriot No. 12
+                  </h3>
+                  <p className="craft-contact-note">
+                    Tarogong Kidul, Kabupaten Garut, Jawa Barat
+                  </p>
+                  <a
+                    className="craft-inline-link mt-4"
+                    href={mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Lihat di Google Maps
+                  </a>
+                </div>
+
+                <div>
+                  <span className="craft-contact-kicker">03 / Reservasi &amp; Rombongan</span>
+                  <h3 className="craft-contact-subheading flex items-center gap-2">
+                    <MessageCircle className="h-5 w-5 shrink-0 text-[#6f4e2a]" aria-hidden="true" />
+                    Hubungi sebelum datang
+                  </h3>
+                  <p className="craft-contact-note">
+                    Untuk rombongan besar atau kegiatan komunitas, kabari barista lebih dulu agar area duduk bisa kami siapkan.
+                  </p>
+                  <a
+                    className="craft-inline-link mt-4"
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    WhatsApp barista
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Column: Framed Space Photo */}
+            <figure className="craft-contact-photo-card smoove" data-minwidth="769" data-offset="15%">
+              <div className="bg-[#f3ecde]">
                 <ImageWithFallback
                   src={visitImage}
                   alt="Suasana ruang duduk Himar Coffee Garut"
                   aspectRatio="aspect-[4/3]"
                   fallbackLabel="Foto suasana Himar Coffee"
-                  className="transition-transform duration-1000 ease-[var(--ease-out-expo)] group-hover:scale-[1.03]"
                 />
               </div>
-              <figcaption className="flex items-center justify-between gap-4 border-t border-[#d3c3ad] px-5 py-3.5 text-[0.65rem] font-bold uppercase tracking-[0.16em] text-[#594d44]">
+              <figcaption className="craft-contact-photo-caption">
                 <span>Fig. 02 — Ruang Duduk Himar</span>
                 <span>Jl. Patriot No. 12</span>
               </figcaption>
             </figure>
-          </Reveal>
+          </div>
         </div>
       </section>
 
-      {/* Peta */}
-      <section className="border-t border-[#d3c3ad] bg-[#fbf7f0] py-20 md:py-24">
-        <div className="editorial-container">
-          <Reveal variant="up" className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      {/* Embedded Map Section (contact-us-1.html dfa7f53) */}
+      <section className="craft-map-section">
+        <div className="craft-home-container">
+          <div className="craft-section-head-split smoove" data-minwidth="769" data-offset="15%">
             <div>
-              <span className="eyebrow">Peta Lokasi</span>
-              <h2 className="mt-4 text-4xl font-medium leading-[0.96] tracking-[-0.04em] text-[#1a110c] md:text-5xl">
-                Temukan kami di <em className="font-normal italic">Tarogong Kidul.</em>
-              </h2>
+              <span className="craft-script-kicker">Peta Lokasi</span>
+              <h2 className="craft-display-heading">Temukan kami di Tarogong Kidul.</h2>
             </div>
             <a
-              className="editorial-link"
+              className="craft-inline-link"
               href={mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
             >
               Buka aplikasi peta
             </a>
-          </Reveal>
-          <Reveal variant="scale" delay={90}>
-            <div className="image-frame aspect-[4/3] w-full border border-[#1a110c]/15 md:aspect-[16/9]">
-              <iframe
-                title="Peta lokasi Himar Coffee Garut"
-                src={mapsEmbedUrl}
-                className="h-full w-full"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                allowFullScreen
-              />
-            </div>
-          </Reveal>
+          </div>
+
+          <div className="craft-map-frame smoove" data-minwidth="769" data-offset="15%">
+            <iframe
+              title="Peta lokasi Himar Coffee Garut"
+              src={mapsEmbedUrl}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+            />
+          </div>
         </div>
       </section>
 
       {/* Closing CTA */}
-      <section className="bg-[#38533b] text-[#fbf7f0]">
-        <div className="editorial-container flex flex-col gap-8 py-16 md:flex-row md:items-center md:justify-between md:py-20">
-          <Reveal variant="up">
-            <span className="eyebrow text-[#e5eedf]">Sudah di jalan?</span>
-            <h2 className="mt-4 max-w-xl text-3xl font-medium leading-[1.02] md:text-5xl">
-              Pesan sekarang, tinggal ambil saat sampai.
-            </h2>
-          </Reveal>
-          <Reveal variant="up" delay={120} className="flex flex-wrap gap-3">
-            <Link
-              to="/menu"
-              className="group inline-flex min-h-12 items-center gap-2.5 bg-[#fbf7f0] px-6 text-xs font-bold uppercase tracking-[0.14em] text-[#1a110c] transition-all duration-300 hover:bg-[#e5eedf]"
-            >
-              Lihat katalog
-              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
-            </Link>
-            <Link
-              to="/events"
-              className="inline-flex min-h-12 items-center border border-[#fbf7f0]/50 px-6 text-xs font-bold uppercase tracking-[0.14em] text-[#fbf7f0] transition-all duration-300 hover:bg-[#fbf7f0] hover:text-[#38533b]"
-            >
-              Lihat jadwal event
-            </Link>
-          </Reveal>
+      <section className="craft-visit-closing">
+        <div className="craft-home-container">
+          <div className="craft-visit-closing-inner smoove" data-minwidth="769" data-offset="15%">
+            <div>
+              <span className="craft-script-kicker">Sudah di jalan?</span>
+              <h2 className="craft-display-heading is-light">
+                Pesan sekarang, tinggal ambil saat sampai.
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap gap-3">
+              <Link to="/menu" className="craft-btn-solid">
+                <span>Lihat katalog</span>
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </Link>
+              <Link to="/events" className="craft-btn-outline is-light">
+                <span>Lihat jadwal event</span>
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
     </div>

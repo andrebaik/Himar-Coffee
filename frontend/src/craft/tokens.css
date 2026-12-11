@@ -4,6 +4,7 @@
    Scoped strictly to body.theme-craftcoffee / .craft-scope so /admin/* is untouched.
    ========================================================================== */
 @import "./home.css";
+@import "./pages.css";
 
 @font-face {
   font-family: 'bebas_neuebold';

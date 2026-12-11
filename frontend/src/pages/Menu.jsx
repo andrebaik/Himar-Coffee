@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import client, { normalizeError } from '../api/client.js';
@@ -8,7 +8,7 @@ import CategoryFilter from '../features/catalog/CategoryFilter.jsx';
 import { MenuCardSkeleton } from '../components/Skeleton.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import EmptyState from '../components/EmptyState.jsx';
-import { Reveal } from '../components/Motion.jsx';
+import { useCraftPlugins } from '../craft/useCraftPlugins.js';
 
 export default function Menu() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -20,6 +20,8 @@ export default function Menu() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedMenu, setSelectedMenu] = useState(null);
+
+  const listScopeRef = useRef(null);
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedQuery(searchQuery.trim()), 350);
@@ -76,99 +78,124 @@ export default function Menu() {
     setSearchParams({});
   };
 
+  // Group menus by category section just like menu.html sections (Signature Coffee prioritized first)
+  const groupedSections = useMemo(() => {
+    if (menus.length === 0) return [];
+
+    const buckets = new Map();
+    menus.forEach((item) => {
+      const cat = item.category || 'Menu';
+      if (!buckets.has(cat)) buckets.set(cat, []);
+      buckets.get(cat).push(item);
+    });
+
+    const orderedKeys = Array.from(buckets.keys()).sort((a, b) => {
+      if (a === 'Signature Coffee') return -1;
+      if (b === 'Signature Coffee') return 1;
+      const idxA = categories.indexOf(a);
+      const idxB = categories.indexOf(b);
+      if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+      if (idxA !== -1) return -1;
+      if (idxB !== -1) return 1;
+      return a.localeCompare(b, 'id');
+    });
+
+    return orderedKeys.map((categoryName) => ({
+      categoryName,
+      items: buckets.get(categoryName),
+    }));
+  }, [menus, categories]);
+
+  useCraftPlugins(`menu:${selectedCategory}:${debouncedQuery}:${menus.length}`, {
+    ready: !loading,
+    scopeRef: listScopeRef,
+  });
+
   return (
-    <div>
-      {/* Editorial Espresso Cover Band */}
-      <section className="bg-[#1a110c] text-[#fbf7f0]">
-        <div className="border-b border-[#f3ece0]/15">
-          <div className="editorial-container flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3.5 text-[0.65rem] font-bold uppercase tracking-[0.2em] text-[#f3ece0]/62">
+    <div data-elementor-type="wp-page" data-elementor-id="3602" className="elementor custom-css-style">
+      {/* Craft Parallax Dark Hero (menu.html 1ef6e22) */}
+      <section
+        className="craft-page-hero is-menu-hero themegoods-parallax elementor-section elementor-top-section elementor-element"
+        data-element_type="section"
+      >
+        <div className="craft-page-hero-overlay" aria-hidden="true" />
+        <div className="craft-page-hero-inner">
+          <div className="craft-page-hero-meta">
             <span>Katalog Himar Coffee · Garut</span>
-            <span className="text-[#e08b65]">Himar Delivery · Signature Coffee dihitung 2×</span>
+            <span className="craft-page-hero-meta-accent">
+              Himar Delivery · Signature Coffee dihitung 2×
+            </span>
           </div>
-        </div>
 
-        <div className="editorial-container grid gap-8 py-14 md:py-20 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
-          <Reveal variant="up">
-            <p className="editorial-kicker text-[#e08b65]">
-              <span className="h-px w-7 bg-[#e08b65]" aria-hidden="true" />
-              Daftar Sajian
-            </p>
-            <h1 className="mt-5 max-w-2xl font-serif text-[clamp(2.6rem,5.8vw,4.8rem)] font-medium leading-[0.94] tracking-[-0.045em] text-[#fbf7f0]">
-              Minuman untuk pagi, sore, dan{' '}
-              <em className="font-normal italic text-[#e08b65]">percakapan panjang.</em>
-            </h1>
-          </Reveal>
+          <div className="craft-page-hero-grid">
+            <div className="smoove" data-minwidth="769" data-offset="15%">
+              <span className="craft-script-kicker">Daftar Sajian</span>
+              <h1 className="craft-page-hero-title">
+                Minuman untuk pagi, sore, dan percakapan panjang.
+              </h1>
+            </div>
 
-          <Reveal variant="up" delay={120} className="space-y-4 border-t border-[#f3ece0]/15 pt-6 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
-            <p className="text-sm leading-7 text-[#f3ece0]/72">
-              Klik foto menu untuk memilih varian Hot atau Cold. Harga dasar tertera di katalog; tambahan varian dan total final dihitung otomatis saat checkout.
-            </p>
-            <p className="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-[#e08b65]">
-              {loading ? 'Memuat koleksi…' : `${menus.length} menu ditampilkan`}
-            </p>
-          </Reveal>
+            <div className="craft-page-hero-aside smoove" data-minwidth="769" data-offset="15%">
+              <p className="craft-page-hero-desc">
+                Klik foto menu untuk memilih varian Hot atau Cold. Harga dasar tertera di katalog; tambahan varian dan total final dihitung otomatis saat checkout.
+              </p>
+              <p className="craft-page-hero-count">
+                {loading ? 'Memuat koleksi…' : `${menus.length} menu ditampilkan`}
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Search + Category Index + Lookbook Grid */}
-      <section className="section-space bg-[#f3ece0]">
-        <div className="editorial-container">
-          <div className="grid gap-8 border-b border-[#d3c3ad] pb-8 lg:grid-cols-[1fr_auto] lg:items-end">
-            <div className="relative max-w-xl">
-              <label
-                htmlFor="menu-search"
-                className="mb-2.5 block text-[0.65rem] font-bold uppercase tracking-[0.18em] text-[#594d44]"
-              >
+      {/* Search + Category Tabs + Craft Food Menu Sections */}
+      <section className="craft-menu-main" ref={listScopeRef}>
+        <div className="craft-home-container">
+          <div className="craft-menu-toolbar">
+            <div className="craft-search-field">
+              <label htmlFor="menu-search" className="craft-search-label">
                 Cari nama menu
               </label>
-              <Search
-                className="pointer-events-none absolute bottom-3.5 left-0 h-4 w-4 text-[#b5451d]"
-                aria-hidden="true"
-              />
-              <input
-                id="menu-search"
-                type="search"
-                value={searchQuery}
-                onChange={(event) => setSearchQuery(event.target.value)}
-                placeholder="Contoh: The Lost Sheep, Butterscotch, Matcha..."
-                className="min-h-12 w-full border-b border-[#1a110c] bg-transparent pl-7 pr-10 text-base text-[#1a110c] placeholder:text-[#594d44]/65 focus:border-[#b5451d] focus:outline-none"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  className="absolute bottom-1 right-0 inline-flex min-h-11 min-w-11 items-center justify-center text-[#594d44] transition hover:text-[#b5451d]"
-                  aria-label="Hapus pencarian"
-                >
-                  <X className="h-4 w-4" aria-hidden="true" />
-                </button>
-              )}
+              <div className="craft-search-input-wrap">
+                <Search className="craft-search-icon" aria-hidden="true" />
+                <input
+                  id="menu-search"
+                  type="search"
+                  value={searchQuery}
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                  placeholder="Contoh: The Lost Sheep, Butterscotch, Matcha..."
+                  className="craft-search-input"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    className="craft-search-clear"
+                    aria-label="Hapus pencarian"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
             </div>
 
             {(searchQuery || selectedCategory) && (
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="editorial-link w-fit"
-              >
+              <button type="button" onClick={resetFilters} className="craft-inline-link">
                 Reset filter
               </button>
             )}
           </div>
 
-          <div className="mt-7">
-            <CategoryFilter
-              categories={categories}
-              selected={selectedCategory}
-              onSelect={handleCategorySelect}
-            />
-          </div>
+          <CategoryFilter
+            categories={categories}
+            selected={selectedCategory}
+            onSelect={handleCategorySelect}
+          />
 
-          <div className="mt-14">
+          <div className="mt-12">
             {error ? (
               <ErrorMessage message={error} onRetry={fetchMenus} />
             ) : loading ? (
-              <div className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 <MenuCardSkeleton />
                 <MenuCardSkeleton />
                 <MenuCardSkeleton />
@@ -186,7 +213,7 @@ export default function Menu() {
                 }
                 action={
                   (searchQuery || selectedCategory) && (
-                    <button type="button" className="editorial-link" onClick={resetFilters}>
+                    <button type="button" className="craft-inline-link" onClick={resetFilters}>
                       Reset pencarian
                     </button>
                   )
@@ -195,15 +222,31 @@ export default function Menu() {
             ) : (
               <div
                 key={`${selectedCategory}-${debouncedQuery}`}
-                className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3"
+                className="craft-menu-sections"
               >
-                {menus.map((menu, idx) => (
+                {groupedSections.map((section) => (
                   <div
-                    key={menu.id}
-                    className="card-cascade"
-                    style={{ '--stagger-delay': `${Math.min(idx, 11) * 45}ms` }}
+                    key={section.categoryName}
+                    className="elementor-element elementor-widget elementor-widget-craftcoffee-food-menu"
+                    data-element_type="widget"
+                    data-widget_type="craftcoffee-food-menu.default"
                   >
-                    <MenuCard menu={menu} onSelect={setSelectedMenu} />
+                    <div className="craft-menu-section-header">
+                      <h2 className="craft-menu-section-title">{section.categoryName}</h2>
+                      {section.categoryName === 'Signature Coffee' && (
+                        <span className="craft-menu-section-note">
+                          Himar Delivery · Signature Coffee dihitung 2×
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="food-menu-container">
+                      <div className="food-menu-content-wrapper food-menu craft-food-menu-grid">
+                        {section.items.map((menu) => (
+                          <MenuCard key={menu.id} menu={menu} onSelect={setSelectedMenu} />
+                        ))}
+                      </div>
+                    </div>
                   </div>
                 ))}
               </div>

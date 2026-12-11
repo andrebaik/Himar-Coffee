@@ -106,3 +106,18 @@ File zip `craft-coffee-shop-cafe-restaurant-html-2023-11-27-04-51-15-utc.zip` te
    - Build berhasil (`vite v6.4.5`, `2,66 detik`), tanpa peringatan baru.
    - Bundle aplikasi: `index.html` (`0,97 kB`), CSS (`98,28 kB` / gzip `17,38 kB`), JS (`560,32 kB` / gzip `158,89 kB`).
    - Total `frontend/dist/` (termasuk 4 foto Unsplash lokal `1,40 MB` di `public/images/`): `6.828.742 bytes` (`6,83 MB` / `6,51 MiB`).
+
+### 4.3 Fase 3 — Halaman Publik Lain (`/menu`, `/events`, `/kunjungi`)
+
+1. **Menu (`/menu` — acuan `menu.html` + filter kategori `shop.html`)**:
+   - Hero gelap parallax (`is-menu-hero`) dengan judul, deskripsi, dan penghitung jumlah menu aktif.
+   - Pencarian dengan debounce `350 ms` dan `CategoryFilter` bergaya `.page-shop-categories-filter` (tab kategori dari API + tombol reset).
+   - Daftar menu dikelompokkan per kategori seperti seksi `menu.html` (prioritas `Signature Coffee` di urutan pertama dengan penanda hitungan `2×` delivery), menggunakan layout 2 kolom `.food-menu-grid-wrapper` (`MenuCard.jsx`) lengkap dengan garis titik-titik ke harga, bar sorotan hitam untuk `Unggulan` / `Signature 2×` / `Habis`, dan slot foto `76×76 px` via `ImageWithFallback` (agar foto Supabase berukuran kecil 67–237 px tidak pecah dan slot tanpa foto menampilkan blok warna krem). Klik item membuka `MenuDetailModal`.
+2. **Event (`/events` — acuan `blog-list.html`)**:
+   - Hero gelap parallax (`is-events-hero`), tab `Mendatang` dan `Sudah berlalu` (`role="tablist"`), serta daftar bergaya `.blog-post-content-wrapper.layout-list` dengan garis waktu vertikal (`01`, `02`, …) dan lencana tanggal/bulan besar (`CraftEventListItem.jsx`).
+3. **Kunjungi (`/kunjungi` — acuan `contact-us-1.html`, Keputusan K4)**:
+   - Hero gelap parallax (`is-visit-hero`) dengan tombol `Buka rute` dan `Tanya barista`.
+   - Blok informasi terstruktur bergaya `contact-us-1.html`: tabel `Jam Buka` (`10.00 – 22.00 WIB`), garis pemisah, blok `01 / Alamat`, `03 / Reservasi & Rombongan`, foto suasana lokal `/images/himar-visit-cafe.jpg` (`Fig. 02 — Ruang Duduk Himar`), peta tertanam Google Maps (`craft-map-frame`), dan CTA penutup. Formulir kontak, shortcode, dan ikon sosial bawaan template dibuang.
+4. **Status Plugin & Audit**:
+   - Seluruh plugin asli (`themegoods-parallax` / `jarallax`, `jquery.smoove`) tetap berjalan tanpa diganti padanan React.
+   - `0` referensi URL eksternal `unsplash`, `upload/`, maupun `Lorem` tersisa di seluruh `frontend/src/`.
