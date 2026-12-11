@@ -1,0 +1,1251 @@
+/* ==========================================================================
+   Craft Home Page Blocks (PRD Section 5.2 — home-3.html + blog-list.html)
+   Scoped strictly inside .craft-scope so /admin/* is never affected.
+   ========================================================================== */
+
+.craft-scope .craft-home-container {
+  max-width: 1170px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.craft-scope .craft-script-kicker {
+  display: block;
+  font-family: var(--craft-font-script);
+  font-size: 46px;
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--craft-accent);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.craft-scope .craft-display-heading {
+  font-family: var(--craft-font-display);
+  font-size: clamp(44px, 6vw, 84px);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--craft-black);
+  margin: 0;
+}
+
+.craft-scope .craft-display-heading.is-light {
+  color: var(--craft-white);
+}
+
+.craft-scope .craft-btn-solid,
+.craft-scope .craft-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 24px;
+  font-family: var(--craft-font-display);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  line-height: 1;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-radius: 0;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.craft-scope .craft-btn-solid {
+  background-color: var(--craft-black);
+  color: var(--craft-white);
+  border: 1px solid var(--craft-black);
+}
+
+.craft-scope .craft-btn-solid:hover,
+.craft-scope .craft-btn-solid:focus-visible {
+  background-color: var(--craft-bg);
+  color: var(--craft-black);
+}
+
+.craft-scope .craft-btn-outline {
+  background-color: transparent;
+  color: var(--craft-black);
+  border: 1px solid var(--craft-black);
+}
+
+.craft-scope .craft-btn-outline:hover,
+.craft-scope .craft-btn-outline:focus-visible {
+  background-color: var(--craft-black);
+  color: var(--craft-white);
+}
+
+.craft-scope .craft-btn-outline.is-light {
+  color: var(--craft-white);
+  border-color: var(--craft-white);
+}
+
+.craft-scope .craft-btn-outline.is-light:hover,
+.craft-scope .craft-btn-outline.is-light:focus-visible {
+  background-color: var(--craft-white);
+  color: var(--craft-black);
+}
+
+.craft-scope .craft-inline-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-family: var(--craft-font-display);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--craft-black);
+  border-bottom: 2px solid var(--craft-black);
+  padding-bottom: 4px;
+  transition: color 0.25s ease, border-color 0.25s ease, gap 0.25s ease;
+}
+
+.craft-scope .craft-inline-link:hover,
+.craft-scope .craft-inline-link:focus-visible {
+  color: var(--craft-accent-dark);
+  border-color: var(--craft-accent-dark);
+  gap: 14px;
+}
+
+.craft-scope .craft-inline-link.is-light {
+  color: var(--craft-white);
+  border-color: var(--craft-accent);
+}
+
+.craft-scope .craft-inline-link.is-light:hover,
+.craft-scope .craft-inline-link.is-light:focus-visible {
+  color: var(--craft-accent);
+}
+
+/* ==========================================================================
+   Block 1: Hero Parallax Slider (craftcoffee-slider-parallax)
+   ========================================================================== */
+
+.craft-scope .craft-hero-slider.slider-parallax-wrapper {
+  height: min(860px, 100svh);
+  min-height: 680px;
+  background-color: #0e0d0b;
+}
+
+.craft-scope .craft-hero-slider .slide .image-container::before {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.78) 0%,
+    rgba(0, 0, 0, 0.56) 55%,
+    rgba(0, 0, 0, 0.38) 100%
+  ) !important;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.craft-scope .craft-hero-slider .slide .image-container > div {
+  height: 100%;
+  width: 100%;
+}
+
+.craft-scope .craft-hero-slider .slide-content {
+  z-index: 3;
+  text-align: left !important;
+  justify-content: flex-start !important;
+  padding-top: 76px;
+  padding-bottom: 48px;
+}
+
+.craft-scope .craft-hero-standard-wrapper {
+  width: 100%;
+  max-width: 1170px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  justify-content: flex-start !important;
+}
+
+.craft-scope .craft-hero-caption.caption {
+  width: min(100%, 690px) !important;
+  margin: 0 !important;
+}
+
+.craft-scope .craft-hero-kicker-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.craft-scope .craft-hero-kicker {
+  font-family: var(--craft-font-display);
+  font-size: 17px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--craft-accent);
+}
+
+.craft-scope .craft-hero-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  background-color: rgba(0, 0, 0, 0.45);
+  font-family: var(--craft-font-body);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--craft-white);
+}
+
+.craft-scope .craft-hero-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background-color: var(--craft-accent);
+}
+
+.craft-scope .craft-hero-heading {
+  font-family: var(--craft-font-display) !important;
+  font-size: clamp(44px, 6.4vw, 78px) !important;
+  line-height: 0.98 !important;
+  letter-spacing: 1px !important;
+  text-transform: uppercase !important;
+  color: var(--craft-white) !important;
+  margin: 0 !important;
+}
+
+.craft-scope .craft-hero-text.text {
+  margin: 18px 0 0 0 !important;
+  max-width: 580px;
+  font-family: var(--craft-font-body);
+  font-size: 16px !important;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.88) !important;
+}
+
+.craft-scope .craft-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 26px;
+}
+
+.craft-scope .craft-hero-slider .slide .craft-hero-actions .button {
+  margin: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 24px;
+  font-family: var(--craft-font-display);
+  font-size: 19px !important;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.craft-scope .craft-hero-slider .slide a.button.craft-hero-btn-solid {
+  background-color: var(--craft-white) !important;
+  color: var(--craft-black) !important;
+  border: 1px solid var(--craft-white) !important;
+}
+
+.craft-scope .craft-hero-slider .slide a.button.craft-hero-btn-solid:hover {
+  background-color: var(--craft-accent) !important;
+  border-color: var(--craft-accent) !important;
+  color: var(--craft-black) !important;
+}
+
+.craft-scope .craft-hero-slider .slide button.button.craft-hero-btn-outline {
+  background-color: transparent !important;
+  color: var(--craft-white) !important;
+  border: 1px solid var(--craft-white) !important;
+}
+
+.craft-scope .craft-hero-slider .slide button.button.craft-hero-btn-outline:hover {
+  background-color: var(--craft-white) !important;
+  color: var(--craft-black) !important;
+}
+
+.craft-scope .craft-hero-facts {
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.craft-scope .craft-hero-fact-label {
+  display: block;
+  font-family: var(--craft-font-body);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.craft-scope .craft-hero-fact-value {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--craft-font-display);
+  font-size: 24px;
+  letter-spacing: 1px;
+  line-height: 1.1;
+  text-transform: uppercase;
+  color: var(--craft-white);
+}
+
+.craft-scope .craft-hero-fact-accent {
+  color: var(--craft-accent);
+}
+
+.craft-scope .craft-hero-subbar {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 20px;
+  font-family: var(--craft-font-body);
+  font-size: 12px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.craft-scope .craft-hero-slider .pagination {
+  z-index: 6;
+  bottom: 22px;
+}
+
+.craft-scope .craft-hero-slider .pagination .item::before {
+  background: var(--craft-white);
+}
+
+/* ==========================================================================
+   Block 2: Ticker Marquee + Our Story / Catatan Kedai
+   ========================================================================== */
+
+.craft-scope .craft-marquee-bar {
+  background-color: var(--craft-black);
+  color: var(--craft-white);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.craft-scope .craft-story-section {
+  padding: 96px 0 88px;
+  background-color: var(--craft-bg);
+}
+
+.craft-scope .craft-story-top-heading {
+  text-align: center;
+  margin-bottom: 56px;
+}
+
+.craft-scope .craft-story-grid {
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: 56px;
+  align-items: center;
+}
+
+.craft-scope .craft-story-media-wrap {
+  position: relative;
+}
+
+.craft-scope .craft-story-media-frame {
+  border: 1px solid var(--craft-black);
+  padding: 12px;
+  background-color: var(--craft-surface);
+}
+
+.craft-scope .craft-story-floating-word {
+  margin-top: -26px;
+  margin-left: 16px;
+  position: relative;
+  z-index: 2;
+  font-family: var(--craft-font-display);
+  font-size: clamp(38px, 5vw, 66px);
+  line-height: 0.92;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--craft-black);
+  background-color: var(--craft-bg);
+  display: inline-block;
+  padding: 8px 18px 4px;
+  border: 1px solid var(--craft-black);
+}
+
+.craft-scope .craft-story-copy {
+  position: relative;
+}
+
+.craft-scope .craft-story-divider {
+  width: 64px;
+  height: 3px;
+  background-color: var(--craft-black);
+  margin-bottom: 24px;
+}
+
+.craft-scope .craft-story-manifesto {
+  font-family: var(--craft-font-body);
+  font-size: clamp(18px, 2.1vw, 23px);
+  line-height: 1.72;
+  color: var(--craft-black);
+  padding: 0;
+  margin: 0;
+}
+
+.craft-scope .craft-story-manifesto em {
+  font-style: italic;
+  font-weight: 700;
+  color: #6f4e2a;
+}
+
+.craft-scope .craft-story-address {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--craft-border-soft);
+  font-family: var(--craft-font-body);
+  font-size: 14px;
+  line-height: 1.7;
+  letter-spacing: 0.6px;
+  color: var(--craft-ink-soft);
+}
+
+/* ==========================================================================
+   Block 3: Parallax Banner ("Tasty Menus" -> Pilihan Utama Barista)
+   ========================================================================== */
+
+.craft-scope .craft-parallax-banner {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--craft-charcoal);
+  background-image: url('/images/himar-hero-brew.jpg');
+  background-position: center;
+  background-size: cover;
+  padding: 108px 0;
+  text-align: center;
+  color: var(--craft-white);
+}
+
+.craft-scope .craft-parallax-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.66);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.craft-scope .craft-parallax-content {
+  position: relative;
+  z-index: 2;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.craft-scope .craft-parallax-desc {
+  margin: 20px auto 30px;
+  max-width: 640px;
+  font-family: var(--craft-font-body);
+  font-size: 16px;
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.88);
+  padding: 0;
+}
+
+/* ==========================================================================
+   Block 4: Signature Coffee Cards (craftcoffee-service-grid)
+   ========================================================================== */
+
+.craft-scope .craft-signature-section {
+  padding: 76px 0 88px;
+  background-color: var(--craft-bg);
+}
+
+.craft-scope .craft-signature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.craft-scope .craft-signature-card.service-grid-wrapper {
+  float: none !important;
+  width: 100% !important;
+  min-height: 410px;
+  margin: 0 !important;
+  background-color: var(--craft-charcoal);
+  color: var(--craft-white);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.craft-scope .craft-signature-card.service-grid-wrapper:hover,
+.craft-scope .craft-signature-card.service-grid-wrapper:focus-visible {
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.2);
+}
+
+.craft-scope .craft-signature-card .inner-wrap {
+  height: 100%;
+  padding: 18px;
+  box-sizing: border-box;
+}
+
+.craft-scope .craft-signature-card .inner-wrap-border {
+  height: 100%;
+  min-height: 374px;
+  border: 1px solid rgba(199, 161, 122, 0.48);
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: border-color 0.3s ease;
+}
+
+.craft-scope .craft-signature-card:hover .inner-wrap-border {
+  border-color: var(--craft-accent);
+}
+
+.craft-scope .craft-signature-overflow {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  gap: 20px;
+}
+
+.craft-scope .craft-signature-header {
+  transition: transform 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Override home-3 custom-css rule `img { max-width: 45px !important }` on e6db2d6 so 92px framed thumbnail stays crisp */
+.craft-scope .craft-signature-thumb {
+  width: 92px;
+  height: 92px;
+  margin: 0 auto 18px;
+  border: 1px solid rgba(199, 161, 122, 0.55);
+  background-color: var(--craft-bg-subtle);
+  overflow: hidden;
+}
+
+.craft-scope .craft-signature-thumb img {
+  max-width: 100% !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+}
+
+.craft-scope .craft-signature-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  background-color: rgba(199, 161, 122, 0.16);
+  border: 1px solid rgba(199, 161, 122, 0.45);
+  font-family: var(--craft-font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--craft-accent);
+}
+
+.craft-scope .craft-signature-title {
+  margin-top: 14px !important;
+  font-family: var(--craft-font-display) !important;
+  font-size: 34px !important;
+  line-height: 1.05 !important;
+  letter-spacing: 1px !important;
+  text-transform: uppercase !important;
+  color: var(--craft-white) !important;
+}
+
+.craft-scope .craft-signature-price {
+  margin-top: 8px;
+  padding: 0;
+  font-family: var(--craft-font-display);
+  font-size: 24px;
+  letter-spacing: 1px;
+  color: var(--craft-accent);
+}
+
+.craft-scope .craft-signature-hover {
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  padding-top: 16px;
+  text-align: center;
+}
+
+.craft-scope .craft-signature-desc {
+  font-family: var(--craft-font-body);
+  font-size: 14px;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.8);
+  padding: 0;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.craft-scope .craft-signature-cta {
+  display: inline-block;
+  margin-top: 14px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--craft-accent);
+  font-family: var(--craft-font-display);
+  font-size: 18px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--craft-white);
+  transition: color 0.2s ease;
+}
+
+.craft-scope .craft-signature-card:hover .craft-signature-cta {
+  color: var(--craft-accent);
+}
+
+/* ==========================================================================
+   Block 5: Our Shop Grid (craftcoffee-woocommerce-grid)
+   ========================================================================== */
+
+.craft-scope .craft-shop-section {
+  padding: 88px 0 96px;
+  background-color: var(--craft-bg);
+  border-top: 1px solid var(--craft-border-soft);
+}
+
+.craft-scope .craft-section-head-split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 48px;
+}
+
+.craft-scope .craft-section-head-desc {
+  margin-top: 14px;
+  max-width: 560px;
+  font-family: var(--craft-font-body);
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--craft-ink-soft);
+  padding: 0;
+}
+
+.craft-scope ul.products.craft-shop-products {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 30px;
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none !important;
+}
+
+.craft-scope ul.products.craft-shop-products::before,
+.craft-scope ul.products.craft-shop-products::after {
+  display: none !important;
+}
+
+.craft-scope ul.products.craft-shop-products > li.product.craft-shop-item {
+  float: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+  border: 1px solid var(--craft-black);
+  background-color: var(--craft-surface);
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  transition: transform 0.28s ease, box-shadow 0.28s ease;
+}
+
+.craft-scope ul.products.craft-shop-products > li.product.craft-shop-item:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.1);
+}
+
+.craft-scope .craft-shop-media {
+  position: relative;
+  background-color: var(--craft-bg-subtle);
+  border-bottom: 1px solid var(--craft-black);
+  padding: 28px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.craft-scope .craft-shop-thumb {
+  width: 156px;
+  height: 156px;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  background-color: var(--craft-bg);
+}
+
+.craft-scope .craft-shop-bestseller {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  background-color: var(--craft-black);
+  color: var(--craft-white);
+  padding: 4px 10px;
+  font-family: var(--craft-font-display);
+  font-size: 14px;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+}
+
+.craft-scope .craft-shop-body {
+  padding: 24px 22px 26px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  align-items: center;
+}
+
+.craft-scope .craft-shop-cat {
+  font-family: var(--craft-font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #6f4e2a;
+  padding: 0;
+  margin: 0;
+}
+
+.craft-scope .craft-shop-title-btn {
+  margin-top: 8px;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  cursor: pointer;
+  color: var(--craft-black) !important;
+}
+
+.craft-scope .craft-shop-title-btn h3.woocommerce-loop-product__title {
+  font-family: var(--craft-font-display) !important;
+  font-size: 30px !important;
+  line-height: 1.08 !important;
+  letter-spacing: 0.8px !important;
+  text-transform: uppercase !important;
+  color: var(--craft-black) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transition: color 0.2s ease;
+}
+
+.craft-scope .craft-shop-title-btn:hover h3.woocommerce-loop-product__title {
+  color: #6f4e2a !important;
+}
+
+.craft-scope .craft-shop-price {
+  display: block;
+  margin-top: 8px;
+  font-family: var(--craft-font-display);
+  font-size: 22px;
+  letter-spacing: 1px;
+  color: var(--craft-black) !important;
+}
+
+.craft-scope .craft-shop-desc {
+  margin-top: 10px;
+  font-family: var(--craft-font-body);
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--craft-ink-soft);
+  padding: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.craft-scope .craft-shop-btn {
+  margin-top: auto !important;
+  padding-top: 18px;
+  width: 100%;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 20px !important;
+  padding: 10px 18px !important;
+  background-color: var(--craft-black) !important;
+  color: var(--craft-white) !important;
+  border: 1px solid var(--craft-black) !important;
+  font-family: var(--craft-font-display) !important;
+  font-size: 18px !important;
+  letter-spacing: 2px !important;
+  text-transform: uppercase !important;
+  cursor: pointer;
+}
+
+.craft-scope .craft-shop-btn:hover,
+.craft-scope .craft-shop-btn:focus-visible {
+  background-color: var(--craft-bg) !important;
+  color: var(--craft-black) !important;
+}
+
+/* ==========================================================================
+   Block 6: Dark "History" Block (#1e1d19) — Cara Pesan Tiga Langkah
+   ========================================================================== */
+
+.craft-scope .craft-history-section {
+  background-color: var(--craft-charcoal);
+  color: var(--craft-white);
+  padding: 96px 0;
+}
+
+.craft-scope .craft-history-steps {
+  margin-top: 48px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.craft-scope .craft-history-step {
+  padding: 38px 30px;
+  border-right: 1px solid rgba(255, 255, 255, 0.16);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 26px;
+  transition: background-color 0.25s ease;
+}
+
+.craft-scope .craft-history-step:last-child {
+  border-right: 0;
+}
+
+.craft-scope .craft-history-step:hover {
+  background-color: rgba(255, 255, 255, 0.035);
+}
+
+.craft-scope .craft-history-step-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.craft-scope .craft-history-num {
+  font-family: var(--craft-font-display);
+  font-size: 56px;
+  line-height: 0.9;
+  color: var(--craft-accent);
+}
+
+.craft-scope .craft-history-kicker {
+  font-family: var(--craft-font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.craft-scope .craft-history-step-title {
+  font-family: var(--craft-font-display);
+  font-size: 32px;
+  line-height: 1.08;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--craft-white);
+  margin: 0;
+}
+
+.craft-scope .craft-history-step-body {
+  margin-top: 12px;
+  font-family: var(--craft-font-body);
+  font-size: 15px;
+  line-height: 1.75;
+  color: rgba(255, 255, 255, 0.78);
+  padding: 0;
+}
+
+/* ==========================================================================
+   Block 7: Agenda Himar (blog-list.html layout-list)
+   ========================================================================== */
+
+.craft-scope .craft-agenda-section {
+  padding: 96px 0 88px;
+  background-color: var(--craft-bg);
+}
+
+.craft-scope .craft-event-list {
+  display: grid;
+  gap: 32px;
+}
+
+.craft-scope .craft-event-row.blog-posts-list {
+  float: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+  border: 1px solid var(--craft-black);
+  background-color: var(--craft-surface);
+}
+
+.craft-scope .craft-event-row-inner.post-wrapper {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  border: 0 !important;
+  padding: 0 !important;
+}
+
+.craft-scope .craft-event-media.post-featured-image {
+  float: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+  border-right: 1px solid var(--craft-black);
+}
+
+.craft-scope .craft-event-media-frame {
+  position: relative;
+  height: 100%;
+  min-height: 240px;
+  background-color: var(--craft-bg-subtle);
+}
+
+.craft-scope .craft-event-date-badge.post-featured-date-wrapper {
+  background-color: var(--craft-black);
+  color: var(--craft-white);
+  padding: 14px 14px 12px !important;
+  top: 16px !important;
+  left: 16px !important;
+}
+
+.craft-scope .craft-event-date-badge .post-featured-date {
+  font-family: var(--craft-font-display);
+  font-size: 32px !important;
+  line-height: 0.9 !important;
+  color: var(--craft-white) !important;
+}
+
+.craft-scope .craft-event-date-badge .post-featured-month {
+  font-family: var(--craft-font-display);
+  font-size: 16px;
+  letter-spacing: 2px;
+  color: var(--craft-accent);
+  margin-top: 4px;
+}
+
+.craft-scope .craft-event-content.post-content-wrapper {
+  float: none !important;
+  width: 100% !important;
+  padding: 30px 34px !important;
+  margin: 0 !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background-color: var(--craft-surface);
+}
+
+.craft-scope .craft-event-meta-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.craft-scope .craft-event-status {
+  display: inline-block;
+  padding: 3px 10px;
+  font-family: var(--craft-font-display);
+  font-size: 14px;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+}
+
+.craft-scope .craft-event-status.is-upcoming {
+  background-color: var(--craft-black);
+  color: var(--craft-white);
+}
+
+.craft-scope .craft-event-status.is-past {
+  background-color: var(--craft-bg-subtle);
+  color: var(--craft-ink-soft);
+  border: 1px solid var(--craft-border-soft);
+}
+
+.craft-scope .craft-event-full-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--craft-font-body);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--craft-ink-soft);
+}
+
+.craft-scope .craft-event-title {
+  font-family: var(--craft-font-display) !important;
+  font-size: 36px !important;
+  line-height: 1.08 !important;
+  letter-spacing: 0.8px !important;
+  text-transform: uppercase !important;
+  color: var(--craft-black) !important;
+  margin: 0 !important;
+}
+
+.craft-scope .craft-event-location {
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--craft-font-body);
+  font-size: 13px;
+  font-weight: 500;
+  color: #6f4e2a;
+}
+
+.craft-scope .craft-event-desc {
+  margin-top: 14px !important;
+  font-family: var(--craft-font-body);
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--craft-ink-soft);
+  padding: 0 !important;
+}
+
+.craft-scope .craft-continue-link {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 18px;
+  font-family: var(--craft-font-display);
+  font-size: 18px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--craft-black);
+  text-decoration: none;
+  border-bottom: 1px solid var(--craft-black);
+  padding-bottom: 2px;
+}
+
+.craft-scope .craft-continue-link:hover {
+  color: #6f4e2a;
+  border-color: #6f4e2a;
+}
+
+/* ==========================================================================
+   Block 8: VisitPanel — Craft Info Block (#kunjungi)
+   ========================================================================== */
+
+.craft-scope .craft-visit-panel {
+  padding: 16px 0 96px;
+  background-color: var(--craft-bg);
+}
+
+.craft-scope .craft-visit-box {
+  border: 1px solid var(--craft-black);
+  background-color: var(--craft-surface);
+  padding: 52px 48px;
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 48px;
+  align-items: center;
+}
+
+.craft-scope .craft-visit-title {
+  margin-top: 6px;
+  font-family: var(--craft-font-display);
+  font-size: clamp(38px, 5vw, 62px);
+  line-height: 0.98;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--craft-black);
+}
+
+.craft-scope .craft-visit-desc {
+  margin-top: 16px;
+  max-width: 520px;
+  font-family: var(--craft-font-body);
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--craft-ink-soft);
+  padding: 0;
+}
+
+.craft-scope .craft-visit-meta {
+  border-left: 1px solid var(--craft-black);
+  padding-left: 40px;
+  display: grid;
+  gap: 22px;
+}
+
+.craft-scope .craft-visit-meta-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.craft-scope .craft-visit-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: #6f4e2a;
+}
+
+.craft-scope .craft-visit-meta-title {
+  font-family: var(--craft-font-display);
+  font-size: 22px;
+  line-height: 1.1;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--craft-black);
+  padding: 0;
+  margin: 0;
+}
+
+.craft-scope .craft-visit-meta-sub {
+  margin-top: 4px;
+  font-family: var(--craft-font-body);
+  font-size: 15px;
+  color: var(--craft-ink-soft);
+  padding: 0;
+}
+
+.craft-scope .craft-visit-actions {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* ==========================================================================
+   Responsive Breakpoints (360px, 768px, 1024px, 1280px+)
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+  .craft-scope .craft-story-grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .craft-scope .craft-signature-grid,
+  .craft-scope ul.products.craft-shop-products {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .craft-scope .craft-history-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .craft-scope .craft-history-step {
+    border-right: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 32px 0;
+  }
+
+  .craft-scope .craft-history-step:last-child {
+    border-bottom: 0;
+  }
+
+  .craft-scope .craft-event-row-inner.post-wrapper {
+    grid-template-columns: 260px 1fr;
+  }
+
+  .craft-scope .craft-visit-box {
+    grid-template-columns: 1fr;
+    padding: 38px 32px;
+    gap: 32px;
+  }
+
+  .craft-scope .craft-visit-meta {
+    border-left: 0;
+    border-top: 1px solid var(--craft-black);
+    padding-left: 0;
+    padding-top: 28px;
+  }
+}
+
+@media (max-width: 767px) {
+  .craft-scope .craft-home-container,
+  .craft-scope .craft-hero-standard-wrapper {
+    padding: 0 16px;
+  }
+
+  .craft-scope .craft-script-kicker {
+    font-size: 34px;
+  }
+
+  .craft-scope .craft-hero-slider.slider-parallax-wrapper {
+    height: auto;
+    min-height: 760px;
+  }
+
+  .craft-scope .craft-hero-slider .slide-content {
+    padding-top: 84px;
+    padding-bottom: 56px;
+  }
+
+  .craft-scope .craft-hero-facts {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .craft-scope .craft-hero-actions .button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .craft-scope .craft-story-section,
+  .craft-scope .craft-shop-section,
+  .craft-scope .craft-history-section,
+  .craft-scope .craft-agenda-section {
+    padding: 64px 0;
+  }
+
+  .craft-scope .craft-parallax-banner {
+    padding: 76px 0;
+  }
+
+  .craft-scope .craft-signature-grid,
+  .craft-scope ul.products.craft-shop-products {
+    grid-template-columns: 1fr;
+  }
+
+  .craft-scope .craft-event-row-inner.post-wrapper {
+    grid-template-columns: 1fr;
+  }
+
+  .craft-scope .craft-event-media.post-featured-image {
+    border-right: 0;
+    border-bottom: 1px solid var(--craft-black);
+  }
+
+  .craft-scope .craft-event-content.post-content-wrapper {
+    padding: 24px 20px !important;
+  }
+
+  .craft-scope .craft-visit-box {
+    padding: 28px 20px;
+  }
+
+  .craft-scope .craft-visit-actions .craft-btn-solid,
+  .craft-scope .craft-visit-actions .craft-btn-outline {
+    width: 100%;
+  }
+}

@@ -145,7 +145,7 @@ export function EditorialMarquee({ items = defaultMarqueeItems, tone = 'dark', c
         <span key={`${text}-${idx}`} className="inline-flex items-center gap-8 whitespace-nowrap">
           <span className="text-[0.66rem] font-bold uppercase tracking-[0.24em]">{text}</span>
           <span
-            className={`text-[0.55rem] ${isDark ? 'text-[#e08b65]' : 'text-[#b5451d]'}`}
+            className={`text-[0.55rem] ${isDark ? 'text-[#c7a17a]' : 'text-black'}`}
             aria-hidden="true"
           >
             ◆
@@ -159,8 +159,8 @@ export function EditorialMarquee({ items = defaultMarqueeItems, tone = 'dark', c
     <div
       className={`marquee-shell overflow-hidden border-y py-3.5 ${
         isDark
-          ? 'border-[#f3ece0]/15 bg-[#1a110c] text-[#f3ece0]/78'
-          : 'border-[#d3c3ad] bg-[#e6dac6] text-[#1a110c]/80'
+          ? 'border-white/15 bg-black text-white/85'
+          : 'border-black/20 bg-[#f3ecde] text-black'
       } ${className}`}
     >
       <div className="marquee-track">

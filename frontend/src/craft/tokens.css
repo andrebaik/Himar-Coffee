@@ -3,6 +3,7 @@
    Extracted directly from Craft css/style.css & custom-css.min.css.
    Scoped strictly to body.theme-craftcoffee / .craft-scope so /admin/* is untouched.
    ========================================================================== */
+@import "./home.css";
 
 @font-face {
   font-family: 'bebas_neuebold';

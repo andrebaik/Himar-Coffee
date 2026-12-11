@@ -38,28 +38,18 @@ Perintah: `npm run build` (`vite v6.4.5`)
 
 ---
 
-## 2. Inventaris Foto Unsplash di Kode Awal (Keputusan K9 & Bagian 8)
+## 2. Inventaris Foto Unsplash Lokal & Lisensi (Keputusan K9 & Bagian 8)
 
-Empat URL Unsplash yang dirujuk langsung di `frontend/src/` pada kondisi awal (akan diunduh ke `frontend/public/images/` dan dirujuk secara lokal):
+Seluruh 4 URL Unsplash yang dirujuk di `frontend/src/` telah diunduh dan disimpan secara lokal di `frontend/public/images/`:
 
-1. `frontend/src/pages/Home.jsx` (baris 19)
-   - URL sumber: `https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1800&q=85`
-   - Halaman Unsplash: `https://unsplash.com/photos/photo-1495474472287-4d71bcdd2085`
-   - Lisensi: [Unsplash License](https://unsplash.com/license) (gratis untuk penggunaan komersial & non-komersial tanpa kewajiban atribusi; dilarang menjual ulang foto tanpa modifikasi).
-2. `frontend/src/pages/Home.jsx` (baris 22)
-   - URL sumber: `https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=1400&q=85`
-   - Halaman Unsplash: `https://unsplash.com/photos/photo-1511920170033-f8396924c348`
-   - Lisensi: [Unsplash License](https://unsplash.com/license).
-3. `frontend/src/pages/Home.jsx` (baris 23)
-   - URL sumber: `https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=1400&q=85`
-   - Halaman Unsplash: `https://unsplash.com/photos/photo-1447933601403-0c6688de566e`
-   - Lisensi: [Unsplash License](https://unsplash.com/license).
-4. `frontend/src/pages/Visit.jsx` (baris 12)
-   - URL sumber: `https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=1400&q=85`
-   - Halaman Unsplash: `https://unsplash.com/photos/photo-1445116572660-236099ec97a0`
-   - Lisensi: [Unsplash License](https://unsplash.com/license).
+| No | File Lokal | Ukuran | Sumber Asli Unsplash | Halaman Lisensi | Pemakaian |
+| --- | --- | ---: | --- | --- | --- |
+| 1 | `/images/himar-hero-brew.jpg` | 232.943 B | `https://unsplash.com/photos/photo-1495474472287-4d71bcdd2085` | [Unsplash License](https://unsplash.com/license) | Slide 1 Hero & Banner Parallax Beranda (`HomeHeroSlider.jsx`, `home.css`) |
+| 2 | `/images/himar-editorial-1.jpg` | 525.249 B | `https://unsplash.com/photos/photo-1511920170033-f8396924c348` | [Unsplash License](https://unsplash.com/license) | Slide 2 Hero Beranda (`HomeHeroSlider.jsx`) |
+| 3 | `/images/himar-editorial-2.jpg` | 392.839 B | `https://unsplash.com/photos/photo-1447933601403-0c6688de566e` | [Unsplash License](https://unsplash.com/license) | Blok 2 Catatan Kedai Beranda (`Home.jsx`) |
+| 4 | `/images/himar-visit-cafe.jpg` | 250.063 B | `https://unsplash.com/photos/photo-1445116572660-236099ec97a0` | [Unsplash License](https://unsplash.com/license) | Disiapkan untuk Halaman Kunjungi pada Fase 3 (`Visit.jsx`) |
 
-*(Catatan fotografer dan path file lokal masing-masing akan dilengkapi saat pengunduhan dilakukan).*
+Ketentuan [Unsplash License](https://unsplash.com/license): mengizinkan pengunduhan, modifikasi, dan pemakaian gratis untuk keperluan komersial maupun non-komersial tanpa kewajiban atribusi (tidak boleh dijual ulang sebagai stok foto mentah).
 
 ---
 
@@ -98,3 +88,21 @@ File zip `craft-coffee-shop-cafe-restaurant-html-2023-11-27-04-51-15-utc.zip` te
    - Bundle aplikasi: `index.html` (`0,97 kB`), CSS (`80,08 kB` / gzip `15,02 kB`), JS (`560,63 kB` / gzip `158,40 kB`).
    - Total `frontend/dist/` (termasuk `public/craft/` dan `public/logo/`): `5.409.756 bytes` (`5,41 MB` / `5,16 MiB`).
    - Catatan commit: bekerja secara lokal di branch `feat/tema-craft` tanpa `git push` ke remote publik sesuai arahan pemilik.
+
+### 4.2 Fase 2 — Beranda (`home-3.html`)
+
+1. **Urutan 8 Blok Beranda (PRD Bagian 5.2, Keputusan K2 & K3)**:
+   - **Blok 1 (`craftcoffee-slider-parallax`)**: `HomeHeroSlider.jsx` dibungkus `React.memo` dengan `key` tetap agar mutasi DOM `TweenMax` tidak berbenturan dengan re-render React; `data-autoplay="5000"`, `data-pagination="1"`, `data-navigation="0"`, 2 slide dari konten asli `Home.jsx` dan foto lokal `/images/himar-hero-brew.jpg` & `/images/himar-editorial-1.jpg` (`loading="eager"`).
+   - **Blok 2 (Our Story + About Us)**: Pita teks berjalan (`EditorialMarquee`) + seksi `Catatan Kedai` bergaya `home-3.html` dengan teks dekoratif parallax `scrollme`, foto lokal `/images/himar-editorial-2.jpg`, alamat kedai, dan manifesto *The Lost Sheep* & *Merry Gloss*.
+   - **Blok 3 (Banner Parallax "Tasty Menus")**: Seksi `themegoods-parallax` (`jarallax`, `speed: 0.8`) menampilkan `Pilihan Utama Barista`, `Dua gelas yang jadi wajah Himar.`, keterangan hitungan `2×` delivery, dan tombol `Buka seluruh katalog`.
+   - **Blok 4 (`craftcoffee-service-grid` — Menu Kategori `"Signature Coffee"` dari API)**: Menggantikan daftar 5 kategori statis sesuai Keputusan K3. Menggunakan slot foto berbingkai `92×92 px` via `ImageWithFallback` (agar foto Supabase Storage resolusi kecil 67–237 px tidak pecah dan fallback ke blok warna krem `#f3ecde` bila tanpa foto), klik kartu membuka `MenuDetailModal`, serta menampilkan `ErrorMessage`/`EmptyState` bila API gagal atau kosong.
+   - **Blok 5 (`craftcoffee-woocommerce-grid` — Favorit & Terlaris)**: Menampilkan hingga 6 menu terlaris/unggulan non-signature (tanpa mengulang menu `Signature Coffee`), slot produk `156×156 px` di atas pedestal krem `#f3ecde`, badge `Terlaris`, dan pembuka `MenuDetailModal`.
+   - **Blok 6 (Blok Gelap "History" `#1e1d19`)**: Tiga langkah pemesanan (`01 Katalog Digital`, `02 Midtrans Instan`, `03 Pickup & Himar Delivery`).
+   - **Blok 7 (Agenda Himar — gaya `blog-list.html`)**: Daftar event mendatang memakai struktur `.blog-post-content-wrapper.layout-list` (`CraftEventListItem.jsx`) lengkap dengan lencana tanggal/bulan besar, `ImageWithFallback` (blok krem bila tanpa poster), dan `ErrorMessage`/`EmptyState`.
+   - **Blok 8 (`VisitPanel`)**: Blok info kunjungan di `#kunjungi` bergaya Craft krem-hitam-karamel dengan seluruh teks dan tombol WhatsApp/Kunjungi asli.
+2. **Status Plugin**:
+   - Seluruh plugin asli (`craftcoffee-slider-parallax` + `TweenMax`, `craftcoffee-service-grid`, `jarallax`, `jquery.parallax-scroll`, `jquery.smoove`) tetap dipakai tanpa diganti padanan React.
+3. **Ukuran `frontend/dist/` Setelah Fase 2**:
+   - Build berhasil (`vite v6.4.5`, `2,66 detik`), tanpa peringatan baru.
+   - Bundle aplikasi: `index.html` (`0,97 kB`), CSS (`98,28 kB` / gzip `17,38 kB`), JS (`560,32 kB` / gzip `158,89 kB`).
+   - Total `frontend/dist/` (termasuk 4 foto Unsplash lokal `1,40 MB` di `public/images/`): `6.828.742 bytes` (`6,83 MB` / `6,51 MiB`).
