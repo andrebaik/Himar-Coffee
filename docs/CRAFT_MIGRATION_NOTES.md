@@ -121,3 +121,14 @@ File zip `craft-coffee-shop-cafe-restaurant-html-2023-11-27-04-51-15-utc.zip` te
 4. **Status Plugin & Audit**:
    - Seluruh plugin asli (`themegoods-parallax` / `jarallax`, `jquery.smoove`) tetap berjalan tanpa diganti padanan React.
    - `0` referensi URL eksternal `unsplash`, `upload/`, maupun `Lorem` tersisa di seluruh `frontend/src/`.
+
+### 4.4 Fase 4 — Alur Pesan (Keranjang, Checkout, Status Order, 404, Chat)
+
+1. **Penerapan Token Visual Craft (PRD Bagian 5.6)**:
+   - Seluruh komponen alur pesan & halaman tanpa padanan template (`CartDrawer.jsx`, `MenuDetailModal.jsx`, `Checkout.jsx`, `OrderStatus.jsx`, `NotFound.jsx`, `ChatWidget.jsx`, `MessageBubble.jsx`, dan `Toaster` di `main.jsx`) dikonversi ke token Craft: latar krem `#fffbf2` / `#f3ecde`, aksen hitam `#000000` / arang `#1e1d19` / karamel `#c7a17a`, sudut tajam `0px`, garis batas hitam tegas, serta tipografi `bebas_neuebold`, `arkipelagoregular`, dan `Roboto`.
+   - Seluruh logika bisnis, validasi formulir, hitungan ganda `2×` menu `Signature Coffee` untuk minimum `Himar Delivery`, syarat `Order Luar Kota` (3 lusin / 36 item), tombol `+12 (1 lusin)` / `Set 3 Lusin (36)`, fallback WhatsApp, integrasi Midtrans Snap (`window.snap.pay`), serta polling otomatis status order (`POLL_INTERVAL_MS` & `FULFILLMENT_POLL_MS`) dipertahankan tanpa perubahan perilaku.
+   - Seluruh overlay tetap dibungkus `.craft-ui-layer` agar aturan global tag `button`/`p`/`input` dari CSS Craft tidak merusak tampilan maupun interaksi.
+2. **Ukuran `frontend/dist/` Setelah Fase 4**:
+   - Build berhasil (`vite v6.4.5`, `2,63 detik`), tanpa peringatan baru.
+   - Bundle aplikasi: `index.html` (`0,97 kB`), CSS (`108,46 kB` / gzip `18,43 kB`), JS (`556,02 kB` / gzip `158,09 kB`).
+   - Total `frontend/dist/`: `6.834.615 bytes` (`6,83 MB`).
