@@ -1,0 +1,703 @@
+/* ==========================================================================
+   Craft Design Tokens & Scoped Theme Rules (PRD Section 6 & 7.2)
+   Extracted directly from Craft css/style.css & custom-css.min.css.
+   Scoped strictly to body.theme-craftcoffee / .craft-scope so /admin/* is untouched.
+   ========================================================================== */
+
+@font-face {
+  font-family: 'bebas_neuebold';
+  src: url('/craft/fonts/bebasneue-bold-webfont.woff') format('woff');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'arkipelagoregular';
+  src:
+    url('/craft/fonts/arkipelago-webfont.woff2') format('woff2'),
+    url('/craft/fonts/arkipelago-webfont.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+body.theme-craftcoffee,
+.craft-scope {
+  /* Palette tokens from Craft css/style.css (lines 9306, 9321, 9637, 10066, 10178) & custom-css.min.css */
+  --craft-bg: #fffbf2;
+  --craft-bg-subtle: #f3ecde;
+  --craft-surface: #ffffff;
+  --craft-black: #000000;
+  --craft-charcoal: #1e1d19;
+  --craft-dark: #111111;
+  --craft-white: #ffffff;
+  --craft-accent: #c7a17a;
+  --craft-accent-dark: #a67f56;
+  --craft-muted: #54595f;
+  --craft-ink-soft: #444444;
+  --craft-border: #000000;
+  --craft-border-soft: rgba(0, 0, 0, 0.16);
+  --craft-border-light: rgba(255, 255, 255, 0.4);
+  --craft-danger: #d22226;
+
+  /* Typography tokens from Craft css/style.css (lines 9192, 9199, 9229, 9263, 10022) */
+  --craft-font-display: 'bebas_neuebold', 'Oswald', Impact, sans-serif;
+  --craft-font-script: 'arkipelagoregular', Georgia, serif;
+  --craft-font-body: 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+  --craft-font-subnav: 'Oswald', 'bebas_neuebold', sans-serif;
+
+  /* Remap legacy public variables ONLY while theme-craftcoffee is active (K7: cream & black replace terracotta & espresso) */
+  --paper: #fffbf2;
+  --paper-deep: #f3ecde;
+  --surface: #ffffff;
+  --ink: #000000;
+  --ink-soft: #444444;
+  --accent: #000000;
+  --accent-dark: #1e1d19;
+  --community: #8b6843;
+  --line: rgba(0, 0, 0, 0.2);
+  --focus: #c7a17a;
+}
+
+body.theme-craftcoffee {
+  background-color: var(--craft-bg);
+  color: var(--craft-black);
+  font-family: var(--craft-font-body);
+}
+
+.craft-scope {
+  min-height: 100vh;
+  background-color: var(--craft-bg);
+  color: var(--craft-black);
+}
+
+/* Ensure floated #wrapper and #footer-wrapper stack cleanly without layout collapse */
+.craft-scope #perspective::after,
+.craft-scope #wrapper::after,
+.craft-scope #footer-wrapper::after {
+  content: '';
+  display: table;
+  clear: both;
+}
+
+.craft-scope #wrapper {
+  background-color: var(--craft-bg);
+  float: none;
+}
+
+.craft-scope #wrapper:not(.transparent) {
+  padding-top: 84px !important;
+}
+
+@media (max-width: 1024px) {
+  .craft-scope #wrapper:not(.transparent) {
+    padding-top: 74px !important;
+  }
+}
+
+.craft-scope #footer-wrapper {
+  float: none;
+  clear: both;
+}
+
+/* Temporary hero clearance ONLY for non-Elementor top dark sections before Phase 2 full-bleed slider */
+.craft-scope #wrapper.hasbg.transparent main > div > section:first-child:not(.elementor-section) {
+  padding-top: 96px;
+}
+
+/* ==========================================================================
+   Craft Header (Navbar) — leftalign + menu-transparent + fixedmenu (PRD 5.1 & 7.5)
+   ========================================================================== */
+
+.craft-scope .craft-header-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 30;
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    transform 0.28s ease-out,
+    opacity 0.28s ease-out,
+    box-shadow 0.3s ease;
+}
+
+.craft-scope #elementor-header.craft-header-bar {
+  opacity: 1;
+}
+
+/* Transparent state over dark hero */
+.craft-scope #elementor-header.craft-header-bar.is-transparent {
+  background-color: transparent;
+  border-bottom: 1px solid var(--craft-border-light);
+}
+
+/* Solid top state on pages without dark top hero (matches blog-list.html 5e2123d) */
+.craft-scope #elementor-header.craft-header-bar.is-solid-top {
+  background-color: var(--craft-bg);
+  border-bottom: 1px solid var(--craft-black);
+}
+
+.craft-scope #elementor-header.craft-header-bar.is-hidden-on-scroll {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-100%);
+}
+
+/* Sticky header that slides in on scroll >= 100px (matches style.css #elementor-sticky-header) */
+.craft-scope #elementor-sticky-header.craft-header-bar {
+  background-color: var(--craft-bg);
+  border-bottom: 1px solid var(--craft-black);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, -140px, 0);
+}
+
+.craft-scope #elementor-sticky-header.craft-header-bar.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0);
+  z-index: 31;
+}
+
+.craft-scope .craft-header-inner {
+  max-width: 1170px;
+  margin: 0 auto;
+  padding: 0 24px;
+  min-height: 84px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Left navigation links — authentic Craft bebas_neuebold 20px uppercase with animated underline */
+.craft-scope .craft-nav-left .themegoods-navigation-wrapper .nav {
+  display: flex;
+  align-items: center;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 26px;
+}
+
+.craft-scope .craft-nav-left .themegoods-navigation-wrapper .nav > li {
+  margin: 0;
+  padding: 0;
+  position: relative;
+}
+
+.craft-scope .craft-nav-left .themegoods-navigation-wrapper .nav > li > a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 0;
+  font-family: var(--craft-font-display);
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 1.2px;
+  line-height: 1.4;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: color 0.25s ease;
+}
+
+.craft-scope .craft-nav-left .themegoods-navigation-wrapper .nav > li > a::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 4px;
+  width: 100%;
+  height: 2px;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.28s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.craft-scope .craft-nav-left .themegoods-navigation-wrapper .nav > li > a:hover::before,
+.craft-scope .craft-nav-left .themegoods-navigation-wrapper .nav > li > a:focus-visible::before,
+.craft-scope .craft-nav-left .themegoods-navigation-wrapper .nav > li.current-menu-item > a::before {
+  transform: scaleX(1);
+}
+
+/* Colors on transparent dark hero vs solid cream header */
+.craft-scope .craft-header-bar.is-transparent .craft-nav-left .nav > li > a {
+  color: var(--craft-white);
+}
+
+.craft-scope .craft-header-bar.is-transparent .craft-nav-left .nav > li > a::before {
+  background-color: var(--craft-white);
+}
+
+.craft-scope .craft-header-bar.is-transparent .craft-nav-left .nav > li.current-menu-item > a {
+  color: var(--craft-accent);
+}
+
+.craft-scope .craft-header-bar.is-transparent .craft-nav-left .nav > li.current-menu-item > a::before {
+  background-color: var(--craft-accent);
+}
+
+.craft-scope .craft-header-bar.is-solid-cream .craft-nav-left .nav > li > a {
+  color: var(--craft-black);
+}
+
+.craft-scope .craft-header-bar.is-solid-cream .craft-nav-left .nav > li > a::before {
+  background-color: var(--craft-black);
+}
+
+.craft-scope .craft-header-bar.is-solid-cream .craft-nav-left .nav > li.current-menu-item > a {
+  color: var(--craft-black);
+}
+
+/* Center logo — medallion style matching Craft home-3 & blog-list */
+.craft-scope .craft-logo-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.craft-scope .craft-logo-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  padding: 6px 10px;
+  transition: transform 0.28s ease;
+}
+
+.craft-scope .craft-logo-link:hover {
+  transform: translateY(-1px);
+}
+
+.craft-scope .craft-logo-img {
+  height: 62px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+  transition: filter 0.25s ease, height 0.25s ease;
+}
+
+/* Ensure high contrast (WCAG AAA) of light cream Himar logo on cream sticky/solid header */
+.craft-scope .craft-header-bar.is-solid-cream .craft-logo-img {
+  filter: brightness(0);
+}
+
+/* Right actions — Pesanan button + Mobile menu trigger */
+.craft-scope .craft-actions-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.craft-scope .craft-order-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 20px;
+  font-family: var(--craft-font-display);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  line-height: 1;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 0;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.craft-scope .craft-header-bar.is-transparent .craft-order-btn {
+  background-color: transparent;
+  color: var(--craft-white);
+  border: 1px solid var(--craft-white);
+}
+
+.craft-scope .craft-header-bar.is-transparent .craft-order-btn:hover,
+.craft-scope .craft-header-bar.is-transparent .craft-order-btn:focus-visible {
+  background-color: var(--craft-white);
+  color: var(--craft-black);
+}
+
+.craft-scope .craft-header-bar.is-solid-cream .craft-order-btn {
+  background-color: var(--craft-black);
+  color: var(--craft-white);
+  border: 1px solid var(--craft-black);
+}
+
+.craft-scope .craft-header-bar.is-solid-cream .craft-order-btn:hover,
+.craft-scope .craft-header-bar.is-solid-cream .craft-order-btn:focus-visible {
+  background-color: var(--craft-bg);
+  color: var(--craft-black);
+}
+
+.craft-scope .craft-order-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  background-color: var(--craft-accent);
+  color: var(--craft-black);
+  font-family: var(--craft-font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.craft-scope .craft-mobile-trigger {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid currentColor;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.craft-scope .craft-header-bar.is-transparent .craft-mobile-trigger {
+  color: var(--craft-white);
+  border-color: rgba(255, 255, 255, 0.65);
+}
+
+.craft-scope .craft-header-bar.is-transparent .craft-mobile-trigger:hover {
+  background-color: var(--craft-white);
+  color: var(--craft-black);
+}
+
+.craft-scope .craft-header-bar.is-solid-cream .craft-mobile-trigger {
+  color: var(--craft-black);
+  border-color: var(--craft-black);
+}
+
+.craft-scope .craft-header-bar.is-solid-cream .craft-mobile-trigger:hover {
+  background-color: var(--craft-black);
+  color: var(--craft-white);
+}
+
+/* Mobile drawer (#mobile_main_menu inside .mobile-menu-wrapper) */
+.craft-scope .mobile-menu-wrapper {
+  z-index: 100;
+  background-color: var(--craft-bg);
+  border-right: 1px solid var(--craft-black);
+  max-width: 86vw;
+}
+
+.craft-scope #btn-close-mobile-menu.open {
+  background-color: rgba(0, 0, 0, 0.55);
+  z-index: 99;
+}
+
+.craft-scope .craft-mobile-close-btn {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--craft-black);
+  color: var(--craft-white);
+  border: 1px solid var(--craft-black);
+  cursor: pointer;
+  padding: 0;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.craft-scope .craft-mobile-close-btn:hover,
+.craft-scope .craft-mobile-close-btn:focus-visible {
+  background-color: var(--craft-bg);
+  color: var(--craft-black);
+}
+
+.craft-scope #mobile_main_menu.mobile-main-nav li {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.craft-scope #mobile_main_menu.mobile-main-nav li a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+  font-family: var(--craft-font-display);
+  font-size: 28px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--craft-black);
+  text-decoration: none;
+  transition: color 0.2s ease, padding-left 0.2s ease;
+}
+
+.craft-scope #mobile_main_menu.mobile-main-nav li a:hover,
+.craft-scope #mobile_main_menu.mobile-main-nav li.current-menu-item a {
+  color: var(--craft-accent-dark);
+  padding-left: 6px;
+}
+
+/* ==========================================================================
+   Craft Footer (#footer-wrapper) — matches home-3.html 3725 (#1e1d19 + #000000)
+   ========================================================================== */
+
+.craft-scope #footer-wrapper .craft-footer-story {
+  background-color: var(--craft-charcoal);
+  color: var(--craft-white);
+  padding: 72px 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.craft-scope #footer-wrapper .craft-footer-inner {
+  max-width: 1170px;
+  margin: 0 auto;
+}
+
+.craft-scope #footer-wrapper .craft-footer-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 0.8fr 0.85fr;
+  gap: 48px;
+  align-items: start;
+}
+
+.craft-scope #footer-wrapper .craft-footer-brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  text-decoration: none;
+  color: var(--craft-white);
+}
+
+.craft-scope #footer-wrapper .craft-footer-brand-logo {
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.craft-scope #footer-wrapper .craft-footer-brand-title {
+  font-family: var(--craft-font-display);
+  font-size: 36px;
+  line-height: 1;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--craft-white);
+  margin: 0;
+  padding: 0;
+}
+
+.craft-scope #footer-wrapper .craft-footer-brand-sub {
+  font-family: var(--craft-font-body);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--craft-accent);
+  margin-top: 8px;
+  padding: 0;
+}
+
+.craft-scope #footer-wrapper .craft-footer-desc {
+  margin-top: 22px;
+  max-width: 400px;
+  font-family: var(--craft-font-body);
+  font-size: 15px;
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.78);
+  padding: 0;
+}
+
+.craft-scope #footer-wrapper .craft-footer-heading {
+  font-family: var(--craft-font-display);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--craft-accent);
+  margin: 0 0 22px 0;
+}
+
+.craft-scope #footer-wrapper .craft-footer-links {
+  display: grid;
+  gap: 12px;
+}
+
+.craft-scope #footer-wrapper .craft-footer-links a,
+.craft-scope #footer-wrapper .craft-footer-contact a,
+.craft-scope #footer-wrapper .craft-footer-contact p {
+  font-family: var(--craft-font-body);
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--craft-white);
+  text-decoration: none;
+  padding: 0;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.craft-scope #footer-wrapper .craft-footer-links a:hover,
+.craft-scope #footer-wrapper .craft-footer-contact a:hover {
+  color: var(--craft-accent);
+}
+
+.craft-scope #footer-wrapper .craft-footer-wa {
+  display: inline-block;
+  width: fit-content;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+  padding-bottom: 2px !important;
+}
+
+.craft-scope #footer-wrapper .craft-footer-wa:hover {
+  border-bottom-color: var(--craft-accent);
+}
+
+.craft-scope #footer-wrapper .craft-footer-admin-link {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 12px !important;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55) !important;
+}
+
+.craft-scope #footer-wrapper .craft-footer-admin-link:hover {
+  color: var(--craft-white) !important;
+}
+
+.craft-scope #footer-wrapper .craft-footer-bottom {
+  background-color: var(--craft-black);
+  border-top: 1px solid var(--craft-border-light);
+  padding: 26px 24px;
+}
+
+.craft-scope #footer-wrapper .craft-footer-bottom-inner {
+  max-width: 1170px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.craft-scope #footer-wrapper .craft-footer-bottom p {
+  font-family: var(--craft-font-display);
+  font-size: 18px;
+  letter-spacing: 2px;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--craft-white);
+  padding: 0;
+  margin: 0;
+}
+
+/* Loftloader first-visit splash (PRD 7.3: max 3s, first visit only) */
+#loftloader-wrapper.craft-loftloader {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background-color: #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+
+body.loaded #loftloader-wrapper.craft-loftloader,
+#loftloader-wrapper.craft-loftloader.is-dismissed {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Responsive rules for 360px, 768px, 1024px, 1280px+ (PRD Section 9 & 11) */
+@media (max-width: 1024px) {
+  .craft-scope .craft-header-inner {
+    grid-template-columns: auto 1fr;
+    min-height: 74px;
+    padding: 0 16px;
+  }
+
+  .craft-scope .craft-nav-left {
+    display: none;
+  }
+
+  .craft-scope .craft-logo-center {
+    justify-content: flex-start;
+  }
+
+  .craft-scope .craft-logo-img {
+    height: 52px;
+  }
+
+  .craft-scope .craft-mobile-trigger {
+    display: inline-flex;
+  }
+
+  .craft-scope #footer-wrapper .craft-footer-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 36px;
+  }
+}
+
+@media (max-width: 767px) {
+  .craft-scope .craft-order-btn {
+    padding: 8px 12px;
+    font-size: 16px;
+    letter-spacing: 1.2px;
+  }
+
+  .craft-scope .mobile-menu-wrapper {
+    width: 320px;
+    padding: 76px 32px 40px;
+  }
+
+  .craft-scope #footer-wrapper .craft-footer-story {
+    padding: 52px 18px;
+  }
+
+  .craft-scope #footer-wrapper .craft-footer-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .craft-scope #footer-wrapper .craft-footer-bottom-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* Reduced motion compliance (PRD Section 6 & 11.5) */
+@media (prefers-reduced-motion: reduce) {
+  .craft-scope .init-smoove,
+  .craft-scope .smoove,
+  .craft-scope .elementor-invisible,
+  .craft-scope [data-parallax] {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .craft-scope .craft-header-bar,
+  #loftloader-wrapper.craft-loftloader {
+    transition: none !important;
+  }
+}

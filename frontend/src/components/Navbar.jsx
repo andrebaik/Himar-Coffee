@@ -2,163 +2,214 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, ShoppingBag, X } from 'lucide-react';
 import { useCart } from '../features/cart/CartContext.jsx';
-import { usePresence } from './Motion.jsx';
 
-const navLinks = [
+export const PUBLIC_NAV_LINKS = [
   { name: 'Beranda', path: '/' },
   { name: 'Menu', path: '/menu' },
   { name: 'Event', path: '/events' },
   { name: 'Kunjungi', path: '/kunjungi' },
 ];
 
-export default function Navbar() {
+export function CraftMobileMenu({ isOpen, onClose }) {
   const location = useLocation();
-  const { totalQuantity, setIsOpen } = useCart();
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
-  const { shouldRender: shouldRenderMenu, isEntered: isMenuEntered } = usePresence(isMenuOpen, 320);
-
-  useEffect(() => {
-    const onScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  useEffect(() => {
-    const closeOnEscape = (event) => {
-      if (event.key === 'Escape') setIsMenuOpen(false);
-    };
-
-    document.addEventListener('keydown', closeOnEscape);
-    document.body.classList.toggle('overlay-open', isMenuOpen);
-
-    return () => {
-      document.removeEventListener('keydown', closeOnEscape);
-      document.body.classList.remove('overlay-open');
-    };
-  }, [isMenuOpen]);
-
   const isActive = (path) => location.pathname === path;
-  const closeMenu = () => setIsMenuOpen(false);
 
   return (
-    <header
-      className={`sticky top-0 z-40 border-b transition-all duration-500 ease-[var(--ease-out-expo)] ${
-        isScrolled
-          ? 'border-[#d3c3ad] bg-[#fbf7f0]/90 shadow-[0_12px_34px_rgba(26,17,12,0.08)] backdrop-blur-md'
-          : 'border-[#d3c3ad] bg-[#f3ece0]/95 backdrop-blur-sm'
-      }`}
-    >
-      <div
-        className={`editorial-container flex items-center justify-between gap-6 transition-all duration-500 ease-[var(--ease-out-expo)] ${
-          isScrolled ? 'min-h-[4.15rem]' : 'min-h-[4.75rem]'
-        }`}
-      >
-        <Link to="/" className="group inline-flex min-h-11 items-center gap-3.5" onClick={closeMenu}>
-          <span className="flex h-10 w-10 items-center justify-center bg-[#1a110c] p-1 transition-all duration-300 ease-[var(--ease-out-quart)] group-hover:scale-105 group-hover:bg-[#b5451d]">
-            <img
-              src="/logo/himar-emblem.webp"
-              alt="Logo Himar Coffee Garut"
-              className="h-full w-full object-contain"
-            />
-          </span>
-          <span className="leading-none">
-            <span className="block font-serif text-xl font-medium tracking-[-0.04em] text-[#1a110c] transition-colors duration-300 group-hover:text-[#b5451d]">
-              Himar Coffee
-            </span>
-            <span className="mt-1 block text-[0.6rem] font-bold uppercase tracking-[0.22em] text-[#38533b]">
-              Garut · Est. Priangan
-            </span>
-          </span>
-        </Link>
+    <>
+      <a
+        id="btn-close-mobile-menu"
+        href="#close-menu"
+        className={isOpen ? 'open' : ''}
+        aria-label="Tutup menu"
+        onClick={(event) => {
+          event.preventDefault();
+          onClose();
+        }}
+      />
 
-        <nav id="public-navigation" className="hidden items-center gap-9 lg:flex" aria-label="Navigasi utama">
-          {navLinks.map((link) => {
-            const active = isActive(link.path);
-            return (
-              <Link
-                key={link.path}
-                to={link.path}
-                onClick={closeMenu}
-                className={`relative inline-flex min-h-11 items-center text-[0.7rem] font-bold uppercase tracking-[0.16em] transition-colors duration-300 after:absolute after:bottom-1.5 after:left-0 after:h-[2px] after:w-full after:origin-left after:bg-[#b5451d] after:transition-transform after:duration-300 after:ease-[var(--ease-out-quart)] ${
-                  active
-                    ? 'text-[#b5451d] after:scale-x-100'
-                    : 'text-[#594d44] hover:text-[#1a110c] after:scale-x-0 hover:after:scale-x-100'
-                }`}
-              >
-                {link.name}
-              </Link>
-            );
-          })}
-        </nav>
+      <div className="mobile-menu-wrapper" aria-hidden={!isOpen}>
+        <button
+          type="button"
+          id="mobile-menu-close"
+          className="craft-mobile-close-btn"
+          onClick={onClose}
+          aria-label="Tutup menu"
+          tabIndex={isOpen ? 0 : -1}
+        >
+          <X className="h-5 w-5" aria-hidden="true" />
+        </button>
 
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => setIsOpen(true)}
-            className="relative inline-flex min-h-11 items-center gap-2.5 border border-[#1a110c] bg-[#fbf7f0] px-4 text-[0.7rem] font-bold uppercase tracking-[0.14em] text-[#1a110c] transition-all duration-300 ease-[var(--ease-out-quart)] hover:bg-[#1a110c] hover:text-[#fbf7f0] active:scale-[0.97]"
-            aria-label="Buka keranjang pesanan"
-          >
-            <ShoppingBag className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5" aria-hidden="true" />
-            <span className="hidden sm:inline">Pesanan</span>
-            {totalQuantity > 0 && (
-              <span
-                key={totalQuantity}
-                className="animate-badge-pop absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center bg-[#b5451d] px-1 text-[0.62rem] font-bold text-[#fbf7f0]"
-              >
-                {totalQuantity > 99 ? '99+' : totalQuantity}
-              </span>
-            )}
-          </button>
+        <div className="mobile-menu-content">
+          <div className="menu-main-menu-container">
+            <nav aria-label="Navigasi mobile">
+              <ul id="mobile_main_menu" className="mobile-main-nav">
+                {PUBLIC_NAV_LINKS.map((link) => {
+                  const active = isActive(link.path);
+                  return (
+                    <li
+                      key={link.path}
+                      className={`menu-item ${active ? 'current-menu-item current_page_item' : ''}`}
+                    >
+                      <Link
+                        to={link.path}
+                        onClick={onClose}
+                        aria-current={active ? 'page' : undefined}
+                        tabIndex={isOpen ? 0 : -1}
+                      >
+                        <span>{link.name}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
 
-          <button
-            type="button"
-            onClick={() => setIsMenuOpen((open) => !open)}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center border border-[#1a110c]/25 text-[#1a110c] transition-colors duration-300 hover:border-[#1a110c] lg:hidden"
-            aria-label={isMenuOpen ? 'Tutup menu' : 'Buka menu'}
-            aria-expanded={isMenuOpen}
-            aria-controls="mobile-navigation"
-          >
-            <span className="transition-transform duration-300 ease-[var(--ease-out-quart)]">
-              {isMenuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
-            </span>
-          </button>
+function HeaderBarContent({ locationPathname, totalQuantity, onOpenCart, isMenuOpen, onToggleMenu, navListId }) {
+  const isActive = (path) => locationPathname === path;
+
+  return (
+    <div className="craft-header-inner">
+      {/* Left: Navigation links (Beranda, Menu, Event, Kunjungi) */}
+      <div className="craft-nav-left">
+        <div
+          className="elementor-element elementor-widget elementor-widget-craftcoffee-navigation-menu"
+          data-element_type="widget"
+          data-widget_type="craftcoffee-navigation-menu.default"
+        >
+          <div className="elementor-widget-container">
+            <div className="themegoods-navigation-wrapper menu_style1">
+              <nav className="menu-main-menu-container" aria-label="Navigasi utama">
+                <ul id={navListId} className="nav">
+                  {PUBLIC_NAV_LINKS.map((link) => {
+                    const active = isActive(link.path);
+                    return (
+                      <li
+                        key={link.path}
+                        className={`menu-item ${active ? 'current-menu-item current_page_item' : ''}`}
+                      >
+                        <Link to={link.path} aria-current={active ? 'page' : undefined}>
+                          {link.name}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </nav>
+            </div>
+          </div>
         </div>
       </div>
 
-      {shouldRenderMenu && (
-        <div
-          id="mobile-navigation"
-          className={`overflow-hidden border-t border-[#d3c3ad] bg-[#1a110c] text-[#fbf7f0] transition-all duration-300 ease-[var(--ease-out-expo)] lg:hidden ${
-            isMenuEntered ? 'translate-y-0 opacity-100' : '-translate-y-3 opacity-0'
-          }`}
+      {/* Center: Himar Coffee Logo */}
+      <div className="craft-logo-center">
+        <Link to="/" className="craft-logo-link">
+          <img
+            src="/logo/himar-logo.webp"
+            alt="Logo Himar Coffee Garut"
+            className="craft-logo-img"
+            width="130"
+            height="130"
+          />
+        </Link>
+      </div>
+
+      {/* Right: Pesanan Cart Drawer button + Mobile menu button */}
+      <div className="craft-actions-right">
+        <button
+          type="button"
+          onClick={onOpenCart}
+          className="craft-order-btn"
+          aria-label="Buka keranjang pesanan"
         >
-          <nav className="editorial-container grid divide-y divide-[#f3ece0]/15 py-2" aria-label="Navigasi mobile">
-            {navLinks.map((link, idx) => (
-              <Link
-                key={link.path}
-                to={link.path}
-                onClick={closeMenu}
-                style={{ transitionDelay: isMenuEntered ? `${idx * 45}ms` : '0ms' }}
-                className={`flex min-h-14 items-center justify-between font-serif text-2xl transition-all duration-300 ${
-                  isMenuEntered ? 'translate-x-0 opacity-100' : '-translate-x-3 opacity-0'
-                } ${
-                  isActive(link.path) ? 'italic text-[#e08b65]' : 'text-[#fbf7f0] hover:pl-2 hover:text-[#e08b65]'
-                }`}
-              >
-                <span>{link.name}</span>
-                <span className="font-sans text-[0.62rem] font-bold uppercase tracking-[0.2em] text-[#f3ece0]/45">
-                  0{idx + 1}
-                </span>
-              </Link>
-            ))}
-          </nav>
-        </div>
-      )}
-    </header>
+          <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>Pesanan</span>
+          {totalQuantity > 0 && (
+            <span key={totalQuantity} className="craft-order-badge animate-badge-pop">
+              {totalQuantity > 99 ? '99+' : totalQuantity}
+            </span>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={onToggleMenu}
+          className="craft-mobile-trigger"
+          aria-label={isMenuOpen ? 'Tutup menu' : 'Buka menu'}
+          aria-expanded={isMenuOpen}
+          aria-controls="mobile_main_menu"
+        >
+          {isMenuOpen ? (
+            <X className="h-5 w-5" aria-hidden="true" />
+          ) : (
+            <Menu className="h-5 w-5" aria-hidden="true" />
+          )}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export default function Navbar({
+  transparentOnTop = false,
+  isMobileMenuOpen = false,
+  onToggleMobileMenu = () => {},
+}) {
+  const location = useLocation();
+  const { totalQuantity, setIsOpen } = useCart();
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY >= 100);
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [location.pathname]);
+
+  const topHeaderToneClass = transparentOnTop ? 'is-transparent' : 'is-solid-top is-solid-cream';
+
+  return (
+    <>
+      {/* Primary top header (#elementor-header) */}
+      <header
+        id="elementor-header"
+        className={`main-menu-wrapper craft-header-bar ${topHeaderToneClass} ${
+          isScrolled ? 'is-hidden-on-scroll' : 'visible'
+        }`}
+      >
+        <HeaderBarContent
+          locationPathname={location.pathname}
+          totalQuantity={totalQuantity}
+          onOpenCart={() => setIsOpen(true)}
+          isMenuOpen={isMobileMenuOpen}
+          onToggleMenu={onToggleMobileMenu}
+          navListId="nav_menu_top"
+        />
+      </header>
+
+      {/* Solid sticky header (#elementor-sticky-header) activated on scroll >= 100px */}
+      <div
+        id="elementor-sticky-header"
+        className={`main-menu-wrapper craft-header-bar is-solid-cream ${isScrolled ? 'visible' : ''}`}
+        aria-hidden={!isScrolled}
+      >
+        <HeaderBarContent
+          locationPathname={location.pathname}
+          totalQuantity={totalQuantity}
+          onOpenCart={() => setIsOpen(true)}
+          isMenuOpen={isMobileMenuOpen}
+          onToggleMenu={onToggleMobileMenu}
+          navListId="nav_menu_sticky"
+        />
+      </div>
+    </>
   );
 }

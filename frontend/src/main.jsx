@@ -10,6 +10,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <BrowserRouter>
       <Toaster
         position="top-right"
+        containerClassName="craft-ui-layer"
         toastOptions={{
           duration: 4000,
           style: {

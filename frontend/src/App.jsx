@@ -2,6 +2,7 @@ import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { CartProvider } from './features/cart/CartContext.jsx';
 import { AuthProvider, ProtectedRoute } from './features/admin/AuthProvider.jsx';
+import CraftThemeProvider from './craft/CraftThemeProvider.jsx';
 import Layout from './components/Layout.jsx';
 import Home from './pages/Home.jsx';
 import Menu from './pages/Menu.jsx';
@@ -21,7 +22,8 @@ function App() {
   return (
     <AuthProvider>
       <CartProvider>
-        <Routes>
+        <CraftThemeProvider>
+          <Routes>
           {/* Public Routes with Layout (Navbar, Footer, CartDrawer, ChatWidget) */}
           <Route
             path="/"
@@ -116,9 +118,10 @@ function App() {
             }
           />
 
-          {/* 404 Fallback */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+            {/* 404 Fallback */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </CraftThemeProvider>
       </CartProvider>
     </AuthProvider>
   );

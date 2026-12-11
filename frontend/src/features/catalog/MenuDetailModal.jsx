@@ -57,7 +57,7 @@ export default function MenuDetailModal({ menu, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center p-0 md:items-center md:p-6"
+      className="craft-ui-layer fixed inset-0 z-50 flex items-end justify-center p-0 md:items-center md:p-6"
       role="presentation"
     >
       <button
