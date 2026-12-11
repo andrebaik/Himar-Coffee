@@ -152,6 +152,11 @@
   background-color: #1c1b18;
 }
 
+.craft-scope .craft-hero-slider .slide.is-active {
+  display: block;
+  opacity: 1;
+}
+
 .craft-scope .craft-hero-slider .slide .image-container::before {
   background: rgba(0, 0, 0, 0.36) !important;
   z-index: 2;

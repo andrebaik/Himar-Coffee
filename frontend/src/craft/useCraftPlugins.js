@@ -77,7 +77,12 @@ export function cleanupCraftScope(scopeElement) {
   // 5. Detach Sticky-Kit instances if any
   $root.find('.sidebar-wrapper, .post-metro-left-wrapper').trigger('sticky_kit:detach');
 
-  // 6. Remove page-namespaced jQuery listeners & prune detached Smoove items
+  // 6. Disconnect any IntersectionObserver & remove page-namespaced jQuery listeners
+  const io = $root.data('craft-smoove-io');
+  if (io && typeof io.disconnect === 'function') {
+    io.disconnect();
+    $root.removeData('craft-smoove-io');
+  }
   $(window).off('.craft');
   $(document).off('.craft');
   pruneDetachedSmooveItems($);
@@ -168,7 +173,9 @@ export function useCraftPlugins(pageKey, options = {}) {
             });
           }
 
-          // 3. Initialize standalone .smoove entrance elements (when reduced motion is off)
+          // 3. Initialize standalone .smoove entrance elements + IntersectionObserver safety net
+          //    so elements in/near viewport never get stuck at opacity: 0 in an SPA.
+          const smooveNodes = $root.find('.smoove').toArray();
           if (!reduced && $.fn && typeof $.fn.smoove === 'function') {
             $root.find('.smoove').each(function initSmooveNode() {
               const $el = $(this);
@@ -177,6 +184,44 @@ export function useCraftPlugins(pageKey, options = {}) {
               const offset = $el.attr('data-offset') || '20%';
               $el.addClass('init-smoove');
               $el.smoove({ min_width: minWidth, offset });
+            });
+          }
+
+          if (smooveNodes.length > 0 && typeof IntersectionObserver !== 'undefined') {
+            const revealSmooveNode = (node) => {
+              node.style.opacity = '1';
+              node.style.transform = 'none';
+              node.classList.add('smooved');
+              node.classList.remove('first_smooved');
+            };
+
+            const io = new IntersectionObserver(
+              (entries) => {
+                entries.forEach((entry) => {
+                  if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) {
+                    revealSmooveNode(entry.target);
+                    io.unobserve(entry.target);
+                  }
+                });
+              },
+              { threshold: 0.01, rootMargin: '80px 0px 80px 0px' }
+            );
+
+            smooveNodes.forEach((node) => {
+              const rect = node.getBoundingClientRect();
+              if (rect.top < window.innerHeight + 80) {
+                revealSmooveNode(node);
+              } else {
+                io.observe(node);
+              }
+            });
+
+            $(rootEl).data('craft-smoove-io', io);
+          } else {
+            smooveNodes.forEach((node) => {
+              node.style.opacity = '1';
+              node.style.transform = 'none';
+              node.classList.add('smooved');
             });
           }
 

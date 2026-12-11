@@ -65,7 +65,7 @@ const HomeHeroSlider = React.memo(function HomeHeroSlider() {
                           {HERO_SLIDES.map((slide, index) => (
                             <div
                               key={slide.id}
-                              className={`slide ${index === 0 ? 'is-active' : ''}`}
+                              className={`slide is-loaded ${index === 0 ? 'is-active' : ''}`}
                             >
                               <div className="slide-content align-left">
                                 <div className="standard-wrapper craft-hero-standard-wrapper">
