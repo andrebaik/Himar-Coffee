@@ -1,12 +1,10 @@
 import React from 'react';
-import { Plus } from 'lucide-react';
 import ImageWithFallback from '../../components/ImageWithFallback.jsx';
 import { formatRupiah } from '../../lib/format.js';
 import { getMenuImage } from '../../lib/media.js';
 
 /**
- * Craft WooCommerce Product Grid (home-3.html block 5: craftcoffee-woocommerce-grid).
- * Displays bestsellers & favorites excluding Signature Coffee items.
+ * Clean 3-column Square Product Grid matching home-3.html Screenshot 1 (Our Shop).
  */
 export default function CraftShopGrid({ menus, onSelectMenu }) {
   return (
@@ -46,15 +44,13 @@ export default function CraftShopGrid({ menus, onSelectMenu }) {
                       <ImageWithFallback
                         src={getMenuImage(menu)}
                         alt={`Foto ${menu.name}`}
-                        aspectRatio="h-[156px] w-[156px]"
+                        aspectRatio="h-full w-full"
                         fallbackLabel={menu.name}
                       />
                     </div>
                   </div>
 
                   <div className="craft-shop-body">
-                    <p className="craft-shop-cat">{menu.category}</p>
-
                     <button
                       type="button"
                       onClick={() => onSelectMenu(menu)}
@@ -64,18 +60,6 @@ export default function CraftShopGrid({ menus, onSelectMenu }) {
                     </button>
 
                     <span className="price craft-shop-price">{formatRupiah(menu.price)}</span>
-
-                    {menu.description && <p className="craft-shop-desc">{menu.description}</p>}
-
-                    <button
-                      type="button"
-                      onClick={() => onSelectMenu(menu)}
-                      className="button add_to_cart_button craft-shop-btn"
-                      aria-label={`Tambah ${menu.name} ke pesanan`}
-                    >
-                      <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span>Pesan menu ini</span>
-                    </button>
                   </div>
                 </li>
               ))}

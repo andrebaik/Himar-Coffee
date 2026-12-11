@@ -4,7 +4,6 @@ import { ArrowRight } from 'lucide-react';
 import client, { normalizeError } from '../api/client.js';
 import VisitPanel from '../components/VisitPanel.jsx';
 import ImageWithFallback from '../components/ImageWithFallback.jsx';
-import { EditorialMarquee } from '../components/Motion.jsx';
 import MenuDetailModal from '../features/catalog/MenuDetailModal.jsx';
 import { MenuCardSkeleton, EventCardSkeleton } from '../components/Skeleton.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
@@ -16,6 +15,7 @@ import CraftEventListItem from '../craft/components/CraftEventListItem.jsx';
 import { useCraftPlugins } from '../craft/useCraftPlugins.js';
 
 const storyImage = '/images/himar-editorial-2.jpg';
+const featurePortraitImage = '/images/himar-editorial-1.jpg';
 
 // Dua menu signature yang selalu jadi wajah utama beranda.
 const heroPriority = ['The Lost Sheep', 'Merry Gloss'];
@@ -156,7 +156,6 @@ export default function Home() {
     }));
   }, [allAvailableMenus, signatureMenus, bestSellerNames, featuredMenus]);
 
-  // Re-initialize Craft plugins once dynamic API blocks finish rendering, without touching memoized Hero slider
   const dynamicPluginKey = `home-dyn:${signatureMenus.length}-${shopMenus.length}-${upcomingEvents.length}`;
   useCraftPlugins(dynamicPluginKey, {
     ready: !loadingMenus && !loadingEvents,
@@ -165,20 +164,20 @@ export default function Home() {
 
   return (
     <div data-elementor-type="wp-page" data-elementor-id="4640" className="elementor custom-css-style">
-      {/* 1. BLOK 1 — Slider Parallax Hero (home-3.html: craftcoffee-slider-parallax) */}
+      {/* 1. BLOK 1 — Slider Parallax Hero (home-3.html Screenshot 7) */}
       <HomeHeroSlider key="craft-home-hero-slider" />
 
       <div ref={dynamicScopeRef}>
-        {/* 2. BLOK 2 — Teks Berjalan + Our Story & About Us ("Catatan Kedai") */}
-        <EditorialMarquee tone="dark" className="craft-marquee-bar" />
-
+        {/* 2. BLOK 2 — Discover / Catatan Kedai + Photo & About Us (home-3.html Screenshot 6) */}
         <section
           className="craft-story-section elementor-section elementor-top-section elementor-element"
           data-element_type="section"
         >
           <div className="craft-home-container">
+            <div className="craft-hairline-v" aria-hidden="true" />
+
             <div className="craft-story-top-heading smoove" data-minwidth="769" data-offset="15%">
-              <span className="craft-script-kicker">Tarogong Kidul · Garut</span>
+              <span className="craft-script-kicker">Tarogong Kidul</span>
               <h2 className="craft-display-heading">Catatan Kedai</h2>
             </div>
 
@@ -192,35 +191,31 @@ export default function Home() {
                     fallbackLabel="Himar Coffee Garut"
                   />
                 </div>
-                <div
-                  className="craft-story-floating-word elementor-element"
-                  data-element_type="widget"
-                  data-settings='{"craftcoffee_ext_is_scrollme":"true","craftcoffee_ext_scrollme_translatey":{"unit":"px","size":-28,"sizes":[]},"craftcoffee_ext_scrollme_disable":"mobile","craftcoffee_ext_scrollme_smoothness":{"unit":"px","size":30,"sizes":[]},"craftcoffee_ext_scrollme_scalex":{"unit":"px","size":1,"sizes":[]},"craftcoffee_ext_scrollme_scaley":{"unit":"px","size":1,"sizes":[]},"craftcoffee_ext_scrollme_scalez":{"unit":"px","size":1,"sizes":[]},"craftcoffee_ext_scrollme_rotatex":{"unit":"px","size":0,"sizes":[]},"craftcoffee_ext_scrollme_rotatey":{"unit":"px","size":0,"sizes":[]},"craftcoffee_ext_scrollme_rotatez":{"unit":"px","size":0,"sizes":[]},"craftcoffee_ext_scrollme_translatex":{"unit":"px","size":0,"sizes":[]},"craftcoffee_ext_scrollme_translatez":{"unit":"px","size":0,"sizes":[]}}'
-                >
-                  Tarogong Kidul
-                </div>
+                <div className="craft-story-floating-word">Himar Garut</div>
               </div>
 
-              <div className="craft-story-copy smoove" data-minwidth="769" data-offset="15%">
-                <div className="craft-story-divider" aria-hidden="true" />
+              <div className="smoove" data-minwidth="769" data-offset="15%">
+                <div className="craft-story-about-head">
+                  <span className="craft-story-about-line" aria-hidden="true" />
+                  <h3 className="craft-story-about-title">Tentang Himar</h3>
+                </div>
+
                 <p className="craft-story-manifesto">
                   Di antara sejuknya angin sore Garut dan obrolan yang tak perlu terburu-buru, setiap cangkir di Himar diracik segar — dari{' '}
                   <em>The Lost Sheep</em> yang cerah sampai{' '}
                   <em>Merry Gloss</em> yang hangat.
                 </p>
+
                 <p className="craft-story-address">
-                  Jl. Patriot No. 12
-                  <br />
-                  Tarogong Kidul, Kab. Garut
-                  <br />
-                  Jawa Barat
+                  Jl. Patriot No. 12 · Tarogong Kidul, Kab. Garut, Jawa Barat
                 </p>
               </div>
             </div>
           </div>
         </section>
 
-        {/* 3. BLOK 3 — Banner "Tasty Menus" (Parallax Banner: Pilihan Utama Barista) */}
+        {/* 3. BLOK 3 — Banner Parallax "Tasty Menus" dengan Torn Cream Edges (home-3.html Screenshot 5) */}
+        <div className="craft-brush-edge is-top-cream" aria-hidden="true" />
         <section
           className="craft-parallax-banner themegoods-parallax elementor-section elementor-top-section elementor-element"
           data-element_type="section"
@@ -228,18 +223,15 @@ export default function Home() {
           <div className="craft-parallax-overlay" aria-hidden="true" />
           <div className="craft-parallax-content smoove" data-minwidth="769" data-offset="15%">
             <span className="craft-script-kicker">Pilihan Utama Barista</span>
-            <h2 className="craft-display-heading is-light">Dua gelas yang jadi wajah Himar.</h2>
+            <h2 className="craft-display-heading is-light">Menu Signature</h2>
             <p className="craft-parallax-desc">
               Racikan signature khas kami. Dalam layanan Himar Delivery, setiap menu Signature Coffee dihitung 2× untuk memenuhi syarat minimum pesanan.
             </p>
-            <Link to="/menu" className="craft-btn-outline is-light">
-              <span>Buka seluruh katalog</span>
-              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-            </Link>
           </div>
         </section>
+        <div className="craft-brush-edge is-bottom-cream" aria-hidden="true" />
 
-        {/* 4. BLOK 4 — Kartu Menu Kategori "Signature Coffee" dari API (Keputusan K3, craftcoffee-service-grid) */}
+        {/* 4. BLOK 4 — 3 Kartu Portrait Signature Coffee dari API (home-3.html Screenshot 4) */}
         <section
           className="craft-signature-section elementor-section elementor-top-section elementor-element"
           data-element_type="section"
@@ -270,26 +262,78 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 5. BLOK 5 — Grid "Our Shop" (craftcoffee-woocommerce-grid: Favorit & Terlaris tanpa Signature) */}
+        {/* 4B / BLOK 6 — Quote + Portrait Photo + Overlapping Black Card (home-3.html Screenshot 3) */}
+        <section
+          className="craft-editorial-feature-section elementor-section elementor-top-section elementor-element"
+          data-element_type="section"
+        >
+          <div className="craft-home-container">
+            <div className="craft-editorial-feature-grid">
+              <div className="craft-quote-col smoove" data-minwidth="769" data-offset="15%">
+                <div className="craft-quote-line" aria-hidden="true" />
+                <h2 className="craft-quote-title">
+                  Kopi yang dinikmati bersama teman selalu terasa lebih hangat.
+                </h2>
+                <p className="craft-quote-signature">Himar Coffee</p>
+                <p className="craft-quote-sub">Tarogong Kidul · Garut</p>
+              </div>
+
+              <div className="craft-center-photo-col smoove" data-minwidth="769" data-offset="15%">
+                <ImageWithFallback
+                  src={featurePortraitImage}
+                  alt="Seduhan kopi Himar Coffee Garut"
+                  aspectRatio="h-full w-full"
+                  fallbackLabel="Himar Coffee Garut"
+                />
+              </div>
+
+              <div className="craft-black-overlap-card smoove" data-minwidth="769" data-offset="15%">
+                <h3 className="craft-black-card-title">
+                  Dari layar ponsel ke meja bar dalam tiga langkah.
+                </h3>
+
+                <div className="craft-black-card-steps">
+                  {orderGuide.map((step) => (
+                    <p key={step.num} className="craft-black-card-step">
+                      <strong>
+                        {step.num} · {step.title}:
+                      </strong>{' '}
+                      {step.body}
+                    </p>
+                  ))}
+                </div>
+
+                <Link to="/menu" className="craft-black-card-btn">
+                  <span>Mulai pesan sekarang</span>
+                  <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 5. BLOK 5 — Banner "Our Shop" + Grid Favorit & Terlaris (home-3.html Screenshots 1 & 2) */}
+        <div className="craft-brush-edge is-top-cream" aria-hidden="true" />
+        <section
+          className="craft-parallax-banner is-shop-banner themegoods-parallax elementor-section elementor-top-section elementor-element"
+          data-element_type="section"
+        >
+          <div className="craft-parallax-overlay" aria-hidden="true" />
+          <div className="craft-parallax-content smoove" data-minwidth="769" data-offset="15%">
+            <span className="craft-script-kicker">Paling Sering Dipesan</span>
+            <h2 className="craft-display-heading is-light">Favorit Bar</h2>
+            <p className="craft-parallax-desc">
+              Klik foto untuk melihat detail varian Hot/Cold dan tambahkan langsung ke pesananmu.
+            </p>
+          </div>
+        </section>
+        <div className="craft-brush-edge is-bottom-cream" aria-hidden="true" />
+
         <section
           className="craft-shop-section elementor-section elementor-top-section elementor-element"
           data-element_type="section"
         >
           <div className="craft-home-container">
-            <div className="craft-section-head-split smoove" data-minwidth="769" data-offset="15%">
-              <div>
-                <span className="craft-script-kicker">Paling Sering Dipesan</span>
-                <h2 className="craft-display-heading">Favorit dari meja bar hari ini.</h2>
-                <p className="craft-section-head-desc">
-                  Klik foto untuk melihat detail varian Hot/Cold dan tambahkan langsung ke pesananmu.
-                </p>
-              </div>
-              <Link to="/menu" className="craft-inline-link">
-                <span>Lihat semua 74 menu</span>
-                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-              </Link>
-            </div>
-
             {menuError ? (
               <ErrorMessage message={menuError} onRetry={fetchMenusData} />
             ) : loadingMenus ? (
@@ -309,50 +353,16 @@ export default function Home() {
                 }
               />
             ) : (
-              <CraftShopGrid menus={shopMenus} onSelectMenu={setSelectedMenu} />
+              <>
+                <CraftShopGrid menus={shopMenus} onSelectMenu={setSelectedMenu} />
+                <div className="mt-12 text-center">
+                  <Link to="/menu" className="craft-btn-outline">
+                    <span>Lihat semua 74 menu</span>
+                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  </Link>
+                </div>
+              </>
             )}
-          </div>
-        </section>
-
-        {/* 6. BLOK 6 — Blok Gelap "History" (#1e1d19: Cara Pesan Tiga Langkah) */}
-        <section
-          className="craft-history-section elementor-section elementor-top-section elementor-element"
-          data-element_type="section"
-        >
-          <div className="craft-home-container">
-            <div className="craft-section-head-split smoove" data-minwidth="769" data-offset="15%">
-              <div>
-                <span className="craft-script-kicker">Pesan Tanpa Antre</span>
-                <h2 className="craft-display-heading is-light">
-                  Dari layar ponsel ke meja bar dalam tiga langkah.
-                </h2>
-              </div>
-              <Link to="/menu" className="craft-inline-link is-light">
-                <span>Mulai pesan sekarang</span>
-                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-              </Link>
-            </div>
-
-            <div className="craft-history-steps">
-              {orderGuide.map((step, idx) => (
-                <article
-                  key={step.num}
-                  className="craft-history-step smoove"
-                  data-delay={String(100 + idx * 120)}
-                  data-minwidth="769"
-                  data-offset="15%"
-                >
-                  <div className="craft-history-step-top">
-                    <span className="craft-history-num">{step.num}</span>
-                    <span className="craft-history-kicker">{step.kicker}</span>
-                  </div>
-                  <div>
-                    <h3 className="craft-history-step-title">{step.title}</h3>
-                    <p className="craft-history-step-body">{step.body}</p>
-                  </div>
-                </article>
-              ))}
-            </div>
           </div>
         </section>
 
@@ -365,9 +375,7 @@ export default function Home() {
             <div className="craft-section-head-split smoove" data-minwidth="769" data-offset="15%">
               <div>
                 <span className="craft-script-kicker">Agenda Himar</span>
-                <h2 className="craft-display-heading">
-                  Pertemuan kecil yang membuat kedai hidup.
-                </h2>
+                <h2 className="craft-display-heading">Pertemuan di Kedai</h2>
                 <p className="craft-section-head-desc">
                   Dari panggung akustik akhir pekan sampai sesi berbagi komunitas kopi di Garut.
                 </p>
