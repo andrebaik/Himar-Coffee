@@ -126,7 +126,7 @@ export default function Layout({ children }) {
             onToggleMobileMenu={toggleMobileMenu}
           />
 
-          <div id="page-content-wrapper" className="no-title">
+          <div id="page-content-wrapper" className="no-title wide">
             <main key={pathname}>{children}</main>
           </div>
         </div>

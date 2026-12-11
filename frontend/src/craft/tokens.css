@@ -107,6 +107,14 @@ body.theme-craftcoffee {
   padding-top: 84px !important;
 }
 
+.craft-scope #page-content-wrapper {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
 @media (max-width: 1024px) {
   .craft-scope #wrapper:not(.transparent) {
     padding-top: 74px !important;
@@ -196,9 +204,9 @@ body.theme-craftcoffee {
 
 .craft-scope .craft-header-inner {
   width: 100%;
-  max-width: 1520px;
+  max-width: 100%;
   margin: 0 auto;
-  padding: 0 clamp(16px, 3.5vw, 52px);
+  padding: 0 clamp(16px, 2.5vw, 40px);
   min-height: 82px;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
