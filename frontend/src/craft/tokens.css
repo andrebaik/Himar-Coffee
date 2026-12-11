@@ -74,6 +74,16 @@ body.theme-craftcoffee {
   color: var(--craft-black);
 }
 
+.craft-scope a:focus-visible,
+.craft-scope button:focus-visible,
+.craft-scope input:focus-visible,
+.craft-scope textarea:focus-visible,
+.craft-scope select:focus-visible,
+.craft-scope [role="button"]:focus-visible {
+  outline: 3px solid var(--craft-accent);
+  outline-offset: 2px;
+}
+
 /* Ensure floated #wrapper and #footer-wrapper stack cleanly without layout collapse */
 .craft-scope #perspective::after,
 .craft-scope #wrapper::after,

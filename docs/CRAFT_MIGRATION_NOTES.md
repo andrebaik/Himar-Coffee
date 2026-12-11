@@ -132,3 +132,19 @@ File zip `craft-coffee-shop-cafe-restaurant-html-2023-11-27-04-51-15-utc.zip` te
    - Build berhasil (`vite v6.4.5`, `2,63 detik`), tanpa peringatan baru.
    - Bundle aplikasi: `index.html` (`0,97 kB`), CSS (`108,46 kB` / gzip `18,43 kB`), JS (`556,02 kB` / gzip `158,09 kB`).
    - Total `frontend/dist/`: `6.834.615 bytes` (`6,83 MB`).
+
+### 4.5 Fase 5 — Penyelesaian, Optimasi, & Audit Akhir
+
+1. **Pembersihan Aset & Komponen Tak Terpakai**:
+   - Menghapus 3 komponen editorial lama yang sudah tidak dipakai: `frontend/src/components/SectionIntro.jsx`, `frontend/src/components/EditorialFeature.jsx`, dan `frontend/src/features/events/EventCard.jsx`.
+2. **Optimasi Bobot & Build (`frontend/vite.config.js`)**:
+   - Menambahkan `manualChunks.vendor` (`react`, `react-dom`, `react-router-dom`, `axios`, `lucide-react`, `react-hot-toast`), sehingga peringatan chunk `> 500 kB` bawaan `main` hilang sepenuhnya.
+3. **Aksesibilitas**:
+   - Menambahkan aturan `:focus-visible` (`outline: 3px solid var(--craft-accent)`) di dalam `.craft-scope` pada `frontend/src/craft/tokens.css`, mempertahankan `aria-label`, `role="dialog"`, `role="tablist"`, `Esc` untuk menutup drawer/modal, serta `prefers-reduced-motion: reduce`.
+4. **Perbandingan Ukuran `frontend/dist/` Sebelum vs Sesudah**:
+   - **Sebelum (`main` `931a810`)**: `1.969.053 bytes` (`1,97 MB`) — bundle app `618,82 kB` (`index.js` `549,59 kB` dengan 1 peringatan > 500 kB) + aset statis `1,35 MB`.
+   - **Sesudah (`feat/tema-craft`)**: `6.831.151 bytes` (`6,83 MB`) — bundle app `661,99 kB` (`index.html` `1,05 kB`, CSS `104,63 kB`, `vendor.js` `136,85 kB`, `index.js` `419,46 kB`, **0 peringatan**) + aset logo `1,35 MB` + 4 foto lokal `1,40 MB` + aset Craft terkurasi `3,42 MB` (dari `15,7 MB` paket mentah).
+   - **Waktu build akhir**: `2,31 detik` (`vite v6.4.5`).
+5. **Audit Akhir Lingkup & Konten**:
+   - `backend/`, `ai-service/`, `dashboard/`, dan skema database **tidak tersentuh** di git diff terhadap `main`.
+   - `0` kemunculan `upload/`, `Lorem`, `Rules for a Productive`, maupun `unsplash` di `frontend/src/` dan `frontend/public/craft/`.

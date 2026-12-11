@@ -35,9 +35,9 @@ Platform etalase digital modern, asisten chatbot AI cerdas, dan dasbor analitik 
   - CRUD event dengan pengaturan publikasi (*draft* / *terbit*).
   - Tampilan iframe Dasbor Analitik Penjualan.
   - Pemantauan log percakapan chatbot pengguna.
-- **Desain Khusus Coffee Shop (WCAG AA Compliant):**
-  - Palet warna hangat: Terracotta (`#B5532C`), Espresso (`#2B1B12`), Cream (`#FAF4EA`), dan Sage (`#6F8F72`).
-  - Tipografi elegan: Serif *Fraunces* untuk judul dan Sans *Inter* untuk keterbacaan teks.
+- **Desain Tema Craft (Halaman Publik) & Portal Admin Terisolasi (WCAG AA Compliant):**
+  - Halaman publik memakai tema **Craft** dengan palet krem hangat (`#FFFBF2` / `#F3ECDE`), hitam pekat (`#000000`), arang (`#1E1D19`), dan aksen karamel (`#C7A17A`), serta tipografi `bebas_neuebold`, `arkipelagoregular`, dan `Roboto`.
+  - Portal admin (`/admin/*`) tetap terisolasi penuh tanpa CSS/JS tema Craft, mempertahankan palet editorial aslinya (`Fraunces`, `Inter`, Terracotta `#B5532C`, Espresso `#2B1B12`, Cream `#FAF4EA`).
 
 ---
 
@@ -137,11 +137,16 @@ sequenceDiagram
 ```
 web-himar/
 ├── frontend/                  # Aplikasi Web Publik & Portal Admin (React Vite Tailwind v4)
+│   ├── public/
+│   │   ├── craft/             # Aset CSS, JS, font, dan ikon tema Craft (dimuat hanya di rute publik)
+│   │   ├── images/            # Foto lokal terkurasi untuk Hero, Catatan Kedai, dan Kunjungi
+│   │   └── logo/              # Logo Himar Coffee
 │   ├── src/
 │   │   ├── api/               # Axios client terpusat & error normalizer
-│   │   ├── components/        # Navbar, Footer, Layout, Skeletons, EmptyState
-│   │   ├── features/          # CartContext, CartDrawer, ChatWidget, AdminLayout, AuthProvider
-│   │   └── pages/             # Home, Menu, Events, Admin (Menus, Events, Dashboard, Logs)
+│   │   ├── components/        # Navbar, Footer, Layout, VisitPanel, Skeleton, EmptyState
+│   │   ├── craft/             # CraftThemeProvider, loader.js, useCraftPlugins, tokens.css & blok Craft
+│   │   ├── features/          # CartContext, CartDrawer, ChatWidget, Catalog, AdminLayout, AuthProvider
+│   │   └── pages/             # Home, Menu, Events, Visit, Checkout, OrderStatus, Admin
 │   └── vercel.json            # Konfigurasi SPA rewrite routing
 ├── backend/                   # Backend REST API (Node.js Express ESM)
 │   ├── src/
@@ -375,8 +380,8 @@ npm run build
 | **Backend Core** | Express, Helmet, CORS, Morgan | HTTP Server, Keamanan Header, dan Middleware Logging |
 | **Validasi Skema** | Joi | Validasi input ketat di setiap rute backend |
 | **Rate Limiter** | express-rate-limit | Proteksi DoS dan pembatasan request spam |
-| **Frontend Framework** | React 18 + Vite | Single Page Application (SPA) reaktif dan cepat |
-| **Styling** | Tailwind CSS v4, Lucide Icons | Desain antarmuka, tata letak responsif, dan ikon modern |
+| **Frontend Framework** | React 19 + Vite 6 | Single Page Application (SPA) reaktif dan cepat |
+| **Styling** | Tailwind CSS v4, Tema Craft (CSS Layers), Lucide Icons | Antarmuka publik bergaya Craft, isolasi admin penuh, dan ikon modern |
 | **Dasbor BI** | Streamlit, Plotly, Pandas | Visualisasi data dan grafik analitik interaktif |
 | **Testing** | Vitest + Supertest | Framework pengujian unit dan integrasi otomatis |
 
