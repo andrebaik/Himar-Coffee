@@ -688,7 +688,11 @@
   background-color: var(--craft-bg);
 }
 
-.craft-scope ul.products.craft-shop-products {
+.craft-scope .craft-shop-grid-wrap {
+  width: 100%;
+}
+
+.craft-scope ul.craft-shop-products {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 44px 32px;
@@ -697,15 +701,11 @@
   list-style: none !important;
 }
 
-.craft-scope ul.products.craft-shop-products::before,
-.craft-scope ul.products.craft-shop-products::after {
-  display: none !important;
-}
-
-.craft-scope ul.products.craft-shop-products > li.product.craft-shop-item {
+.craft-scope ul.craft-shop-products > li.craft-shop-item {
   float: none !important;
   width: 100% !important;
   margin: 0 !important;
+  padding: 0 !important;
   background-color: transparent;
   display: flex;
   flex-direction: column;
@@ -765,7 +765,7 @@
   color: var(--craft-black) !important;
 }
 
-.craft-scope .craft-shop-title-btn h3.woocommerce-loop-product__title {
+.craft-scope .craft-shop-title-btn h3.craft-shop-title {
   font-family: var(--craft-font-display) !important;
   font-size: 28px !important;
   line-height: 1.1 !important;
@@ -776,7 +776,7 @@
   padding: 0 !important;
 }
 
-.craft-scope .craft-shop-title-btn:hover h3.woocommerce-loop-product__title {
+.craft-scope .craft-shop-title-btn:hover h3.craft-shop-title {
   color: #6f4e2a !important;
 }
 

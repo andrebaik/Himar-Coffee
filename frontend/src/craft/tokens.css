@@ -223,17 +223,23 @@ body.theme-craftcoffee {
   border-right: 1px solid var(--craft-header-divider, rgba(255, 255, 255, 0.34));
 }
 
-.craft-scope .craft-nav-left .themegoods-navigation-wrapper .nav {
+.craft-scope .craft-nav-wrap {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.craft-scope .craft-nav-list {
   display: flex !important;
   align-items: center !important;
   flex-wrap: nowrap;
   list-style: none !important;
   margin: 0 !important;
   padding: 0 !important;
-  gap: 28px;
+  gap: 24px;
 }
 
-.craft-scope .craft-nav-left .themegoods-navigation-wrapper .nav > li {
+.craft-scope .craft-nav-item {
   float: none !important;
   display: flex !important;
   align-items: center !important;
@@ -242,27 +248,28 @@ body.theme-craftcoffee {
   position: relative;
 }
 
-.craft-scope .craft-nav-left .themegoods-navigation-wrapper .nav > li > a {
+.craft-scope .craft-nav-link {
   position: relative;
   display: inline-flex;
   align-items: center;
+  white-space: nowrap;
   min-height: 44px;
   padding: 6px 0;
   font-family: var(--craft-font-display);
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 500;
   letter-spacing: 1.2px;
-  line-height: 1.4;
+  line-height: 1;
   text-transform: uppercase;
   text-decoration: none;
   transition: color 0.25s ease;
 }
 
-.craft-scope .craft-nav-left .themegoods-navigation-wrapper .nav > li > a::before {
+.craft-scope .craft-nav-link::before {
   content: '';
   position: absolute;
   left: 0;
-  bottom: 4px;
+  bottom: 6px;
   width: 100%;
   height: 2px;
   transform: scaleX(0);
@@ -270,38 +277,38 @@ body.theme-craftcoffee {
   transition: transform 0.28s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.craft-scope .craft-nav-left .themegoods-navigation-wrapper .nav > li > a:hover::before,
-.craft-scope .craft-nav-left .themegoods-navigation-wrapper .nav > li > a:focus-visible::before,
-.craft-scope .craft-nav-left .themegoods-navigation-wrapper .nav > li.current-menu-item > a::before {
+.craft-scope .craft-nav-link:hover::before,
+.craft-scope .craft-nav-link:focus-visible::before,
+.craft-scope .craft-nav-item.is-active .craft-nav-link::before {
   transform: scaleX(1);
 }
 
 /* Colors on transparent dark hero vs solid cream header */
-.craft-scope .craft-header-bar.is-transparent .craft-nav-left .nav > li > a {
+.craft-scope .craft-header-bar.is-transparent .craft-nav-link {
   color: var(--craft-white);
 }
 
-.craft-scope .craft-header-bar.is-transparent .craft-nav-left .nav > li > a::before {
+.craft-scope .craft-header-bar.is-transparent .craft-nav-link::before {
   background-color: var(--craft-white);
 }
 
-.craft-scope .craft-header-bar.is-transparent .craft-nav-left .nav > li.current-menu-item > a {
+.craft-scope .craft-header-bar.is-transparent .craft-nav-item.is-active .craft-nav-link {
   color: var(--craft-accent);
 }
 
-.craft-scope .craft-header-bar.is-transparent .craft-nav-left .nav > li.current-menu-item > a::before {
+.craft-scope .craft-header-bar.is-transparent .craft-nav-item.is-active .craft-nav-link::before {
   background-color: var(--craft-accent);
 }
 
-.craft-scope .craft-header-bar.is-solid-cream .craft-nav-left .nav > li > a {
+.craft-scope .craft-header-bar.is-solid-cream .craft-nav-link {
   color: var(--craft-black);
 }
 
-.craft-scope .craft-header-bar.is-solid-cream .craft-nav-left .nav > li > a::before {
+.craft-scope .craft-header-bar.is-solid-cream .craft-nav-link::before {
   background-color: var(--craft-black);
 }
 
-.craft-scope .craft-header-bar.is-solid-cream .craft-nav-left .nav > li.current-menu-item > a {
+.craft-scope .craft-header-bar.is-solid-cream .craft-nav-item.is-active .craft-nav-link {
   color: var(--craft-black);
 }
 
@@ -763,6 +770,24 @@ body.loaded #loftloader-wrapper.craft-loftloader,
     flex-direction: column;
     align-items: flex-start;
   }
+}
+
+/* Craft Smoove scroll-reveal animations */
+.craft-scope .smoove:not(.smooved) {
+  opacity: 0;
+  transform: translate3d(0, 32px, 0);
+  transition:
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.craft-scope .smoove.smooved {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Reduced motion compliance (PRD Section 6 & 11.5) */

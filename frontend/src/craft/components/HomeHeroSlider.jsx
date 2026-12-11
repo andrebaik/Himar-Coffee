@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ImageWithFallback from '../../components/ImageWithFallback.jsx';
 
@@ -32,6 +32,22 @@ const HERO_SLIDES = [
  * Clean full-bleed hero with bold bebas_neuebold title, short copy, outlined buttons, and bottom torn-cream edge.
  */
 const HomeHeroSlider = React.memo(function HomeHeroSlider() {
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  useEffect(() => {
+    const reduced =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return undefined;
+
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 5500);
+
+    return () => window.clearInterval(timer);
+  }, []);
+
   return (
     <section
       className="elementor-section elementor-top-section elementor-element elementor-element-66684fd elementor-section-full_width elementor-section-height-default"
@@ -65,7 +81,7 @@ const HomeHeroSlider = React.memo(function HomeHeroSlider() {
                           {HERO_SLIDES.map((slide, index) => (
                             <div
                               key={slide.id}
-                              className={`slide is-loaded ${index === 0 ? 'is-active' : ''}`}
+                              className={`slide is-loaded ${index === activeIndex ? 'is-active' : ''}`}
                             >
                               <div className="slide-content align-left">
                                 <div className="standard-wrapper craft-hero-standard-wrapper">
@@ -114,14 +130,16 @@ const HomeHeroSlider = React.memo(function HomeHeroSlider() {
                           {HERO_SLIDES.map((slide, index) => (
                             <div
                               key={slide.id}
-                              className={`item ${index === 0 ? 'is-active' : ''}`}
+                              className={`item ${index === activeIndex ? 'is-active' : ''}`}
                               role="button"
                               tabIndex={0}
                               aria-label={`Tampilkan slide ${index + 1}`}
+                              aria-selected={index === activeIndex}
+                              onClick={() => setActiveIndex(index)}
                               onKeyDown={(event) => {
                                 if (event.key === 'Enter' || event.key === ' ') {
                                   event.preventDefault();
-                                  event.currentTarget.click();
+                                  setActiveIndex(index);
                                 }
                               }}
                             >

@@ -189,8 +189,6 @@ export function useCraftPlugins(pageKey, options = {}) {
 
           if (smooveNodes.length > 0 && typeof IntersectionObserver !== 'undefined') {
             const revealSmooveNode = (node) => {
-              node.style.opacity = '1';
-              node.style.transform = 'none';
               node.classList.add('smooved');
               node.classList.remove('first_smooved');
             };
@@ -204,13 +202,13 @@ export function useCraftPlugins(pageKey, options = {}) {
                   }
                 });
               },
-              { threshold: 0.01, rootMargin: '80px 0px 80px 0px' }
+              { threshold: 0.05, rootMargin: '60px 0px -20px 0px' }
             );
 
             smooveNodes.forEach((node) => {
               const rect = node.getBoundingClientRect();
-              if (rect.top < window.innerHeight + 80) {
-                revealSmooveNode(node);
+              if (rect.top < window.innerHeight + 40) {
+                window.requestAnimationFrame(() => revealSmooveNode(node));
               } else {
                 io.observe(node);
               }
@@ -219,8 +217,6 @@ export function useCraftPlugins(pageKey, options = {}) {
             $(rootEl).data('craft-smoove-io', io);
           } else {
             smooveNodes.forEach((node) => {
-              node.style.opacity = '1';
-              node.style.transform = 'none';
               node.classList.add('smooved');
             });
           }

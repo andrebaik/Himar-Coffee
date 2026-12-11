@@ -7,6 +7,7 @@ export const PUBLIC_NAV_LINKS = [
   { name: 'Beranda', path: '/' },
   { name: 'Menu', path: '/menu' },
   { name: 'Event', path: '/events' },
+  { name: 'Tentang Kami', path: '/tentang-kami' },
   { name: 'Kunjungi', path: '/kunjungi' },
 ];
 
@@ -75,35 +76,29 @@ function HeaderBarContent({ locationPathname, totalQuantity, onOpenCart, isMenuO
 
   return (
     <div className="craft-header-inner">
-      {/* Left: Navigation links (Beranda, Menu, Event, Kunjungi) */}
+      {/* Left: Navigation links (Beranda, Menu, Event, Tentang Kami, Kunjungi) */}
       <div className="craft-nav-left">
-        <div
-          className="elementor-element elementor-widget elementor-widget-craftcoffee-navigation-menu"
-          data-element_type="widget"
-          data-widget_type="craftcoffee-navigation-menu.default"
-        >
-          <div className="elementor-widget-container">
-            <div className="themegoods-navigation-wrapper menu_style1">
-              <nav className="menu-main-menu-container" aria-label="Navigasi utama">
-                <ul id={navListId} className="nav">
-                  {PUBLIC_NAV_LINKS.map((link) => {
-                    const active = isActive(link.path);
-                    return (
-                      <li
-                        key={link.path}
-                        className={`menu-item ${active ? 'current-menu-item current_page_item' : ''}`}
-                      >
-                        <Link to={link.path} aria-current={active ? 'page' : undefined}>
-                          {link.name}
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </nav>
-            </div>
-          </div>
-        </div>
+        <nav className="craft-nav-wrap" aria-label="Navigasi utama">
+          <ul id={navListId} className="craft-nav-list">
+            {PUBLIC_NAV_LINKS.map((link) => {
+              const active = isActive(link.path);
+              return (
+                <li
+                  key={link.path}
+                  className={`craft-nav-item ${active ? 'is-active' : ''}`}
+                >
+                  <Link
+                    to={link.path}
+                    className="craft-nav-link"
+                    aria-current={active ? 'page' : undefined}
+                  >
+                    {link.name}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
       </div>
 
       {/* Center: Himar Coffee Logo */}
