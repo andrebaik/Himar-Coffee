@@ -20,7 +20,7 @@ export default function EventCard({ event }) {
 
   return (
     <article className={`grid grid-cols-[4.5rem_1fr] gap-x-5 gap-y-4 border-b border-line py-7 sm:grid-cols-[6rem_1fr_11rem] sm:gap-x-8 ${isPast ? 'opacity-70' : ''}`}>
-      <div className={`flex flex-col items-center justify-center rounded-2xl py-3 text-center ${isPast ? 'bg-crema' : 'bg-sand text-roast'}`}>
+      <div className={`flex flex-col items-center justify-center self-start rounded-2xl py-3 text-center ${isPast ? 'bg-crema' : 'bg-sand text-roast'}`}>
         <span className="text-xs font-medium capitalize">{part(event.event_date, { weekday: 'short' })}</span>
         <span className="display text-4xl leading-none [color:inherit] sm:text-5xl">{part(event.event_date, { day: 'numeric' })}</span>
         <span className="text-xs font-medium capitalize">{part(event.event_date, { month: 'short' })}</span>
