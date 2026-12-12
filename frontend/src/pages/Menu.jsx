@@ -3,11 +3,6 @@ import { Plus, Search, X } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import client, { normalizeError } from '../api/client.js';
 import MenuRow from '../features/catalog/MenuRow.jsx';
-import MenuTile from '../features/catalog/MenuTile.jsx';
-import SplitMenu from '../features/catalog/SplitMenu.jsx';
-import BoldMenu from '../features/catalog/BoldMenu.jsx';
-import Etalase from '../features/catalog/Etalase.jsx';
-import MenuBook from '../features/catalog/MenuBook.jsx';
 import { formatRupiah } from '../lib/format.js';
 import { getMenuImage } from '../lib/media.js';
 import MenuDetailModal from '../features/catalog/MenuDetailModal.jsx';
@@ -88,31 +83,6 @@ function SignatureShowcase({ items, onSelect }) {
   );
 }
 
-// Gaya galeri (?gaya=galeri): masonry ubin foto dan ubin tipografi.
-const MASONRY = 'columns-2 gap-4 md:columns-3 md:gap-6 xl:columns-4';
-
-function GalleryList({ items, onSelect }) {
-  return (
-    <ul className={MASONRY}>
-      {items.map((menu) => (
-        <MenuTile key={menu.id} menu={menu} onSelect={onSelect} />
-      ))}
-    </ul>
-  );
-}
-
-function CategoryGallery({ cat, items, onSelect }) {
-  return (
-    <section aria-labelledby={`cat-${cat}`}>
-      <div className="mb-6 flex items-baseline justify-between gap-4">
-        <h2 id={`cat-${cat}`} className="headline text-[clamp(2rem,4.5vw,3.25rem)]">{cat}</h2>
-        <span className="text-sm text-husk">{items.length} menu</span>
-      </div>
-      <GalleryList items={items} onSelect={onSelect} />
-    </section>
-  );
-}
-
 function CategoryList({ cat, items, onSelect }) {
   return (
     <section aria-labelledby={`cat-${cat}`}>
@@ -139,14 +109,6 @@ export default function Menu() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedMenu, setSelectedMenu] = useState(null);
-  // Uji coba gaya tampilan; dipertahankan saat filter kategori berubah.
-  const gaya = searchParams.get('gaya') || '';
-  const isGallery = gaya === 'galeri';
-  // Default: split (kategori menempel di kiri). Gaya lain tetap bisa dibuka, mis. ?gaya=papan.
-  const isSplit = !gaya || gaya === 'split';
-  const isBold = gaya === 'berani';
-  const isEtalase = gaya === 'etalase';
-  const isBook = gaya === 'buku';
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedQuery(searchQuery.trim()), 350);
@@ -171,8 +133,7 @@ export default function Menu() {
     setError(null);
     try {
       const params = {};
-      // Buku menu memuat semua kategori; kategori di URL dipakai untuk melompat.
-      if (selectedCategory && !isBook) params.category = selectedCategory;
+      if (selectedCategory) params.category = selectedCategory;
       if (debouncedQuery) params.q = debouncedQuery;
       const res = await client.get('/menus', { params });
       setMenus(res.data.data || []);
@@ -190,24 +151,24 @@ export default function Menu() {
 
   const handleCategorySelect = (category) => {
     setSelectedCategory(category);
-    setSearchParams({ ...(category ? { category } : {}), ...(gaya ? { gaya } : {}) });
+    setSearchParams(category ? { category } : {});
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const resetFilters = () => {
     setSearchQuery('');
     setSelectedCategory('');
-    setSearchParams(gaya ? { gaya } : {});
+    setSearchParams({});
   };
 
   // Tanpa filter: kelompokkan per kategori supaya katalog panjang mudah dipindai.
   const groups = useMemo(() => {
-    if (debouncedQuery || (selectedCategory && !isBook)) return null;
+    if (selectedCategory || debouncedQuery) return null;
     const order = categories.length ? categories : sortCategories([...new Set(menus.map((m) => m.category))]);
     return order
       .map((cat) => ({ cat, items: menus.filter((m) => m.category === cat) }))
       .filter((g) => g.items.length > 0);
-  }, [menus, categories, selectedCategory, debouncedQuery, isBook]);
+  }, [menus, categories, selectedCategory, debouncedQuery]);
 
   const hasFilter = Boolean(searchQuery || selectedCategory);
   const signature = groups?.find((g) => g.cat === SIGNATURE)?.items ?? [];
@@ -216,11 +177,7 @@ export default function Menu() {
     <div>
       <PageHeader
         title="Menu"
-        description={
-          isBook
-            ? 'Ketuk harga untuk langsung menambah ke keranjang. Ketuk nama menu untuk melihat detail dan mengatur jumlah.'
-            : 'Ketuk menu untuk memilih varian dan jumlah. Signature Coffee dihitung dua kali untuk minimum Himar Delivery.'
-        }
+        description="Ketuk menu untuk memilih varian dan jumlah. Signature Coffee dihitung dua kali untuk minimum Himar Delivery."
       >
         <div className="relative w-full md:max-w-sm">
             <label htmlFor="menu-search" className="sr-only">Cari menu</label>
@@ -247,7 +204,7 @@ export default function Menu() {
       </PageHeader>
 
       {/* Chip kategori menempel di bawah navbar */}
-      <div className={`sticky top-[var(--nav-offset)] z-30 ${isSplit && !hasFilter ? 'lg:hidden' : ''} ${(isEtalase && !hasFilter) || isBook ? 'hidden' : ''} border-b border-line bg-roast/[0.97] transition-[top] duration-[450ms] ease-[var(--ease-out-quart)]`}>
+      <div className="sticky top-[var(--nav-offset)] z-30 border-b border-line bg-roast/[0.97] transition-[top] duration-[450ms] ease-[var(--ease-out-quart)]">
         <div className="wrap py-2">
           <CategoryFilter categories={categories} selected={selectedCategory} onSelect={handleCategorySelect} />
         </div>
@@ -275,21 +232,6 @@ export default function Menu() {
             )}
           </div>
         ) : groups ? (
-          isBook ? (
-            <MenuBook groups={groups} onSelect={setSelectedMenu} initialCategory={selectedCategory} />
-          ) : isEtalase ? (
-            <Etalase groups={groups} />
-          ) : isBold ? (
-            <BoldMenu groups={groups} onSelect={setSelectedMenu} />
-          ) : isSplit ? (
-            <SplitMenu groups={groups} onSelect={setSelectedMenu} />
-          ) : isGallery ? (
-            <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-20 pb-[var(--section-space)] pt-12">
-              {groups.map(({ cat, items }) => (
-                <CategoryGallery key={cat} cat={cat} items={items} onSelect={setSelectedMenu} />
-              ))}
-            </div>
-          ) : (
           <>
             {signature.length > 0 && <SignatureShowcase items={signature} onSelect={setSelectedMenu} />}
             <div className="wrap grid gap-16 pb-[var(--section-space)] pt-14">
@@ -300,14 +242,6 @@ export default function Menu() {
                 ))}
             </div>
           </>
-          )
-        ) : isGallery ? (
-          <div className="wrap pb-[var(--section-space)] pt-8">
-            <p className="mb-6 text-sm text-husk">
-              {menus.length} menu{debouncedQuery ? ` untuk "${debouncedQuery}"` : ''}
-            </p>
-            <GalleryList items={menus} onSelect={setSelectedMenu} />
-          </div>
         ) : selectedCategory === SIGNATURE && !debouncedQuery ? (
           <SignatureShowcase items={menus} onSelect={setSelectedMenu} />
         ) : (
