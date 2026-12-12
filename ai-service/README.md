@@ -1,6 +1,6 @@
 # Himar Coffee AI Service
 
-Layanan FastAPI untuk chatbot Himar Coffee. Menggabungkan model klasifikasi intent buatan tim Data Science (TF-IDF + Logistic Regression) dengan pipeline RAG (embedding + ChromaDB) dan LLM Google Gemini (cadangan: Groq).
+Layanan FastAPI untuk chatbot Himar Coffee. Menggabungkan model klasifikasi intent buatan tim Data Science (TF-IDF + Logistic Regression) dengan pipeline RAG (embedding + ChromaDB) dan LLM lewat Groq (`openai/gpt-oss-120b`, tier gratis, bisa beberapa kunci). Gemini tersedia sebagai opsi bila kuncinya diisi.
 
 ## 1. Masalah yang diselesaikan
 
@@ -24,7 +24,7 @@ POST /api/v1/chat {session_id, message}
           |
    rag.py -> vectorstore.KnowledgeIndex (Chroma cosine, BATAS_JARAK 0.60)
           |   dokumen live dari backend (catalog.py + knowledge.py)
-   llm.generate             prompt template + few-shot, Gemini (atau Groq)
+   llm.generate             prompt template + few-shot, Groq (opsi: Gemini)
           |                 gagal/timeout -> jawaban dari dokumen retrieval
    {intent, confidence, reply}
 ```
@@ -39,7 +39,7 @@ Modul di `src/`:
 | `catalog.py`, `knowledge.py` | Mengambil produk, kategori, bestseller, event dari backend, lalu menyusun dokumen teks bersama dokumen statis kedai (jam, lokasi, pemesanan). |
 | `vectorstore.py` | Koleksi Chroma `himar_knowledge` (cosine). Dokumen yang namanya disebut persis di pertanyaan (mis. "bakmi asin") dimasukkan lebih dulu, lalu hasil embedding dengan jarak <= `BATAS_JARAK`. |
 | `rag.py` | Konteks sesuai intent: dokumen event untuk `tanya_event`, bestseller di depan untuk `tanya_menu_favorit`, dokumen kategori di depan bila pertanyaan menyebut kategori. |
-| `llm.py` | Gemini API (default bila `GEMINI_API_KEY` terisi) atau Groq, system prompt + 3 contoh few-shot, kalimat penutup per intent yang mengarahkan ke halaman dan tombol yang ditampilkan backend (Menu atau Event), timeout, dan fallback jawaban dari dokumen. |
+| `llm.py` | Groq (dipakai saat ini, dengan pindah kunci otomatis saat kena batas 429) atau Gemini bila `GEMINI_API_KEY` diisi, system prompt + 3 contoh few-shot, kalimat penutup per intent yang mengarahkan ke halaman dan tombol yang ditampilkan backend (Menu atau Event), timeout, dan fallback jawaban dari dokumen. |
 | `main.py` | `/health`, `/api/v1/chat`, `/api/v1/reindex` (header `X-Internal-Key`), Swagger `/docs`. |
 
 ### Routing intent
@@ -73,8 +73,8 @@ Backend memetakan intent ke tombol aksi di chat (menu, checkout/WhatsApp, kunjun
 | ChromaDB 1.5.9 | Vector store | Apache-2.0 | https://www.trychroma.com |
 | PyTorch 2.15.0 (CPU) | Backend embedding | BSD-3 | https://pytorch.org |
 | FastAPI, Uvicorn, Pydantic | API | MIT / BSD-3 / MIT | https://fastapi.tiangolo.com |
-| Google Gen AI SDK | LLM proprietary Gemini (`gemini-flash-latest`) | Apache-2.0 | https://ai.google.dev |
-| Groq SDK | LLM cadangan (`openai/gpt-oss-120b`) | Apache-2.0 | https://console.groq.com |
+| Groq SDK | LLM utama (`openai/gpt-oss-120b`, model open-weight via Groq) | Apache-2.0 | https://console.groq.com |
+| Google Gen AI SDK | Opsi LLM Gemini (`gemini-flash-latest`), tidak aktif bila kunci kosong | Apache-2.0 | https://ai.google.dev |
 
 ## 4. Keseimbangan kelas
 
@@ -220,7 +220,7 @@ Backend menambahkan `actions` (tombol) berdasarkan `intent`: menu/harga/favorit 
 cd ai-service
 uv venv --python 3.11 .venv
 uv pip install -r requirements.txt --torch-backend=cpu
-cp .env.example .env        # isi GEMINI_API_KEY (atau GROQ_API_KEY) dan INTERNAL_API_KEY
+cp .env.example .env        # isi GROQ_API_KEYS (atau GROQ_API_KEY) dan INTERNAL_API_KEY
 .venv/bin/uvicorn src.main:app --reload --port 8000
 .venv/bin/pytest -q
 ```
@@ -238,8 +238,8 @@ Status tes: `115 passed, 1 xfailed` (xfail = kasus "kerjakan tugas kuliah saya",
 | Variabel | Default | Keterangan |
 |---|---|---|
 | `PORT` | `8000` | Port service |
-| `GEMINI_API_KEY` | kosong | Kunci Gemini API (Google AI Studio) |
-| `GROQ_API_KEY` | kosong | Kunci Groq (cadangan). Bila kedua kunci kosong, jawaban memakai fallback dokumen |
+| `GEMINI_API_KEY` | kosong | Opsional: kunci Gemini API (berbayar). Bila diisi, Gemini dipakai menggantikan Groq |
+| `GROQ_API_KEY` | kosong | Kunci Groq (LLM utama). Bila tidak ada kunci sama sekali, jawaban memakai fallback dokumen |
 | `GROQ_API_KEYS` | kosong | Opsional: beberapa kunci Groq dipisah koma atau spasi (boleh juga ditulis di `GROQ_API_KEY`; potongan yang tidak berawalan `gsk_` diabaikan). Bila satu kunci kena batas (429), dipakai kunci berikutnya; kunci yang terakhir berhasil dicoba lebih dulu. Bila kosong, dipakai `GROQ_API_KEY` |
 | `LLM_PROVIDER` | kosong (otomatis) | `gemini`, `groq`, atau kosong: Gemini bila `GEMINI_API_KEY` terisi, selain itu Groq |
 | `GEMINI_MODEL` | `gemini-flash-latest` | Model Gemini; alias `-latest` selalu menunjuk Flash terbaru |
@@ -251,7 +251,7 @@ Status tes: `115 passed, 1 xfailed` (xfail = kasus "kerjakan tugas kuliah saya",
 
 ### Docker / Hugging Face Spaces
 
-`Dockerfile` memakai `python:3.11-slim`, torch CPU, dan port 7860 (wajib di HF Spaces). Isi Space secrets: `GEMINI_API_KEY` (atau `GROQ_API_KEY`), `INTERNAL_API_KEY`, `BACKEND_URL` (URL publik backend). Build lokal:
+`Dockerfile` memakai `python:3.11-slim`, torch CPU, dan port 7860 (wajib di HF Spaces). Isi Space secrets: `GROQ_API_KEYS` (atau `GROQ_API_KEY`), `INTERNAL_API_KEY`, `BACKEND_URL` (URL publik backend). Build lokal:
 
 ```bash
 docker build -t himar-ai ai-service && docker run -p 7860:7860 --env-file ai-service/.env himar-ai
