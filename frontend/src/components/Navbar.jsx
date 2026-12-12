@@ -8,6 +8,7 @@ import HimarEmblem from './fx/HimarEmblem.jsx';
 import OpenStatus from './OpenStatus.jsx';
 
 const navLinks = [
+  { name: 'Beranda', path: '/beranda' },
   { name: 'Menu', path: '/menu' },
   { name: 'Event', path: '/events' },
   { name: 'Kunjungi', path: '/kunjungi' },
@@ -107,7 +108,7 @@ export default function Navbar() {
             className="overflow-hidden lg:hidden"
           >
             <div className="wrap grid pb-6 pt-2">
-              {[{ name: 'Beranda', path: '/' }, ...navLinks].map((link) => (
+              {navLinks.map((link) => (
                 <NavLink
                   key={link.path}
                   to={link.path}

@@ -3,7 +3,8 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { CartProvider } from './features/cart/CartContext.jsx';
 import { AuthProvider, ProtectedRoute } from './features/admin/AuthProvider.jsx';
 import Layout from './components/Layout.jsx';
-import Home from './pages/Home.jsx';
+import Landing from './pages/Landing.jsx';
+const Home = lazy(() => import('./pages/Home.jsx'));
 const Menu = lazy(() => import('./pages/Menu.jsx'));
 const Events = lazy(() => import('./pages/Events.jsx'));
 const Visit = lazy(() => import('./pages/Visit.jsx'));
@@ -36,6 +37,14 @@ function App() {
           {/* Public Routes with Layout (Navbar, Footer, CartDrawer, ChatWidget) */}
           <Route
             path="/"
+            element={
+              <Layout>
+                <Landing />
+              </Layout>
+            }
+          />
+          <Route
+            path="/beranda"
             element={
               <Layout>
                 <Home />

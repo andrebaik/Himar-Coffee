@@ -17,6 +17,7 @@ export default function Footer() {
         </div>
 
         <nav aria-label="Navigasi footer" className="grid content-start gap-1 text-[0.95rem]">
+          <Link className="link-night w-fit no-underline hover:underline" to="/beranda">Beranda</Link>
           <Link className="link-night w-fit no-underline hover:underline" to="/menu">Menu</Link>
           <Link className="link-night w-fit no-underline hover:underline" to="/events">Event</Link>
           <Link className="link-night w-fit no-underline hover:underline" to="/kunjungi">Kunjungi kedai</Link>

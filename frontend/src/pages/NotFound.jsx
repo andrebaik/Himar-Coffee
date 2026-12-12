@@ -14,7 +14,7 @@ export default function NotFound() {
             Seperti domba yang hilang dari kawanan. Tautannya mungkin sudah pindah atau salah ketik.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <Link to="/" className="btn-sand min-h-14 px-8">
+            <Link to="/beranda" className="btn-sand min-h-14 px-8">
               Ke beranda
             </Link>
             <Link to="/menu" className="btn-ghost min-h-14 px-7">
