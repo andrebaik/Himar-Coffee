@@ -168,7 +168,7 @@ Contoh pertanyaan dalam konteks (10 kasus, dari eval yang sama). Semuanya dijawa
 
 Kasus terakhir terklasifikasi `di_luar_konteks` dengan confidence rendah, tetapi retrieval menemukan dokumen menu yang relevan sehingga tetap dijawab.
 
-Catatan: "menu non-kopi apa saja?" dijawab tidak lengkap. Jawabannya hanya menyebut satu menu, karena retrieval hanya mengembalikan beberapa dokumen teratas, bukan seluruh kategori non-kopi.
+Catatan: awalnya "menu non-kopi apa saja?" hanya dijawab dengan satu menu (Bakmi Spesial), karena retrieval mengembalikan dokumen per menu, bukan seluruh kelompok. Sekarang ada **dokumen grup** yang disusun otomatis dari database: minuman non-kopi, minuman kopi, serta makanan dan camilan. Kelompoknya ditentukan dari nama kategori dan deskripsi menu, jadi menu berbahan espresso seperti Mocktail Coffee masuk kelompok kopi. Bila pertanyaan menyebut "non kopi", "bukan kopi", "ga ngopi", "makanan", atau "cemilan", dokumen grup itu ditaruh paling depan. Hasilnya, chatbot sekarang menyebut ke-14 minuman non-kopi (Milky Based, Mixed Drink, Tea Based) sesuai database.
 
 ## 7. Penanganan kegagalan
 
@@ -231,7 +231,7 @@ Swagger: http://localhost:8000/docs. Pastikan backend jalan di `BACKEND_URL` aga
 curl -X POST http://localhost:8000/api/v1/reindex -H "X-Internal-Key: <INTERNAL_API_KEY>"
 ```
 
-Status tes: `91 passed, 1 xfailed` (xfail = kasus "kerjakan tugas kuliah saya", keterbatasan model yang diketahui).
+Status tes: `102 passed, 1 xfailed` (xfail = kasus "kerjakan tugas kuliah saya", keterbatasan model yang diketahui).
 
 ### Variabel lingkungan
 

@@ -131,3 +131,30 @@ async def test_warm_walau_hash_sama(capture, monkeypatch):
     await rag.refresh_index()
     await rag.refresh_index()  # hash sama -> rebuild 0
     assert len(warmed) == 2
+
+
+@pytest.mark.parametrize("q", ["menu non-kopi apa saja?", "ada minuman non kopi?", "minuman yang bukan kopi apa",
+                               "aku ga ngopi, ada minuman apa?", "minuman selain kopi dong"])
+async def test_pertanyaan_non_kopi_pakai_grup(capture, q):
+    from tests.test_knowledge import MENU_CAMPUR
+    idx, got = capture
+    idx.rebuild(build_documents(MENU_CAMPUR))
+    await rag.answer(q, "tanya_menu")
+    assert got["ctx"][0].startswith("[Minuman non-kopi")
+
+
+@pytest.mark.parametrize("q", ["makanannya ada apa aja?", "ada cemilan ga?"])
+async def test_pertanyaan_makanan_pakai_grup(capture, q):
+    from tests.test_knowledge import MENU_CAMPUR
+    idx, got = capture
+    idx.rebuild(build_documents(MENU_CAMPUR))
+    await rag.answer(q, "tanya_menu")
+    assert got["ctx"][0].startswith("[Makanan")
+
+
+async def test_kopi_biasa_tidak_memicu_grup_non_kopi(capture):
+    from tests.test_knowledge import MENU_CAMPUR
+    idx, got = capture
+    idx.rebuild(build_documents(MENU_CAMPUR))
+    await rag.answer("rekomendasi kopi susu", "tanya_menu")
+    assert not any(c.startswith("[Minuman non-kopi") for c in got.get("ctx", [])[:1])

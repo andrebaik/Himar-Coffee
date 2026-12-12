@@ -70,6 +70,13 @@ async def refresh_with_retry(jeda=None) -> int:
     return n
 
 
+# Pertanyaan yang menyebut satu kelompok menu utuh: dokumen grup (berisi semua menu
+# kelompok itu dari database) ditaruh paling depan agar jawaban tidak hanya 1-2 menu.
+_POLA_GRUP = [
+    ("Minuman non-kopi", re.compile(r"\b(non|tanpa|bukan|selain|ga|gak|nggak|ngga|tidak|gk|g)\s*-?\s*(kopi|ngopi|coffee)\b")),
+    ("Makanan", re.compile(r"\b(makanan\w*|makan|cemilan\w*|camilan\w*|snack|nyemil|ngemil)\b")),
+]
+
 TANPA_EVENT = "[Event] Belum ada jadwal event mendatang yang diterbitkan. Pantau halaman Event di website."
 
 
@@ -86,7 +93,10 @@ def _context_sync(message: str, intent: str, k: int = 3) -> list[str]:
         awal = nama.split()[0].lower() if nama else ""
         if len(awal) >= 5 and awal in kata:
             kategori.append(d)
-    context = kategori + [d for d in depan if d not in kategori]
+    teks = message.lower()
+    grup = [d for d in idx.docs_by_jenis("grup")
+            if any(p.search(teks) and d.startswith("[" + judul) for judul, p in _POLA_GRUP)]
+    context = grup + [d for d in kategori + depan if d not in grup]
     for t in idx.retrieve(message, k):
         if t not in context:
             context.append(t)
