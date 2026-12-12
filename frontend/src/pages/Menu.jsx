@@ -5,6 +5,7 @@ import client, { normalizeError } from '../api/client.js';
 import MenuRow from '../features/catalog/MenuRow.jsx';
 import MenuTile from '../features/catalog/MenuTile.jsx';
 import SplitMenu from '../features/catalog/SplitMenu.jsx';
+import BoldMenu from '../features/catalog/BoldMenu.jsx';
 import { formatRupiah } from '../lib/format.js';
 import { getMenuImage } from '../lib/media.js';
 import MenuDetailModal from '../features/catalog/MenuDetailModal.jsx';
@@ -140,6 +141,7 @@ export default function Menu() {
   const gaya = searchParams.get('gaya') || '';
   const isGallery = gaya === 'galeri';
   const isSplit = gaya === 'split';
+  const isBold = gaya === 'berani';
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedQuery(searchQuery.trim()), 350);
@@ -263,7 +265,9 @@ export default function Menu() {
             )}
           </div>
         ) : groups ? (
-          isSplit ? (
+          isBold ? (
+            <BoldMenu groups={groups} onSelect={setSelectedMenu} />
+          ) : isSplit ? (
             <SplitMenu groups={groups} onSelect={setSelectedMenu} />
           ) : isGallery ? (
             <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-20 pb-[var(--section-space)] pt-12">
