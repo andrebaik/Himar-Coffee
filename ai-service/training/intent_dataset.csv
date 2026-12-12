@@ -1,0 +1,536 @@
+text,intent
+"Halo, admin",sapaan
+Bisa kasih tahu waktu buka dan tutupnya?,tanya_jam_buka
+Tolong refund pesanan saya,keluhan
+menu favorit pelanggan apa aja ya,tanya_menu_favorit
+dadah,pamitan
+Ada event yang akan diselenggarakan dalam waktu dekat?,tanya_event
+apa menu yang paling digemari pelanggan?,tanya_menu_favorit
+Apa perbedaan laptop dan komputer desktop?,fallback
+Produk unggulan Himar Coffee apa?,tanya_menu_favorit
+Tolong jelaskan cara memesan menu.,tanya_pemesanan
+Jam berapa kedainya mulai beroperasi?,tanya_jam_buka
+"Baik, sampai nanti",pamitan
+Apakah ada acara di Himar Coffee?,tanya_event
+mau pesen gimana caranya?,tanya_pemesanan
+Menu andalan Himar Coffee apa saja?,tanya_menu_favorit
+Boleh lihat katalog menu Himar Coffee?,tanya_menu
+jadwal nobar kapan?,tanya_event
+Apa manfaat olahraga secara teratur?,fallback
+Di mana saya bisa menemukan Himar Coffee?,tanya_lokasi
+Aku mau lihat daftar menu Himar Coffee.,tanya_menu
+Untuk satu kopi perlu bayar berapa?,tanya_harga
+brp harga kopi disini?,tanya_harga
+ada rekomendasi minuman yang segar?,tanya_menu_favorit
+"Patokan lokasi Himar Coffee apa, ya?",tanya_lokasi
+???,fallback
+yang paling direkomendasikan apa kak?,tanya_menu_favorit
+Tempatnya berisik banget,keluhan
+Apa manfaat membaca buku setiap hari?,fallback
+Ada makanan berat apa saja?,tanya_menu
+Apakah sekarang masih buka?,tanya_jam_buka
+menu andalan apa aja sih di sini?,tanya_menu_favorit
+Minuman paling banyak dicari apa?,tanya_menu_favorit
+Ada acara menarik yang akan datang?,tanya_event
+Selamat pagi,sapaan
+oke makasih ya,pamitan
+Bagaimana cara pesan kopi?,tanya_pemesanan
+"Malam, min",sapaan
+rekomendasi minuman dingin dong,tanya_menu_favorit
+Berapa harga minumannya?,tanya_harga
+Aku mau tahu harga menu kopinya.,tanya_harga
+Hallo,sapaan
+Gelasnya kotor,keluhan
+Berapa harga satu gelas kopi?,tanya_harga
+Aku mau tahu jadwal operasional kedai.,tanya_jam_buka
+"Hai, min",sapaan
+list minuman dong,tanya_menu
+Kalau mau ke Himar Coffee harus ke mana?,tanya_lokasi
+Hari ini buka sampai jam berapa?,tanya_jam_buka
+Boleh tahu daftar harga menunya?,tanya_harga
+Di mana saya bisa memesan menu Himar Coffee?,tanya_pemesanan
+Bisa minta informasi harga produk?,tanya_harga
+Saya pergi dulu,pamitan
+pagi,sapaan
+Himar Coffee sedang mengadakan event apa?,tanya_event
+menu unggulan di sini apa aja?,tanya_menu_favorit
+"Saya mau pesan kopi, caranya bagaimana?",tanya_pemesanan
+Himar Coffee ada di mana?,tanya_lokasi
+bisa order online ga?,tanya_pemesanan
+Menu andalan di sini apa?,tanya_menu_favorit
+Pelayanannya lambat banget,keluhan
+Himar Coffee menyediakan menu apa saja?,tanya_menu
+Boleh lihat pilihan produk Himar Coffee?,tanya_menu
+Menu yang paling disukai pelanggan apa?,tanya_menu_favorit
+Pesanan GoFood saya tumpah,keluhan
+qwerty,fallback
+Bisa lihat informasi acara Himar Coffee?,tanya_event
+Pesanan ShopeeFood saya telat sampai,keluhan
+Himar Coffee mulai buka pukul berapa setiap hari?,tanya_jam_buka
+Permisi,sapaan
+ada promo weekend ga?,tanya_event
+"Hai, Himar Coffee",sapaan
+Ada live music di Himar Coffee?,tanya_event
+Apa penyebab terjadinya gempa bumi?,fallback
+Apa Himar Coffee buka dari pagi?,tanya_jam_buka
+kalau baru pertama kali ke sini enaknya pesan apa?,tanya_menu_favorit
+Kisaran harga makanan di sini berapa?,tanya_harga
+Rata-rata pengeluaran per orang berapa?,tanya_harga
+Apakah bulan ini ada event?,tanya_event
+cappuccino berapa?,tanya_harga
+Apa yang wajib dicoba kalau pertama kali ke sini?,tanya_menu_favorit
+cara beli tiket event gimana?,tanya_pemesanan
+berapa kurs dolar hari ini?,fallback
+Hello,sapaan
+Bisa diarahkan ke WhatsApp untuk memesan?,tanya_pemesanan
+Ada pilihan makanan dan minuman apa saja?,tanya_menu
+Apa saja kategori menu yang tersedia?,tanya_menu
+nasi goreng harganya brp,tanya_harga
+Minumannya terlalu manis,keluhan
+lokasi Himar Coffee dimana kak,tanya_lokasi
+Pesanan saya tidak lengkap,keluhan
+Aku ingin melihat semua menu yang ada.,tanya_menu
+Menu yang tersedia bisa dilihat di mana?,tanya_menu
+Terima kasih sudah membantu,pamitan
+gimana cara pesennya?,tanya_pemesanan
+Best seller nya apa kak?,tanya_menu_favorit
+Aku ingin melihat semua produk Himar Coffee.,tanya_menu
+ada apa aja di menunya?,tanya_menu
+Himar Coffee di Garut dimana tepatnya?,tanya_lokasi
+asdfgh,fallback
+Terima kasih,pamitan
+Ada kegiatan apa dalam waktu dekat?,tanya_event
+Ada menu yg wajib dicoba?,tanya_menu_favorit
+Halo,sapaan
+Bagaimana cara membuat akun GitHub?,fallback
+Minggu ini ada acara apa saja?,tanya_event
+Himar Coffee tutup jam berapa?,tanya_jam_buka
+Himar Coffee punya agenda acara apa?,tanya_event
+"Hai Himar, mau tanya dong",sapaan
+Boleh minta alamat lengkapnya?,tanya_lokasi
+Harga makanan berat mulai dari berapa?,tanya_harga
+Apakah ada layanan pemesanan online?,tanya_pemesanan
+ada event apa aja?,tanya_event
+Apa saja daftar minuman yang ada?,tanya_menu
+apa yang paling sering dipesan di sini?,tanya_menu_favorit
+hari ini buka ga?,tanya_jam_buka
+Jam operasional kedainya bagaimana?,tanya_jam_buka
+"Pagi, min",sapaan
+Apa minuman yang jadi favorit pelanggan Himar?,tanya_menu_favorit
+Aku mau tahu lokasi kedainya.,tanya_lokasi
+tampilkan semua menu yang tersedia,tanya_menu
+makasih kak,pamitan
+tolong buatkan kode Python,fallback
+Mengapa hujan bisa turun?,fallback
+"Makasih, aku tutup dulu ya",pamitan
+ada menu apa aja kak?,tanya_menu
+Bagaimana cara order di sini?,tanya_pemesanan
+buka jam brp?,tanya_jam_buka
+Ada menu non kopi apa saja?,tanya_menu
+Kalau mau order harus menghubungi siapa?,tanya_pemesanan
+Bagaimana cara membuat website sederhana?,fallback
+Apa menu favorit di Himar Coffee?,tanya_menu_favorit
+buka sampai jam berapa kak,tanya_jam_buka
+cara membuat kopi sendiri di rumah,fallback
+pesenan gw lama bgt,keluhan
+Apakah ada pertunjukan musik di sini?,tanya_event
+kamu punya pacar?,fallback
+Bisa pesan minuman lewat WhatsApp?,tanya_pemesanan
+Apakah bisa pesan secara online?,tanya_pemesanan
+Event berikutnya kapan diadakan?,tanya_event
+menu di sini ada apa aja ya kak,tanya_menu
+"Aku bingung mau pesan apa, ada rekomendasi?",tanya_menu_favorit
+Bagaimana cara menghitung luas segitiga?,fallback
+"Thanks, bye",pamitan
+harga espresso berapa ya,tanya_harga
+Makanan favorit di Himar Coffee apa?,tanya_menu_favorit
+Buka setiap hari dari jam berapa?,tanya_jam_buka
+Kopi yang dijual harganya berapa?,tanya_harga
+Bagaimana cara melakukan pemesanan?,tanya_pemesanan
+Toiletnya kotor,keluhan
+Malam,sapaan
+Apakah boleh tahu harga minumannya?,tanya_harga
+Ada daftar makanan dan minumannya?,tanya_menu
+mau lihat menu lengkapnya,tanya_menu
+Ada event apa minggu ini?,tanya_event
+Apa itu machine learning?,fallback
+Harga di struk beda sama menu,keluhan
+list menu dong min,tanya_menu
+mahal ga sih di sini?,tanya_harga
+Tolong tampilkan katalog menu.,tanya_menu
+Menu paling populer di Himar apa?,tanya_menu_favorit
+boleh minta menunya kak?,tanya_menu
+Jam operasionalnya dari jam berapa sampai jam berapa?,tanya_jam_buka
+Harga minuman paling murah berapa?,tanya_harga
+Sampai malam masih buka tidak?,tanya_jam_buka
+liat menu dong,tanya_menu
+Apakah ada kegiatan khusus akhir pekan ini?,tanya_event
+Nasi gorengnya keasinan,keluhan
+Rekomendasi menu terbaik di Himar Coffee dong.,tanya_menu_favorit
+terima kasih banyak,pamitan
+Berapa kisaran harga menu di sini?,tanya_harga
+Kedai Himar Coffee berada di wilayah mana?,tanya_lokasi
+Bisa kasih tahu harga minumannya?,tanya_harga
+Menu apa saja yang bisa aku pesan?,tanya_menu
+Kapan jam operasional Himar Coffee?,tanya_jam_buka
+Kopi apa yang paling enak di Himar?,tanya_menu_favorit
+Sampai ketemu lagi,pamitan
+"Siang, min",sapaan
+Kalau harga kopinya berapa?,tanya_harga
+Sampai nanti,pamitan
+Apa perbedaan RAM dan ROM?,fallback
+"hai, saya ingin bertanya",sapaan
+Mengapa langit berwarna biru?,fallback
+Ada rambut di makanan saya,keluhan
+Kode Order ID saya tidak valid,keluhan
+Aku mau melihat pilihan menu di sini.,tanya_menu
+Assalamualaikum min,sapaan
+hahaha,fallback
+Bisa kasih gambaran menu yang dijual?,tanya_menu
+Minumannya kurang manis banget,keluhan
+Hello kak,sapaan
+rekomendasiin menu dong,tanya_menu_favorit
+Alamat kedai kopinya di mana?,tanya_lokasi
+Tolong berikan alamat Himar Coffee.,tanya_lokasi
+Mejanya kotor,keluhan
+"udah cukup, makasih",pamitan
+ok thanks,pamitan
+Bisa pesan menu dari rumah?,tanya_pemesanan
+resep nasi goreng,fallback
+Kalau mau pesan untuk dibawa pulang bisa?,tanya_pemesanan
+Tiket event saya tidak bisa dipakai,keluhan
+ada makanan sama minuman apa aja?,tanya_menu
+Ada tautan Maps untuk menuju ke sana?,tanya_lokasi
+"Halo, saya mau bertanya",sapaan
+Permisi min,sapaan
+Jam tutup kedainya pukul berapa?,tanya_jam_buka
+"bingung mau pesen apa, ada saran?",tanya_menu_favorit
+Kedainya tutup pukul berapa malam ini?,tanya_jam_buka
+Jam berapa saya bisa datang ke Himar Coffee?,tanya_jam_buka
+Cara menemukan lokasi Himar Coffee bagaimana?,tanya_lokasi
+Boleh tahu daftar menu yang tersedia sekarang?,tanya_menu
+Ada menu andalan apa di Himar Coffee?,tanya_menu_favorit
+Ada nomor untuk pemesanan?,tanya_pemesanan
+"Saya ingin melakukan order, bagaimana caranya?",tanya_pemesanan
+"Oke, terima kasih",pamitan
+info event dong min,tanya_event
+Budget per orang di sini berapa?,tanya_harga
+siapa pemain bola terbaik dunia?,fallback
+"Sore, min",sapaan
+Stafnya kurang sopan,keluhan
+Apa yang paling enak di sini?,tanya_menu_favorit
+kasih list minumannya dong,tanya_menu
+Porsinya kok sedikit banget,keluhan
+pesenan saya salah bgt,keluhan
+Bagaimana cara menuju Himar Coffee?,tanya_lokasi
+Apa saja pilihan menu di kafe ini?,tanya_menu
+Kira-kira habis berapa per orang di Himar Coffee?,tanya_harga
+Alamat Himar Coffee di mana?,tanya_lokasi
+Bisa kirim lokasi kedainya?,tanya_lokasi
+Bagaimana cara belajar bahasa Inggris?,fallback
+menu andalan nya apa nih?,tanya_menu_favorit
+"Halo, Himar Coffee",sapaan
+community gathering kapan?,tanya_event
+"Harga menu di Himar Coffee berapa, ya?",tanya_harga
+menu apa aja yang ada di sini?,tanya_menu
+jam operasional nya gimana?,tanya_jam_buka
+Apa rekomendasi film horor yang bagus?,fallback
+event minggu ini apa?,tanya_event
+Berapa hasil dari 15 dikali 8?,fallback
+share lokasi dong,tanya_lokasi
+apa aja menu yang dijual?,tanya_menu
+Thank you,pamitan
+Selamat tinggal,pamitan
+minuman paling enak di Himar apa?,tanya_menu_favorit
+Kalau mau pesan menu bagaimana?,tanya_pemesanan
+Pelayanannya kurang ramah,keluhan
+"Permisi, halo",sapaan
+pelayanan nya jelek bgt,keluhan
+Jadwal acara bulan ini ada apa saja?,tanya_event
+kedai nya di daerah mana?,tanya_lokasi
+"kopinya pait bgt, kecewa",keluhan
+Apakah pemesanan bisa lewat WhatsApp?,tanya_pemesanan
+"Terima kasih, sampai jumpa",pamitan
+Assalamualaikum kak,sapaan
+Ada acara yang bisa diikuti pengunjung?,tanya_event
+Hy,sapaan
+Hai kak,sapaan
+alamatnya dimana?,tanya_lokasi
+Di mana saya bisa melihat jadwal event?,tanya_event
+enaknya pesan apa ya kak?,tanya_menu_favorit
+Harga menu Himar Coffee berapa saja?,tanya_harga
+rekomendasi kafe lain di Garut,fallback
+Bagaimana cara membuat presentasi di Canva?,fallback
+dimana tempat nya?,tanya_lokasi
+Siang,sapaan
+Himar Coffee dekat daerah mana?,tanya_lokasi
+Apakah Himar Coffee mengadakan acara rutin?,tanya_event
+Makasih,pamitan
+"Oke, aku pergi dulu",pamitan
+Apakah bisa pesan sebelum datang ke kedai?,tanya_pemesanan
+Tolong beri tahu harga kopi yang tersedia.,tanya_harga
+Makanannya sudah dingin pas datang,keluhan
+sip makasih min,pamitan
+Apa ibu kota negara Jepang?,fallback
+Bisa kasih tahu alamat Himar Coffee?,tanya_lokasi
+Di daerah mana Himar Coffee berada?,tanya_lokasi
+Kopinya kok dingin?,keluhan
+Himar Coffee ada di sekitar mana?,tanya_lokasi
+menu paling laris apa min?,tanya_menu_favorit
+hari minggu buka?,tanya_jam_buka
+Assalamualaikum teh kang,sapaan
+Ada acara komunitas di Himar Coffee?,tanya_event
+Sampai bertemu kembali,pamitan
+Menu kopi di Himar Coffee mulai dari harga berapa?,tanya_harga
+Saya sudah bayar tapi pesanan belum diproses,keluhan
+Boleh rekomendasikan menu favorit di Himar?,tanya_menu_favorit
+Aku pamit dulu ya,pamitan
+menu yang paling recommended apa?,tanya_menu_favorit
+Dah,pamitan
+Cappuccino nya rasanya aneh,keluhan
+Apa makanan dan minuman yang paling laris?,tanya_menu_favorit
+Boleh tahu jam buka Himar Coffee?,tanya_jam_buka
+Ada informasi harga menunya?,tanya_harga
+Permisi kak,sapaan
+ada buka malam ga?,tanya_jam_buka
+bisa pesen lewat web ga?,tanya_pemesanan
+Menu apa yang paling banyak dipesan pelanggan?,tanya_menu_favorit
+Apa saja yang bisa dipesan dari menu?,tanya_menu
+Boleh tahu jadwal event Himar Coffee?,tanya_event
+Makasih atas bantuannya,pamitan
+Kalau sore masih buka?,tanya_jam_buka
+Makasih banyak ya,pamitan
+Himar Coffee jual apa aja?,tanya_menu
+Bagaimana proses pemesanan di Himar Coffee?,tanya_pemesanan
+menunya apa aja ya,tanya_menu
+"Kalau dari pusat Garut, kedainya ada di mana?",tanya_lokasi
+"Kalau mau datang, mulai buka jam berapa?",tanya_jam_buka
+Apakah saya bisa memesan dari website?,tanya_pemesanan
+"Hai, apakah ada yang bisa membantu?",sapaan
+"Kalau pesan minuman, harganya berapa?",tanya_harga
+Selamat malam,sapaan
+Himar Coffee di mana ya?,tanya_lokasi
+ada link google maps nya?,tanya_lokasi
+Siapa presiden pertama Indonesia?,fallback
+Selamat pagi kak,sapaan
+Ada alamat Google Maps-nya?,tanya_lokasi
+Apakah ada acara khusus di sini?,tanya_event
+Hi min,sapaan
+Kalau akhir pekan ada event tidak?,tanya_event
+gimana cara beli tiket live music?,tanya_pemesanan
+Aku ingin tahu daftar makanan dan minumannya.,tanya_menu
+Bisa tunjukkan lokasi kedainya?,tanya_lokasi
+"Halo, ada admin?",sapaan
+Cara memesan di Himar Coffee bagaimana?,tanya_pemesanan
+"Sekian dulu, terima kasih",pamitan
+cuaca hari ini gimana?,fallback
+Bagaimana cara mengatur waktu belajar?,fallback
+Cara order minuman lewat internet bagaimana?,tanya_pemesanan
+Bye bye,pamitan
+saran menu dong kak,tanya_menu_favorit
+Berapa harga menu yang tersedia?,tanya_harga
+apa makanan terlaris di sini?,tanya_menu_favorit
+Ada rekomendasi menu yang populer?,tanya_menu_favorit
+"Baik, makasih",pamitan
+"Lokasi kedainya di mana, ya?",tanya_lokasi
+Apa pengertian kecerdasan buatan?,fallback
+Apakah harga menunya terjangkau?,tanya_harga
+Bagaimana cara mengedit video di laptop?,fallback
+cara order gimana kak,tanya_pemesanan
+Selamat siang,sapaan
+"Pesanan saya salah, yang datang beda",keluhan
+Bagaimana cara membuat program Python?,fallback
+Aku mau tahu pilihan produk yang tersedia.,tanya_menu
+Bisa tampilkan pilihan menu yang tersedia?,tanya_menu
+Menu yang wajib dicoba di Himar apa saja?,tanya_menu_favorit
+Aku mau tahu acara yang akan datang.,tanya_event
+tiket live music berapa?,tanya_event
+Bagaimana cara merawat tanaman di rumah?,fallback
+Kalau ke Himar sebaiknya pesan apa?,tanya_menu_favorit
+makanan nya gk enak,keluhan
+kapan ada coffee workshop?,tanya_event
+Apa saja planet yang ada di tata surya?,fallback
+thanks,pamitan
+Berapa hasil dari 125 dibagi 5?,fallback
+Apa menu best seller Himar Coffee?,tanya_menu_favorit
+Berapa harga setiap menu di sini?,tanya_harga
+"Aku ingin berkunjung, alamatnya di mana?",tanya_lokasi
+Sampai jumpa,pamitan
+tutup jam berapa?,tanya_jam_buka
+harga kopi di Starbucks berapa?,fallback
+apa yang paling laku di Himar Coffee?,tanya_menu_favorit
+Letak kedainya di mana?,tanya_lokasi
+Menu favorit di Himar apa saja?,tanya_menu_favorit
+daftar makanan dong,tanya_menu
+Aku ingin melihat daftar harga Himar Coffee.,tanya_harga
+Apakah kedai buka pada malam hari?,tanya_jam_buka
+Assalamualaikum,sapaan
+Kedai ini buka pukul berapa?,tanya_jam_buka
+Kok lama banget pesanannya?,keluhan
+minuman nya kurang es,keluhan
+Halo kak,sapaan
+rekomendasi makanan dong,tanya_menu_favorit
+Tolong beri tahu informasi event terbaru.,tanya_event
+Himar Coffee Garut lokasinya di mana?,tanya_lokasi
+Saya kecewa dengan pelayanannya,keluhan
+Selamat sore,sapaan
+Pesanan saya belum datang dari tadi,keluhan
+Bisa kasih tahu menu yang tersedia?,tanya_menu
+Biasanya Himar Coffee tutup pukul berapa?,tanya_jam_buka
+Kalau mau beli minuman harus bagaimana?,tanya_pemesanan
+Hai,sapaan
+Tolong tampilkan daftar menunya.,tanya_menu
+ada acara apa bulan ini kak?,tanya_event
+Himar Coffee buka jam berapa?,tanya_jam_buka
+harga menu nya brp kak,tanya_harga
+Di mana aku bisa melihat katalog menu Himar?,tanya_menu
+Sore kak,sapaan
+"Saya mau membeli menu, bagaimana cara pesannya?",tanya_pemesanan
+Bye,pamitan
+ceritakan lelucon dong,fallback
+Harga kopi di sini berapa?,tanya_harga
+Kapan ada event lagi?,tanya_event
+Apa saja pilihan menu di Himar?,tanya_menu
+ada menu apa aja?,tanya_menu
+Kalau makan berdua kira-kira habis berapa?,tanya_harga
+Kalau pagi sudah buka belum?,tanya_jam_buka
+Minuman di sini harganya berapa?,tanya_harga
+Kalian buka jam berapa?,tanya_jam_buka
+ada rekomendasi camilan yang enak?,tanya_menu_favorit
+"Halo, ada orang?",sapaan
+Bisa bantu saya melakukan pemesanan?,tanya_pemesanan
+Terima kasih atas informasinya,pamitan
+Bagaimana cara membuat daftar isi di Word?,fallback
+Aku mau cek katalog menu.,tanya_menu
+pesen dari rumah bisa?,tanya_pemesanan
+Saya mau komplain soal pesanan saya,keluhan
+bisa bayar pakai QRIS?,tanya_pemesanan
+bayarnya bisa pakai apa aja?,tanya_pemesanan
+bisa bayar tunai ga?,tanya_pemesanan
+terima pembayaran e-wallet?,tanya_pemesanan
+bisa transfer bank?,tanya_pemesanan
+bisa bayar pakai kartu debit?,tanya_pemesanan
+metode pembayarannya apa aja?,tanya_pemesanan
+bisa bayar di tempat?,tanya_pemesanan
+di sini bisa bayar pakai gopay ga?,tanya_pemesanan
+bayar pakai OVO bisa kak?,tanya_pemesanan
+Apakah menerima pembayaran non tunai?,tanya_pemesanan
+pembayaran lewat apa aja kak?,tanya_pemesanan
+bisa bayar cash?,tanya_pemesanan
+kalau mau bayar caranya gimana?,tanya_pemesanan
+Boleh bayar pakai Dana?,tanya_pemesanan
+ada pilihan pembayaran apa saja?,tanya_pemesanan
+bayarnya sebelum atau sesudah makan?,tanya_pemesanan
+bisa scan QR buat bayar?,tanya_pemesanan
+Apakah bisa bayar dengan kartu kredit?,tanya_pemesanan
+bisa bayar pakai shopeepay?,tanya_pemesanan
+metode bayar di website apa aja?,tanya_pemesanan
+bisa dibayar nanti pas ambil pesanan?,tanya_pemesanan
+bisa ga bayar pakai transfer?,tanya_pemesanan
+Pembayaran tiket event bisa lewat apa?,tanya_pemesanan
+bisa pesan lewat GoFood?,tanya_pemesanan
+ada layanan antar ke rumah?,tanya_pemesanan
+bisa dibungkus bawa pulang?,tanya_pemesanan
+bisa makan di tempat atau cuma takeaway?,tanya_pemesanan
+Kopinya basi,keluhan
+kopinya hambar banget,keluhan
+"minumannya encer, kayak air",keluhan
+"rasanya aneh, kayak udah lama",keluhan
+Makanannya belum matang,keluhan
+nasi gorengnya gosong,keluhan
+makanannya kok asin banget,keluhan
+Rasanya jauh beda dari biasanya,keluhan
+Mienya lembek banget,keluhan
+kopinya kebanyakan susu,keluhan
+Es nya udah cair semua pas datang,keluhan
+Ada serangga di minuman saya,keluhan
+ada plastik di makanan saya,keluhan
+Gelasnya retak,keluhan
+sendoknya masih kotor,keluhan
+lantainya licin dan kotor,keluhan
+Toiletnya bau,keluhan
+mejanya lengket,keluhan
+"Tempatnya panas banget, ACnya mati ga sih",keluhan
+Wifinya lemot parah,keluhan
+"musiknya kenceng banget, ganggu",keluhan
+Parkirannya sempit dan berantakan,keluhan
+Tempatnya kurang bersih,keluhan
+Kasirnya ketus,keluhan
+pelayannya cuek banget,keluhan
+Stafnya males-malesan,keluhan
+kok dicuekin dari tadi,keluhan
+"pelayanannya lama banget, udah 40 menit",keluhan
+Baristanya salah bikin pesanan,keluhan
+Pesanan saya ketuker sama meja sebelah,keluhan
+pesenan gw kurang satu,keluhan
+Saya pesan dingin tapi datangnya panas,keluhan
+Harga di kasir beda sama di website,keluhan
+kok dihitungnya lebih mahal dari menu,keluhan
+kembaliannya kurang,keluhan
+Saya ditagih dua kali,keluhan
+Saya sudah bayar tapi status pesanan masih belum dibayar,keluhan
+Pembayaran QRIS saya gagal tapi saldo kepotong,keluhan
+Saldo saya kepotong tapi pesanan ga masuk,keluhan
+Tiket yang saya beli tidak terkirim,keluhan
+Kode tiket saya ditolak pas masuk,keluhan
+tiket saya hangus padahal belum dipakai,keluhan
+Driver GoFood bilang pesanan saya kosong,keluhan
+pesanan Grab saya dingin pas sampai,keluhan
+Pesanan online saya ga sampai-sampai,keluhan
+websitenya error pas mau checkout,keluhan
+Saya mau minta refund,keluhan
+uang saya tolong dikembalikan,keluhan
+Saya mau komplain,keluhan
+Saya kecewa banget sama Himar Coffee,keluhan
+parah banget pelayanannya hari ini,keluhan
+ga bakal balik lagi deh,keluhan
+Acaranya mulai telat banget,keluhan
+Event nya ga sesuai yang dijanjikan,keluhan
+Live musicnya kelamaan mulai,keluhan
+kopi susunya masih ada?,tanya_menu
+Apakah menu nasi goreng masih tersedia?,tanya_menu
+stok croissant masih ada?,tanya_menu
+hari ini ada menu yang habis?,tanya_menu
+menu apa yang lagi kosong?,tanya_menu
+besok hujan ga ya?,fallback
+Cuaca di Garut lagi gimana?,fallback
+besok panas atau mendung?,fallback
+Apakah akan ada badai minggu ini?,fallback
+obat demam apa yang bagus?,fallback
+Gimana cara ngilangin pusing?,fallback
+kenapa badan sering pegal?,fallback
+Apakah kopi bagus untuk lambung?,fallback
+Berapa jam tidur yang ideal?,fallback
+Cara diet yang sehat gimana?,fallback
+rekomendasi film terbaru dong,fallback
+lagu yang lagi hits apa?,fallback
+Siapa pemenang liga Inggris tahun lalu?,fallback
+jadwal timnas main kapan?,fallback
+Siapa pemain basket terbaik?,fallback
+skor persib tadi malam berapa?,fallback
+Siapa yang menang pemilu kemarin?,fallback
+Siapa gubernur Jawa Barat?,fallback
+harga emas hari ini berapa?,fallback
+bitcoin naik atau turun?,fallback
+Rekomendasi hotel di Bandung,fallback
+Tempat wisata di Garut apa aja?,fallback
+kafe lain yang enak di Garut,fallback
+Cara ke Jakarta dari Garut gimana?,fallback
+Apa arti mimpi dikejar anjing?,fallback
+ramal nasib aku dong,fallback
+Kamu bisa nyanyi?,fallback
+Kamu umur berapa?,fallback
+siapa yang bikin kamu?,fallback
+Kamu manusia atau robot?,fallback
+aku lagi sedih nih,fallback
+temani aku ngobrol dong,fallback
+Tolong kerjakan tugas kuliah saya,fallback
+Terjemahkan ini ke bahasa Inggris,fallback
+bantu aku bikin CV,fallback
+Cara install Python di laptop,fallback
+Cara reset password Instagram,fallback
+gimana cara nembak cewek,fallback
+Apa kabar dunia hari ini?,fallback
+tolong hitung 45 tambah 78,fallback
+Apa kepanjangan dari NASA?,fallback
+Kenapa matahari terbit dari timur?,fallback
