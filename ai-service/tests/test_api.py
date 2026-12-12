@@ -1,7 +1,11 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from src import main, rag
+from src import config, main, rag
+
+
+KUNCI = "kunci-uji-123"
+H = {"X-Internal-Key": KUNCI}
 
 
 @pytest.fixture
@@ -10,6 +14,7 @@ def c(monkeypatch):
         return None
 
     monkeypatch.setattr(rag, "answer", fake_answer)
+    monkeypatch.setattr(config, "INTERNAL_API_KEY", KUNCI)
     with TestClient(main.app) as client:
         yield client
 
@@ -19,13 +24,13 @@ def test_health(c):
 
 
 def test_kontrak(c):
-    r = c.post("/api/v1/chat", json={"session_id": "sess-12345", "message": "buka jam berapa"}).json()
+    r = c.post("/api/v1/chat", json={"session_id": "sess-12345", "message": "buka jam berapa"}, headers=H).json()
     assert set(r) == {"intent", "confidence", "reply"}
     assert r["intent"] == "tanya_jam_buka"
 
 
 def test_validasi(c):
-    assert c.post("/api/v1/chat", json={"session_id": "x", "message": ""}).status_code == 422
+    assert c.post("/api/v1/chat", json={"session_id": "x", "message": ""}, headers=H).status_code == 422
 
 
 def test_reindex_kunci(c):
@@ -37,8 +42,30 @@ def test_reindex_kunci_benar(c, monkeypatch):
         return 0
 
     monkeypatch.setattr(main, "refresh_index", fake_refresh)
-    r = c.post("/api/v1/reindex", headers={"X-Internal-Key": main.INTERNAL_API_KEY})
+    r = c.post("/api/v1/reindex", headers=H)
     assert r.status_code == 202
+
+
+BODY = {"session_id": "sess-12345", "message": "halo"}
+
+
+def test_chat_tanpa_kunci_ditolak(c):
+    r = c.post("/api/v1/chat", json=BODY)
+    assert r.status_code == 401 and r.json()["detail"]["code"] == "UNAUTHORIZED"
+
+
+def test_chat_kunci_salah_ditolak(c):
+    assert c.post("/api/v1/chat", json=BODY, headers={"X-Internal-Key": "salah"}).status_code == 401
+
+
+def test_kunci_server_kosong_selalu_tolak(c, monkeypatch):
+    monkeypatch.setattr(config, "INTERNAL_API_KEY", "")
+    assert c.post("/api/v1/chat", json=BODY, headers={"X-Internal-Key": ""}).status_code == 401
+
+
+def test_tanpa_cors(c):
+    r = c.options("/api/v1/chat", headers={"Origin": "https://situs-lain.com", "Access-Control-Request-Method": "POST"})
+    assert "access-control-allow-origin" not in r.headers
 
 
 def test_konfigurasi_dan_balasan():

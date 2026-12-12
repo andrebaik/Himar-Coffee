@@ -20,7 +20,10 @@ export const chat = async ({ session_id, message }) => {
     const res = await axios.post(
       `${config.AI_SERVICE_URL}/api/v1/chat`,
       { session_id, message },
-      { timeout: Number(config.AI_TIMEOUT_MS) || 20000 }
+      {
+        headers: { 'X-Internal-Key': config.INTERNAL_API_KEY },
+        timeout: Number(config.AI_TIMEOUT_MS) || 20000,
+      }
     );
 
     const data = res.data;

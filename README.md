@@ -219,7 +219,7 @@ web-himar/
 |----------|-----------|--------------|
 | `PORT` | Port service AI | `8000` |
 | `GROQ_API_KEY` | API Key dari Groq Cloud | `gsk_...` |
-| `INTERNAL_API_KEY` | Kunci internal sinkronisasi | `ganti_dengan_kunci_acak` |
+| `INTERNAL_API_KEY` | Kunci internal backend ↔ ai-service (`/chat` dan `/reindex`), harus sama di backend | `ganti_dengan_kunci_acak` |
 | `BACKEND_URL` | URL backend untuk fetch katalog | `http://localhost:4000` |
 | `GROQ_MODEL` | Model Groq | `openai/gpt-oss-120b` |
 | `LLM_TIMEOUT_S` | Batas waktu panggilan LLM (detik) | `12` |

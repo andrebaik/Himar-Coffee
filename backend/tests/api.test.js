@@ -337,6 +337,7 @@ describe('Chat actions for granular ai-service intents', () => {
         .post('/api/v1/chat')
         .send({ session_id: 'session123456', message: 'halo' });
       expect(spy).toHaveBeenCalledTimes(1);
+      expect(spy.mock.calls[0][2].headers['X-Internal-Key']).toBe(config.INTERNAL_API_KEY);
       expect(res.body.data.reply).toBe('ok');
       expect(res.body.data.intent).toBe(intent);
       return res;
