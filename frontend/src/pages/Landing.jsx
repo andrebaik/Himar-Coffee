@@ -19,12 +19,13 @@ const EASE = [0.16, 1, 0.3, 1];
 // Layanan yang bergantung pada setting admin; sisanya selalu tersedia.
 const SERVICE_TOGGLE = { delivery: 'delivery_enabled', outoftown: 'out_of_town_enabled' };
 
-// Parallax halus: kolom ganjil bergerak lebih jauh dari kolom genap saat di-scroll.
-function ParallaxItem({ progress, depth, className, children }) {
+// Parallax: kolom bergerak beda kecepatan (ganjil naik, genap turun) dan foto bergeser di dalam bingkainya.
+function ParallaxItem({ progress, depth, inner, className, children }) {
   const y = useTransform(progress, [0, 1], [depth, -depth]);
+  const imgY = useTransform(progress, [0, 1], [`-${inner}%`, `${inner}%`]);
   return (
     <motion.li style={{ y }} className={className}>
-      {children}
+      {children(imgY)}
     </motion.li>
   );
 }
@@ -66,7 +67,8 @@ export default function Landing() {
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
   }, []);
-  const depthFor = (i) => (reduceMotion ? 0 : (i % 2 === 1 ? 1 : 0.35) * (isWide ? 70 : 24));
+  const depthFor = (i) => (reduceMotion ? 0 : (i % 2 === 1 ? 1 : -0.4) * (isWide ? 120 : 36));
+  const innerShift = reduceMotion ? 0 : 4.5;
 
   const signatureCount = menus?.filter((m) => m.category === 'Signature Coffee').length ?? 0;
   // Mosaik: menu berfoto, satu per kategori dan tanpa foto kembar, minuman didahulukan.
@@ -180,14 +182,16 @@ export default function Landing() {
           {photos.length > 0 && (
             <ul className="mt-14 grid grid-cols-2 gap-x-5 gap-y-10 md:mt-20 md:grid-cols-4 md:gap-x-8">
               {photos.map((menu, i) => (
-                <ParallaxItem key={menu.id} progress={racikanProgress} depth={depthFor(i)} className={i % 2 === 1 ? 'md:pt-16' : ''}>
+                <ParallaxItem key={menu.id} progress={racikanProgress} depth={depthFor(i)} inner={innerShift} className={i % 2 === 1 ? 'md:pt-16' : ''}>
+                  {(imgY) => (
                   <Link to="/menu" className="group block rounded-[var(--radius-card)] text-roast focus-visible:outline-offset-4">
                     <div className="overflow-hidden bg-sand">
-                      <img
+                      <motion.img
                         src={getMenuImage(menu)}
                         alt=""
                         loading="lazy"
-                        className="aspect-square w-full object-cover mix-blend-multiply transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
+                        style={{ y: imgY, scale: reduceMotion ? 1 : 1.1 }}
+                        className="aspect-square w-full object-cover mix-blend-multiply"
                       />
                     </div>
                     <div className="mt-4 border-t border-roast/20 pt-3">
@@ -196,6 +200,7 @@ export default function Landing() {
                       <p className="mt-1 text-roast/75">{formatRupiah(menu.price)}</p>
                     </div>
                   </Link>
+                  )}
                 </ParallaxItem>
               ))}
             </ul>
