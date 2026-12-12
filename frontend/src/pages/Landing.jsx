@@ -8,7 +8,7 @@ import HimarWordmark from '../components/fx/HimarWordmark.jsx';
 import HimarEmblem from '../components/fx/HimarEmblem.jsx';
 import ImageWithFallback from '../components/ImageWithFallback.jsx';
 import OpenStatus from '../components/OpenStatus.jsx';
-import { HOURS_LABEL, OPEN_HOUR, CLOSE_HOUR } from '../lib/hours.js';
+import HoursList from '../components/HoursList.jsx';
 import { getMenuImage } from '../lib/media.js';
 import { PROFILE } from '../content/profile.js';
 import { STORE, MAPS_URL, MAPS_EMBED_URL, WHATSAPP_URL, SOCIALS } from '../lib/store.js';
@@ -140,12 +140,11 @@ export default function Landing() {
                     , <span className="display text-sand">{signatureCount}</span> di antaranya racikan Signature
                   </>
                 )}
-                , dan pintu kami terbuka <span className="display text-sand">{CLOSE_HOUR - OPEN_HOUR}</span> jam setiap hari.
+                , dan pintu kami terbuka sejak jam <span className="display text-sand">7</span> pagi setiap hari.
               </>
             ) : (
               <>
-                Pintu kami terbuka <span className="display text-sand">{CLOSE_HOUR - OPEN_HOUR}</span> jam setiap hari, dari pagi
-                sampai malam.
+                Pintu kami terbuka sejak jam <span className="display text-sand">7</span> pagi setiap hari, sampai larut malam.
               </>
             )}
           </p>
@@ -210,7 +209,12 @@ export default function Landing() {
               </div>
               <div className="py-5">
                 <dt className="text-sm text-husk">Jam buka</dt>
-                <dd className="headline mt-1 text-xl">{HOURS_LABEL}</dd>
+                <dd className="headline mt-1 text-xl">
+                  <HoursList timeClassName="text-sand" />
+                </dd>
+                <dd className="mt-2">
+                  <OpenStatus />
+                </dd>
               </div>
               <div className="py-5">
                 <dt className="text-sm text-husk">Ikuti kami</dt>

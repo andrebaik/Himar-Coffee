@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import HimarWordmark from './fx/HimarWordmark.jsx';
-import { HOURS_LABEL } from '../lib/hours.js';
+import HoursList from './HoursList.jsx';
 import { STORE, WHATSAPP_URL, SOCIALS } from '../lib/store.js';
 
 
@@ -35,7 +35,7 @@ export default function Footer() {
           <p className="text-foam">{STORE.street}</p>
           <p>{STORE.area}</p>
           <p>{STORE.region}</p>
-          <p>{HOURS_LABEL}</p>
+          <HoursList className="pt-2" />
           <Link to="/admin/login" className="inline-flex min-h-11 items-center text-husk/70 hover:text-foam">
             Masuk admin
           </Link>

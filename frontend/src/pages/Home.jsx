@@ -15,7 +15,7 @@ import ScrollVelocity from '../components/fx/ScrollVelocity.jsx';
 import MenuCard from '../features/catalog/MenuCard.jsx';
 import MenuDetailModal from '../features/catalog/MenuDetailModal.jsx';
 import { formatDozenQty, formatRupiah, formatTanggal } from '../lib/format.js';
-import { HOURS_LABEL } from '../lib/hours.js';
+import HoursList from '../components/HoursList.jsx';
 import { getEventImage, getMenuImage } from '../lib/media.js';
 import { STORE, MAPS_URL } from '../lib/store.js';
 
@@ -466,7 +466,9 @@ export default function Home() {
               </div>
               <div>
                 <dt className="text-husk">Jam buka</dt>
-                <dd className="mt-1 text-foam">{HOURS_LABEL}</dd>
+                <dd className="mt-1 text-foam">
+                  <HoursList />
+                </dd>
               </div>
             </dl>
             <div className="mt-8 flex flex-wrap gap-3">
