@@ -139,10 +139,18 @@ async def _call_gemini(messages: list[dict]) -> str:
     return res.text or ""
 
 
+def _pecah_kunci(teks: str) -> list[str]:
+    bagian = [b for b in re.split(r"[\s,;]+", teks or "") if b]
+    abaikan = [b for b in bagian if not b.startswith("gsk_")]
+    if abaikan:
+        logger.warning("%d potongan di variabel kunci Groq diabaikan (bukan berawalan gsk_)", len(abaikan))
+    return list(dict.fromkeys(b for b in bagian if b.startswith("gsk_")))
+
+
 def groq_keys() -> list[str]:
-    """Kunci dari GROQ_API_KEYS (dipisah koma), atau GROQ_API_KEY bila itu kosong."""
-    keys = [k.strip() for k in config.GROQ_API_KEYS.split(",") if k.strip()]
-    return keys or ([config.GROQ_API_KEY] if config.GROQ_API_KEY else [])
+    """Kunci dari GROQ_API_KEYS, atau GROQ_API_KEY bila itu kosong. Boleh berisi beberapa
+    kunci dipisah koma/spasi; hanya potongan berawalan gsk_ yang dipakai, duplikat dibuang."""
+    return _pecah_kunci(config.GROQ_API_KEYS) or _pecah_kunci(config.GROQ_API_KEY)
 
 
 _kunci_aktif = 0  # indeks kunci yang terakhir berhasil; percobaan berikutnya mulai dari sini
