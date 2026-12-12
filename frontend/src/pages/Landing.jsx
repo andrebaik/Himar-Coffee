@@ -6,6 +6,7 @@ import client from '../api/client.js';
 import { getDeliverySettings } from '../api/orders.js';
 import HimarWordmark from '../components/fx/HimarWordmark.jsx';
 import HimarEmblem from '../components/fx/HimarEmblem.jsx';
+import Parallax from '../components/fx/Parallax.jsx';
 import SocialLinks from '../components/SocialLinks.jsx';
 import WaveDivider from '../components/WaveDivider.jsx';
 import HoursList from '../components/HoursList.jsx';
@@ -97,20 +98,22 @@ export default function Landing() {
       {/* Hero: satu momen besar, wordmark terungkap sekali */}
       <section className="wrap pb-[var(--section-space)] pt-10 md:pt-16">
         <h1 className="sr-only">Himar Coffee, kedai kopi di {STORE.shortArea}, Garut</h1>
-        <motion.div
-          initial={reduceMotion ? false : { clipPath: 'inset(100% 0 0 0)', y: 40 }}
-          animate={{ clipPath: 'inset(0% 0 0 0)', y: 0 }}
-          transition={{ duration: 1.1, ease: EASE }}
-          className="text-sand"
-        >
-          <HimarWordmark title="" className="h-auto w-full" />
-        </motion.div>
+        <Parallax y={[0, 110]} opacity={[1, 0]} offset={['start start', 'end start']}>
+          <motion.div
+            initial={reduceMotion ? false : { clipPath: 'inset(100% 0 0 0)', y: 40 }}
+            animate={{ clipPath: 'inset(0% 0 0 0)', y: 0 }}
+            transition={{ duration: 1.1, ease: EASE }}
+            className="text-sand"
+          >
+            <HimarWordmark title="" className="h-auto w-full" />
+          </motion.div>
+        </Parallax>
 
         <motion.div
           initial={reduceMotion ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.7, ease: EASE }}
-          className="mt-10 grid gap-8 border-t border-line pt-8 md:grid-cols-[1.3fr_1fr] md:items-end md:gap-12"
+          className="relative z-10 mt-10 grid gap-8 border-t border-line pt-8 md:grid-cols-[1.3fr_1fr] md:items-end md:gap-12"
         >
           <p className="headline max-w-[24ch] text-[clamp(1.5rem,3.2vw,2.4rem)] leading-tight">{PROFILE.tagline}</p>
           <div className="flex flex-col gap-5 md:items-end">
@@ -139,7 +142,9 @@ export default function Landing() {
             ))}
           </div>
         </div>
-        <HimarEmblem title="" className="mx-auto w-full max-w-sm text-sand/80" />
+        <Parallax y={[120, -120]} rotate={[-10, 10]}>
+          <HimarEmblem title="" className="mx-auto w-full max-w-sm text-sand/80" />
+        </Parallax>
       </section>
 
       {/* Nilai */}
@@ -160,6 +165,7 @@ export default function Landing() {
       {/* Angka nyata dari data menu, ditulis sebagai kalimat */}
       <section className="bg-sand pb-[calc(var(--section-space)*0.75)] pt-[calc(var(--section-space)*0.5)]">
         <div ref={racikanRef} className="wrap">
+          <Parallax x={[-60, 60]}>
           <p className="headline max-w-[28ch] text-[clamp(1.75rem,4.4vw,3.25rem)] leading-[1.15] text-roast/75">
             {menus ? (
               <>
@@ -177,6 +183,7 @@ export default function Landing() {
               </>
             )}
           </p>
+          </Parallax>
 
           {/* Racikan dari bar: foto produk dilebur ke warna pasir, tanpa kartu */}
           {photos.length > 0 && (
