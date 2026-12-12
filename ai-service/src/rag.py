@@ -1,5 +1,6 @@
 """Pipeline RAG: retrieve konteks dari index, lalu generate jawaban lewat LLM."""
 import asyncio
+import re
 import logging
 
 from .catalog import fetch_catalog
@@ -36,7 +37,14 @@ def _context_sync(message: str, intent: str, k: int = 3) -> list[str]:
         events = idx.docs_by_jenis("event")
         return events[:3] or [TANPA_EVENT]  # urutan katalog (upcoming)
     depan = idx.docs_by_jenis("bestseller")[:1] if intent == "tanya_menu_favorit" else []
-    context = list(depan)
+    kata = set(re.findall(r"\w+", message.lower()))
+    kategori = []
+    for d in idx.docs_by_jenis("kategori"):
+        nama = d[1:].split("]", 1)[0].removeprefix("Kategori ").strip()
+        awal = nama.split()[0].lower() if nama else ""
+        if len(awal) >= 5 and awal in kata:
+            kategori.append(d)
+    context = kategori + [d for d in depan if d not in kategori]
     for t in idx.retrieve(message, k):
         if t not in context:
             context.append(t)

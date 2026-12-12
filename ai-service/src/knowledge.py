@@ -39,7 +39,7 @@ def _produk(m: Dict[str, Any]) -> Dict[str, str]:
     if varian:
         teks += " Varian: " + ", ".join(varian) + "."
     if m.get("is_featured"):
-        teks += " Menu ini unggulan Signature."
+        teks += " Menu ini termasuk menu unggulan Himar Coffee."
     return _doc(f"produk-{m['id']}", "produk", m["name"], teks)
 
 
