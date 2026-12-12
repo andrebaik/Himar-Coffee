@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { MessageCircle, Navigation } from 'lucide-react';
 import client from '../api/client.js';
 import { getDeliverySettings } from '../api/orders.js';
@@ -18,6 +18,16 @@ const EASE = [0.16, 1, 0.3, 1];
 
 // Layanan yang bergantung pada setting admin; sisanya selalu tersedia.
 const SERVICE_TOGGLE = { delivery: 'delivery_enabled', outoftown: 'out_of_town_enabled' };
+
+// Parallax halus: kolom ganjil bergerak lebih jauh dari kolom genap saat di-scroll.
+function ParallaxItem({ progress, depth, className, children }) {
+  const y = useTransform(progress, [0, 1], [depth, -depth]);
+  return (
+    <motion.li style={{ y }} className={className}>
+      {children}
+    </motion.li>
+  );
+}
 
 function Section({ title, children, className = '' }) {
   return (
@@ -46,6 +56,17 @@ export default function Landing() {
       alive = false;
     };
   }, []);
+
+  const racikanRef = useRef(null);
+  const { scrollYProgress: racikanProgress } = useScroll({ target: racikanRef, offset: ['start end', 'end start'] });
+  const [isWide, setIsWide] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches);
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    const onChange = (e) => setIsWide(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+  const depthFor = (i) => (reduceMotion ? 0 : (i % 2 === 1 ? 1 : 0.35) * (isWide ? 70 : 24));
 
   const signatureCount = menus?.filter((m) => m.category === 'Signature Coffee').length ?? 0;
   // Mosaik: menu berfoto, satu per kategori dan tanpa foto kembar, minuman didahulukan.
@@ -136,7 +157,7 @@ export default function Landing() {
 
       {/* Angka nyata dari data menu, ditulis sebagai kalimat */}
       <section className="bg-sand pb-[calc(var(--section-space)*0.75)] pt-[calc(var(--section-space)*0.5)]">
-        <div className="wrap">
+        <div ref={racikanRef} className="wrap">
           <p className="headline max-w-[28ch] text-[clamp(1.75rem,4.4vw,3.25rem)] leading-[1.15] text-roast/75">
             {menus ? (
               <>
@@ -159,9 +180,9 @@ export default function Landing() {
           {photos.length > 0 && (
             <ul className="mt-14 grid grid-cols-2 gap-x-5 gap-y-10 md:mt-20 md:grid-cols-4 md:gap-x-8">
               {photos.map((menu, i) => (
-                <li key={menu.id} className={i % 2 === 1 ? 'md:pt-16' : ''}>
+                <ParallaxItem key={menu.id} progress={racikanProgress} depth={depthFor(i)} className={i % 2 === 1 ? 'md:pt-16' : ''}>
                   <Link to="/menu" className="group block rounded-[var(--radius-card)] text-roast focus-visible:outline-offset-4">
-                    <div className="overflow-hidden">
+                    <div className="overflow-hidden bg-sand">
                       <img
                         src={getMenuImage(menu)}
                         alt=""
@@ -175,7 +196,7 @@ export default function Landing() {
                       <p className="mt-1 text-roast/75">{formatRupiah(menu.price)}</p>
                     </div>
                   </Link>
-                </li>
+                </ParallaxItem>
               ))}
             </ul>
           )}
