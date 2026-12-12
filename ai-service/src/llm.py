@@ -59,7 +59,7 @@ def fallback_from_context(context: list[str]) -> str:
 def _call_groq_sync(messages: list[dict]) -> str:
     from groq import Groq
 
-    client = Groq(api_key=config.GROQ_API_KEY)
+    client = Groq(api_key=config.GROQ_API_KEY, timeout=config.LLM_TIMEOUT_S, max_retries=0)
     res = client.chat.completions.create(
         model=config.GROQ_MODEL,
         messages=messages,
