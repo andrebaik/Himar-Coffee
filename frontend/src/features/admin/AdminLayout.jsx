@@ -5,11 +5,11 @@ import { useAuth } from './AuthProvider.jsx';
 import HimarEmblem from '../../components/fx/HimarEmblem.jsx';
 
 const navItems = [
-  { name: 'Pesanan masuk', path: '/admin/orders', icon: ReceiptText },
-  { name: 'Katalog menu', path: '/admin/menus', icon: Coffee },
-  { name: 'Jadwal event', path: '/admin/events', icon: CalendarDays },
-  { name: 'Dasbor penjualan', path: '/admin/dashboard', icon: BarChart3 },
-  { name: 'Riwayat chat', path: '/admin/chat-logs', icon: MessageSquare },
+  { name: 'Pesanan masuk', path: '/adminhimar/orders', icon: ReceiptText },
+  { name: 'Katalog menu', path: '/adminhimar/menus', icon: Coffee },
+  { name: 'Jadwal event', path: '/adminhimar/events', icon: CalendarDays },
+  { name: 'Dasbor penjualan', path: '/adminhimar/dashboard', icon: BarChart3 },
+  { name: 'Riwayat chat', path: '/adminhimar/chat-logs', icon: MessageSquare },
 ];
 
 export default function AdminLayout({ children, title = 'Panel admin' }) {
@@ -49,7 +49,7 @@ export default function AdminLayout({ children, title = 'Panel admin' }) {
 
       <aside id="admin-sidebar" className={`fixed inset-y-0 left-0 z-50 flex w-[18rem] flex-col bg-roast-deep text-foam transition-transform duration-200 md:sticky md:top-0 md:h-screen md:translate-x-0 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         <div className="border-b border-line-strong/15 px-6 py-7">
-          <Link to="/admin/orders" className="flex items-center gap-3.5" onClick={() => setIsSidebarOpen(false)}>
+          <Link to="/adminhimar/orders" className="flex items-center gap-3.5" onClick={() => setIsSidebarOpen(false)}>
             <HimarEmblem title="" className="h-11 w-auto shrink-0 text-sand" />
             <span>
               <span className="block font-semibold [font-stretch:110%] text-xl leading-none">Himar Coffee</span>

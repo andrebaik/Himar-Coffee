@@ -14,7 +14,7 @@ export default function Login() {
   const [errorMessage, setErrorMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  if (user) return <Navigate to="/admin/orders" replace />;
+  if (user) return <Navigate to="/adminhimar/orders" replace />;
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -28,7 +28,7 @@ export default function Login() {
     const result = await login(email.trim(), password);
     setIsSubmitting(false);
 
-    if (result.success) navigate('/admin/orders');
+    if (result.success) navigate('/adminhimar/orders');
     else setErrorMessage(result.error);
   };
 

@@ -94,9 +94,9 @@ function App() {
 
           {/* Admin Routes */}
           <Route path="/adminhimar/login" element={<Login />} />
-          <Route path="/admin" element={<Navigate to="/admin/orders" replace />} />
+          <Route path="/adminhimar" element={<Navigate to="/adminhimar/orders" replace />} />
           <Route
-            path="/admin/orders"
+            path="/adminhimar/orders"
             element={
               <ProtectedRoute>
                 <AdminOrders />
@@ -104,7 +104,7 @@ function App() {
             }
           />
           <Route
-            path="/admin/menus"
+            path="/adminhimar/menus"
             element={
               <ProtectedRoute>
                 <AdminMenus />
@@ -112,7 +112,7 @@ function App() {
             }
           />
           <Route
-            path="/admin/events"
+            path="/adminhimar/events"
             element={
               <ProtectedRoute>
                 <AdminEvents />
@@ -120,7 +120,7 @@ function App() {
             }
           />
           <Route
-            path="/admin/dashboard"
+            path="/adminhimar/dashboard"
             element={
               <ProtectedRoute>
                 <AdminDashboard />
@@ -128,7 +128,7 @@ function App() {
             }
           />
           <Route
-            path="/admin/chat-logs"
+            path="/adminhimar/chat-logs"
             element={
               <ProtectedRoute>
                 <AdminChatLogs />
