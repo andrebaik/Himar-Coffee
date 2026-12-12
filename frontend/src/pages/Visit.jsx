@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { MessageCircle, Navigation } from 'lucide-react';
 import OpenStatus from '../components/OpenStatus.jsx';
 import { HOURS_LABEL } from '../lib/hours.js';
-import { STORE, MAPS_URL, MAPS_EMBED_URL, WHATSAPP_URL } from '../lib/store.js';
+import { STORE, MAPS_URL, MAPS_EMBED_URL, WHATSAPP_URL, SOCIALS } from '../lib/store.js';
 
 
 export default function Visit() {
@@ -24,6 +24,16 @@ export default function Visit() {
               <dd className="headline mt-2 text-2xl">{HOURS_LABEL}</dd>
               <dd className="mt-2">
                 <OpenStatus />
+              </dd>
+            </div>
+            <div className="py-6">
+              <dt className="text-sm text-husk">Ikuti kami</dt>
+              <dd className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
+                {SOCIALS.map((s) => (
+                  <a key={s.name} href={s.url} target="_blank" rel="noopener noreferrer" className="link-night min-h-11 inline-flex items-center gap-2">
+                    {s.name} <span className="inline-block text-husk">{s.handle}</span>
+                  </a>
+                ))}
               </dd>
             </div>
             <div className="py-6">

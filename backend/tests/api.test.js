@@ -206,7 +206,7 @@ describe('Orders WhatsApp Link Endpoint', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
-    expect(res.body.data.url).toContain('https://wa.me/62895620019593');
+    expect(res.body.data.url).toContain('https://wa.me/6285117842916');
     expect(res.body.data.text).toContain('Americano (Cold) x2');
     expect(res.body.data.text).toContain('Gula sedikit saja');
     // Price: (16000 + 2000) * 2 = 36000
@@ -302,7 +302,7 @@ describe('Chat Endpoint & Mock AI', () => {
     expect(res.body.success).toBe(true);
     expect(res.body.data.intent).toBe('pemesanan');
     expect(res.body.data.actions[0].type).toBe('whatsapp');
-    expect(res.body.data.actions[0].url).toContain('https://wa.me/62895620019593');
+    expect(res.body.data.actions[0].url).toContain('https://wa.me/6285117842916');
   });
 
   it('returns di_luar_konteks with empty actions for unrelated questions', async () => {

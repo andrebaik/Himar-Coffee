@@ -196,7 +196,7 @@ web-himar/
 | `SUPABASE_SECRET_KEY` | Service Role / Secret key Supabase | `sb_secret_...` |
 | `FRONTEND_URL` | URL frontend yang diizinkan CORS | `http://localhost:5173,http://localhost:3000` |
 | `ADMIN_EMAILS` | Daftar email berhak akses admin | `himar@admin.com` |
-| `WHATSAPP_NUMBER` | Nomor WhatsApp kedai | `62895620019593` |
+| `WHATSAPP_NUMBER` | Nomor WhatsApp kedai | `6285117842916` |
 | `AI_MOCK` | Gunakan AI mock tanpa memanggil ai-service | `false` (atau `true` untuk offline) |
 | `AI_SERVICE_URL` | URL ai-service FastAPI | `http://localhost:8000` |
 | `INTERNAL_API_KEY` | Kunci rahasia komunikasi antar-layanan | `himar_internal_2024_secret_key` |

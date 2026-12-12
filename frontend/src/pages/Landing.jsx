@@ -11,7 +11,7 @@ import OpenStatus from '../components/OpenStatus.jsx';
 import { HOURS_LABEL, OPEN_HOUR, CLOSE_HOUR } from '../lib/hours.js';
 import { getMenuImage } from '../lib/media.js';
 import { PROFILE } from '../content/profile.js';
-import { STORE, MAPS_URL, MAPS_EMBED_URL, WHATSAPP_URL } from '../lib/store.js';
+import { STORE, MAPS_URL, MAPS_EMBED_URL, WHATSAPP_URL, SOCIALS } from '../lib/store.js';
 
 const EASE = [0.16, 1, 0.3, 1];
 
@@ -211,6 +211,16 @@ export default function Landing() {
               <div className="py-5">
                 <dt className="text-sm text-husk">Jam buka</dt>
                 <dd className="headline mt-1 text-xl">{HOURS_LABEL}</dd>
+              </div>
+              <div className="py-5">
+                <dt className="text-sm text-husk">Ikuti kami</dt>
+                <dd className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
+                  {SOCIALS.map((s) => (
+                    <a key={s.name} href={s.url} target="_blank" rel="noopener noreferrer" className="link-night min-h-11 inline-flex items-center gap-2">
+                      {s.name} <span className="inline-block text-husk">{s.handle}</span>
+                    </a>
+                  ))}
+                </dd>
               </div>
               <div className="py-5">
                 <dt className="text-sm text-husk">{PROFILE.partnership.title}</dt>
