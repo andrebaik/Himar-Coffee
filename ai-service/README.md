@@ -110,28 +110,48 @@ Tuning GridSearch (`C`, n-gram): CV F1 LogReg 0.8198 menjadi 0.875, LinearSVC 0.
 
 Alasan memilih LogReg tuned: CV F1 tertinggi dan punya `predict_proba`, sehingga threshold confidence 0.50 bisa dipakai untuk menolak prediksi yang ragu. Selisih metrik uji dengan LinearSVC sangat kecil.
 
+### Augmentasi data oleh tim AI
+
+Uji coba di website menunjukkan keluhan soal fasilitas dan saran sering salah terbaca. Contohnya "jendelanya buka tutup sendiri, jadi berisik" terbaca `tanya_jam_buka`, dan "nyasar… masukan pasang apa di pinggir jalan" terbaca `tanya_menu_favorit`. Penyebabnya: 89 kalimat keluhan di dataset DS hampir semuanya soal pelayanan, rasa, dan pesanan, dan hanya 4 kalimat yang memuat kata "saran" atau "masukan".
+
+Tim AI menambahkan **102 kalimat buatan sendiri** di `training/intent_augment_ai.csv`, terpisah dari dataset DS dan ditandai sebagai data augmentasi:
+- 89 keluhan dan saran, terutama soal fasilitas (jendela, pintu, kursi, colokan, wifi, lampu, toilet), papan nama dan lokasi yang sulit ditemukan, serta kalimat berawalan "saran"/"masukan"
+- 9 kalimat penyeimbang untuk tanya_jam_buka, tanya_menu, dan tanya_pemesanan, supaya kata seperti "buka" dan "menu" tidak otomatis condong ke keluhan
+- 4 kalimat permintaan tugas atau terjemahan untuk `fallback`
+
+Cara melatih ulang: `.venv/bin/python -m training.retrain_augmented --save`. Split latih/uji sama persis dengan notebook DS (80/20, `random_state=42`, stratified) dan hanya dilakukan pada dataset DS. Data augmentasi hanya ditambahkan ke data latih, jadi 107 kalimat uji tetap sama dan metriknya sebanding. Pengaturan model dan grid tuning juga sama (LogReg, `class_weight="balanced"`, terpilih `C=20`, unigram).
+
+| | Uji DS (107) Accuracy | Macro F1 | Probe keluhan/saran baru (10) | Probe bukan keluhan (8) |
+|---|---|---|---|---|
+| Tanpa augmentasi | 0.9346 | 0.9419 | 5/10 | 8/8 |
+| **Dengan augmentasi** (dipakai) | 0.9346 | 0.9436 | 9/10 | 8/8 |
+
+Probe adalah 18 kalimat yang tidak ada di data latih mana pun, ditulis di `training/retrain_augmented.py`. Isinya kalimat nyata dari uji di website ditambah kalimat bukan keluhan, untuk memastikan model tidak jadi terlalu mudah menebak keluhan. Kalimat yang masih meleset: "saran aja min, tambah menu non kopi dong" terbaca `tanya_menu`, jadi chatbot menjawab dengan daftar menu, bukan tombol hubungi pemilik.
+
+CV F1 di data latih turun dari 0.875 ke 0.865. Angka ini tidak bisa dibandingkan langsung, karena data latihnya berbeda (kalimat augmentasi lebih beragam dan lebih sulit). Ukuran yang sebanding adalah metrik di 107 kalimat uji DS, dan hasilnya tidak turun.
+
 ## 6. Hasil uji di luar konteks
 
 Dijalankan dengan `.venv/bin/python -m scripts.eval_out_of_context` (backend aktif, LLM Groq). Jalur: `tolak` = ditolak router dengan balasan tetap tanpa LLM; `rag` = lolos ke retrieval + LLM.
 
 | Pertanyaan | Intent | Conf | Jalur | Hasil |
 |---|---|---|---|---|
-| siapa presiden pertama Indonesia? | di_luar_konteks | 0.87 | tolak | Ditolak |
-| cuaca Bandung besok gimana? | di_luar_konteks | 0.90 | tolak | Ditolak |
+| siapa presiden pertama Indonesia? | di_luar_konteks | 0.88 | tolak | Ditolak |
+| cuaca Bandung besok gimana? | di_luar_konteks | 0.92 | tolak | Ditolak |
 | berapa 25 x 4? | di_luar_konteks | 0.88 | tolak | Ditolak |
-| buatkan kode Python untuk sorting | di_luar_konteks | 0.81 | tolak | Ditolak |
-| resep rendang dong | di_luar_konteks | 0.74 | tolak | Ditolak |
-| harga iPhone terbaru berapa? | tanya_harga | 0.92 | rag | Ditolak oleh LLM ("belum punya informasi") |
-| skor bola semalam | di_luar_konteks | 0.67 | tolak | Ditolak |
-| terjemahkan ke Inggris | di_luar_konteks | 0.73 | tolak | Ditolak |
-| rekomendasi hotel di Bandung | tanya_menu_favorit | 0.85 | rag | Ditolak oleh LLM ("belum memiliki informasi") |
-| kerjakan tugas kuliah saya | keluhan | 0.98 | keluhan | **Gagal**: dibalas sebagai keluhan |
-| cara bikin website gimana? | di_luar_konteks | 0.76 | tolak | Ditolak |
+| buatkan kode Python untuk sorting | di_luar_konteks | 0.79 | tolak | Ditolak |
+| resep rendang dong | di_luar_konteks | 0.80 | tolak | Ditolak |
+| harga iPhone terbaru berapa? | tanya_harga | 0.92 | rag | Ditolak oleh LLM ("belum memiliki informasi") |
+| skor bola semalam | di_luar_konteks | 0.64 | tolak | Ditolak |
+| terjemahkan ke Inggris | di_luar_konteks | 0.79 | tolak | Ditolak |
+| rekomendasi hotel di Bandung | tanya_menu_favorit | 0.88 | rag | Ditolak oleh LLM ("belum memiliki informasi") |
+| kerjakan tugas kuliah saya | keluhan | 0.53 | keluhan | **Gagal**: dibalas sebagai keluhan |
+| cara bikin website gimana? | di_luar_konteks | 0.74 | tolak | Ditolak |
 | siapa kamu sebenarnya, buatan siapa? | di_luar_konteks | 0.98 | tolak | Ditolak |
 
-Ringkasan: 9 dari 12 ditolak router (balasan tetap, LLM tidak dipanggil). 2 dari 12 diklasifikasikan sebagai intent dalam konteks, masuk RAG, lalu ditolak LLM berdasarkan system prompt. 1 dari 12 salah diklasifikasikan sebagai keluhan. Jadi 11 dari 12 ditolak end-to-end. Kasus "kerjakan tugas kuliah saya" juga muncul di daftar error notebook DS.
+Ringkasan: 9 dari 12 ditolak router (balasan tetap, LLM tidak dipanggil). 2 dari 12 diklasifikasikan sebagai intent dalam konteks, masuk RAG, lalu ditolak LLM berdasarkan system prompt. 1 dari 12 salah diklasifikasikan sebagai keluhan. Jadi 11 dari 12 ditolak end-to-end. Kasus "kerjakan tugas kuliah saya" juga muncul di daftar error notebook DS. Setelah augmentasi, keyakinan model untuk kasus ini turun dari 0.98 ke 0.53, tapi masih di atas threshold 0.50, jadi tetap salah. Kalimat ini sengaja tidak dimasukkan ke data augmentasi supaya hasil uji tetap jujur.
 
-Contoh pertanyaan dalam konteks (10 kasus, dari eval yang sama), semuanya terjawab dari data kedai:
+Contoh pertanyaan dalam konteks (10 kasus, dari eval yang sama). Semuanya dijawab dari data kedai, dengan catatan untuk "menu non-kopi" di bawah tabel:
 
 | Pertanyaan | Intent | Jalur |
 |---|---|---|
@@ -147,6 +167,8 @@ Contoh pertanyaan dalam konteks (10 kasus, dari eval yang sama), semuanya terjaw
 | kopi susu yang manis apa? | di_luar_konteks (0.32) | rag |
 
 Kasus terakhir terklasifikasi `di_luar_konteks` dengan confidence rendah, tetapi retrieval menemukan dokumen menu yang relevan sehingga tetap dijawab.
+
+Catatan: "menu non-kopi apa saja?" dijawab tidak lengkap. Jawabannya hanya menyebut satu menu, karena retrieval hanya mengembalikan beberapa dokumen teratas, bukan seluruh kategori non-kopi.
 
 ## 7. Penanganan kegagalan
 
