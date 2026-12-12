@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom';
 import client, { normalizeError } from '../api/client.js';
 import MenuRow from '../features/catalog/MenuRow.jsx';
 import MenuTile from '../features/catalog/MenuTile.jsx';
+import SplitMenu from '../features/catalog/SplitMenu.jsx';
 import { formatRupiah } from '../lib/format.js';
 import { getMenuImage } from '../lib/media.js';
 import MenuDetailModal from '../features/catalog/MenuDetailModal.jsx';
@@ -138,6 +139,7 @@ export default function Menu() {
   // Uji coba gaya tampilan; dipertahankan saat filter kategori berubah.
   const gaya = searchParams.get('gaya') || '';
   const isGallery = gaya === 'galeri';
+  const isSplit = gaya === 'split';
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedQuery(searchQuery.trim()), 350);
@@ -233,7 +235,7 @@ export default function Menu() {
       </PageHeader>
 
       {/* Chip kategori menempel di bawah navbar */}
-      <div className="sticky top-[var(--nav-offset)] z-30 border-b border-line bg-roast/[0.97] transition-[top] duration-[450ms] ease-[var(--ease-out-quart)]">
+      <div className={`sticky top-[var(--nav-offset)] z-30 ${isSplit && !hasFilter ? 'lg:hidden' : ''} border-b border-line bg-roast/[0.97] transition-[top] duration-[450ms] ease-[var(--ease-out-quart)]`}>
         <div className="wrap py-2">
           <CategoryFilter categories={categories} selected={selectedCategory} onSelect={handleCategorySelect} />
         </div>
@@ -261,7 +263,9 @@ export default function Menu() {
             )}
           </div>
         ) : groups ? (
-          isGallery ? (
+          isSplit ? (
+            <SplitMenu groups={groups} onSelect={setSelectedMenu} />
+          ) : isGallery ? (
             <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-20 pb-[var(--section-space)] pt-12">
               {groups.map(({ cat, items }) => (
                 <CategoryGallery key={cat} cat={cat} items={items} onSelect={setSelectedMenu} />

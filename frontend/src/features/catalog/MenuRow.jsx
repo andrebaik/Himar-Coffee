@@ -5,7 +5,8 @@ import { getMenuImage } from '../../lib/media.js';
 import HimarEmblem from '../../components/fx/HimarEmblem.jsx';
 
 // Satu baris papan menu: foto kecil, nama, garis titik sampai harga, deskripsi satu baris.
-export default function MenuRow({ menu, onSelect }) {
+export default function MenuRow({ menu, onSelect, size = 'md' }) {
+  const lg = size === 'lg';
   const isAvailable = menu.is_available !== false;
   const img = getMenuImage(menu);
 
@@ -18,7 +19,7 @@ export default function MenuRow({ menu, onSelect }) {
         aria-label={isAvailable ? `Pilih ${menu.name}, ${formatRupiah(menu.price)}` : `${menu.name}, sedang habis`}
         className="group flex w-full items-center gap-4 py-4 text-left disabled:cursor-default"
       >
-        <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-crema md:h-[4.5rem] md:w-[4.5rem]" aria-hidden="true">
+        <span className={`relative shrink-0 overflow-hidden rounded-xl bg-crema ${lg ? 'h-20 w-20 md:h-24 md:w-24' : 'h-16 w-16 md:h-[4.5rem] md:w-[4.5rem]'}`} aria-hidden="true">
           {img ? (
             <img
               src={img}
@@ -41,7 +42,7 @@ export default function MenuRow({ menu, onSelect }) {
               {isAvailable ? formatRupiah(menu.price) : 'Habis'}
             </span>
           </span>
-          {menu.description && <span className="mt-1 line-clamp-1 text-sm text-husk">{menu.description}</span>}
+          {menu.description && <span className={`mt-1 text-sm text-husk ${lg ? 'line-clamp-2 leading-6' : 'line-clamp-1'}`}>{menu.description}</span>}
         </span>
 
         {isAvailable && (
