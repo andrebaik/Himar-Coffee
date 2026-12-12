@@ -199,7 +199,7 @@ web-himar/
 | `WHATSAPP_NUMBER` | Nomor WhatsApp kedai | `6285117842916` |
 | `AI_MOCK` | Gunakan AI mock tanpa memanggil ai-service | `false` (atau `true` untuk offline) |
 | `AI_SERVICE_URL` | URL ai-service FastAPI | `http://localhost:8000` |
-| `INTERNAL_API_KEY` | Kunci rahasia komunikasi antar-layanan | `himar_internal_2024_secret_key` |
+| `INTERNAL_API_KEY` | Kunci rahasia komunikasi antar-layanan | `ganti_dengan_kunci_acak` |
 | `AI_TIMEOUT_MS` | Batas waktu request ke AI (ms) | `20000` |
 | `MIDTRANS_SERVER_KEY` | Server Key Midtrans (prefix `SB-Mid-server-` untuk sandbox) | `SB-Mid-server-...` |
 | `MIDTRANS_CLIENT_KEY` | Client Key Midtrans (prefix `SB-Mid-client-` untuk sandbox) | `SB-Mid-client-...` |
@@ -219,8 +219,16 @@ web-himar/
 |----------|-----------|--------------|
 | `PORT` | Port service AI | `8000` |
 | `GROQ_API_KEY` | API Key dari Groq Cloud | `gsk_...` |
-| `INTERNAL_API_KEY` | Kunci internal sinkronisasi | `himar_internal_2024_secret_key` |
+| `INTERNAL_API_KEY` | Kunci internal sinkronisasi | `ganti_dengan_kunci_acak` |
 | `BACKEND_URL` | URL backend untuk fetch katalog | `http://localhost:4000` |
+| `LLM_PROVIDER` | Penyedia LLM: `groq` atau `ollama` | `groq` |
+| `GROQ_MODEL` | Model Groq | `openai/gpt-oss-120b` |
+| `OLLAMA_MODEL` | Model Ollama (bila `LLM_PROVIDER=ollama`) | `qwen2.5:1.5b` |
+| `OLLAMA_HOST` | Alamat server Ollama | `http://localhost:11434` |
+| `LLM_TIMEOUT_S` | Batas waktu panggilan LLM (detik) | `12` |
+| `BATAS_JARAK` | Jarak cosine maksimum retrieval RAG | `0.60` |
+
+Detail model, evaluasi, dan Docker: [ai-service/README.md](ai-service/README.md).
 
 #### Dasbor (`dashboard/.env`):
 | Variabel | Deskripsi | Nilai Contoh |
@@ -287,18 +295,18 @@ npm run dev
 ```
 
 ### 3. Menjalankan AI Service FastAPI
+Membutuhkan Python 3.11 dan [uv](https://docs.astral.sh/uv/). Pastikan backend sudah jalan agar data menu dan event live.
 ```bash
 cd ai-service
-python -m venv venv
-# Windows:
-venv\Scripts\activate
-# Linux/macOS:
-# source venv/bin/activate
+uv venv --python 3.11 .venv
+uv pip install -r requirements.txt --torch-backend=cpu   # torch versi CPU
+cp .env.example .env    # isi GROQ_API_KEY dan INTERNAL_API_KEY
+.venv/bin/uvicorn src.main:app --reload --port 8000
+# Service AI aktif di http://localhost:8000 (Swagger: /docs)
 
-pip install -r requirements.txt
-uvicorn src.main:app --reload --port 8000
-# Service AI aktif di http://localhost:8000
+.venv/bin/pytest -q     # jalankan tes
 ```
+Penjelasan arsitektur, evaluasi model, dan Docker ada di [ai-service/README.md](ai-service/README.md).
 
 ### 4. Menjalankan Frontend React
 ```bash

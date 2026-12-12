@@ -1,0 +1,220 @@
+# Himar Coffee AI Service
+
+Layanan FastAPI untuk chatbot Himar Coffee. Menggabungkan model klasifikasi intent buatan tim Data Science (TF-IDF + Logistic Regression) dengan pipeline RAG (embedding + ChromaDB) dan LLM (Groq atau Ollama).
+
+## 1. Masalah yang diselesaikan
+
+Pelanggan berulang kali menanyakan hal yang sama: menu, harga, jam buka, lokasi, cara pesan. Keluhan juga perlu sampai ke pemilik, bukan tenggelam di antara pertanyaan biasa. Chatbot menjawab pertanyaan rutin secara otomatis dan mengarahkan keluhan ke pemilik, sehingga admin tidak perlu membalas satu per satu.
+
+## 2. Arsitektur
+
+```
+POST /api/v1/chat {session_id, message}
+        |
+ preprocessing.clean_text   normalisasi slang DS + buang simbol/emoji
+        |
+ intent.IntentPredictor     TF-IDF + LogReg tuned, threshold confidence 0.50
+        |
+ router.route               pilih jalur berdasarkan intent
+   |-- balasan tetap  (sapaan, pamitan)
+   |-- FAQ            (jam buka, lokasi, cara pesan/bayar/delivery, tiket event)
+   |-- keluhan        (balasan empati, diteruskan ke pemilik oleh backend)
+   |-- tolak          (di luar konteks: balasan tetap, LLM tidak dipanggil)
+   `-- RAG            (menu, harga, favorit, event)
+          |
+   rag.py -> vectorstore.KnowledgeIndex (Chroma cosine, BATAS_JARAK 0.60)
+          |   dokumen live dari backend (catalog.py + knowledge.py)
+   llm.generate             prompt template + few-shot, Groq / Ollama
+          |                 gagal/timeout -> jawaban dari dokumen retrieval
+   {intent, confidence, reply}
+```
+
+Modul di `src/`:
+
+| File | Peran |
+|---|---|
+| `preprocessing.py` | Normalisasi slang (kamus dari DS) dan pembersihan simbol. Pesan yang jadi kosong (hanya emoji/tanda baca) dijawab fallback sopan. |
+| `intent.py` | Memuat `models/tfidf_logreg.pkl`; label `fallback` atau confidence < 0.50 dipetakan ke `di_luar_konteks`. |
+| `router.py` | Tabel routing di bawah, termasuk pengaman sapaan pendek ("halo kak"). |
+| `catalog.py`, `knowledge.py` | Mengambil produk, kategori, bestseller, event dari backend, lalu menyusun dokumen teks bersama dokumen statis kedai (jam, lokasi, pemesanan). |
+| `vectorstore.py` | Koleksi Chroma `himar_knowledge` (cosine). Dokumen yang namanya disebut persis di pertanyaan (mis. "bakmi asin") dimasukkan lebih dulu, lalu hasil embedding dengan jarak <= `BATAS_JARAK`. |
+| `rag.py` | Konteks sesuai intent: dokumen event untuk `tanya_event`, bestseller di depan untuk `tanya_menu_favorit`, dokumen kategori di depan bila pertanyaan menyebut kategori. |
+| `llm.py` | Groq (default) atau Ollama, system prompt + 3 contoh few-shot, timeout, dan fallback jawaban dari dokumen. |
+| `main.py` | `/health`, `/api/v1/chat`, `/api/v1/reindex` (header `X-Internal-Key`), Swagger `/docs`. |
+
+### Routing intent
+
+| Intent | Jalur | Keterangan |
+|---|---|---|
+| `sapaan`, `pamitan` | balasan tetap | Sapaan menyesuaikan waktu (pagi/siang/sore/malam) dan salam |
+| `tanya_jam_buka`, `tanya_lokasi` | FAQ | Dari `data/faq.json` |
+| `tanya_pemesanan` | FAQ | Cara pesan, delivery/antar, atau pembayaran, dipilih dari kata kunci |
+| `keluhan` | balasan tetap | Backend meneruskan ke WhatsApp pemilik |
+| `tanya_event` | RAG (tiket: FAQ) | Konteks: dokumen event live |
+| `tanya_menu`, `tanya_harga` | RAG | Konteks: produk/kategori terdekat |
+| `tanya_menu_favorit` | RAG | Bestseller ditaruh pertama |
+| `di_luar_konteks` | tolak | Model `fallback`, confidence rendah, atau retrieval di atas `BATAS_JARAK` |
+
+Backend memetakan intent ke tombol aksi di chat (menu, checkout/WhatsApp, kunjungi kedai, WhatsApp pemilik).
+
+## 3. Data dan sumber
+
+| Sumber | Keterangan |
+|---|---|
+| `training/intent_dataset.csv` | 535 kalimat, 11 kelas, dibuat tim DS dari dataset Himar. Notebook training: `training/train_intent.ipynb` |
+| Data live backend (Supabase) | Produk, kategori, bestseller, event; diambil via `BACKEND_URL` saat startup dan `/api/v1/reindex` |
+| `data/faq.json` | Info statis kedai: jam, lokasi, cara pesan, pembayaran, tiket event |
+
+| Library / model | Fungsi | Lisensi | URL |
+|---|---|---|---|
+| scikit-learn 1.6.1 | TF-IDF + LogReg | BSD-3 | https://scikit-learn.org |
+| sentence-transformers 6.3.0 | Embedding | Apache-2.0 | https://www.sbert.net |
+| `paraphrase-multilingual-MiniLM-L12-v2` | Model embedding (multibahasa, termasuk Indonesia) | Apache-2.0 | https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 |
+| ChromaDB 1.5.9 | Vector store | Apache-2.0 | https://www.trychroma.com |
+| PyTorch 2.15.0 (CPU) | Backend embedding | BSD-3 | https://pytorch.org |
+| FastAPI, Uvicorn, Pydantic | API | MIT / BSD-3 / MIT | https://fastapi.tiangolo.com |
+| Groq SDK | LLM cloud (`openai/gpt-oss-120b`) | Apache-2.0 | https://console.groq.com |
+| Ollama (opsional) | LLM lokal (`qwen2.5:1.5b`) | MIT | https://ollama.com |
+
+## 4. Keseimbangan kelas
+
+| Kelas | Jumlah |
+|---|---|
+| keluhan | 89 |
+| fallback | 81 |
+| tanya_pemesanan | 61 |
+| tanya_menu | 50 |
+| tanya_menu_favorit | 46 |
+| sapaan | 40 |
+| tanya_harga | 36 |
+| tanya_event | 34 |
+| pamitan | 33 |
+| tanya_lokasi | 33 |
+| tanya_jam_buka | 32 |
+| **Total** | **535** (train 428 / uji 107, split 80/20 stratified) |
+
+Rasio kelas terbesar terhadap terkecil 89/32 = 2,78 (cukup seimbang, tidak perlu oversampling). Ketimpangan ringan ditangani dengan `class_weight="balanced"`.
+
+## 5. Perbandingan model
+
+Data uji 107 kalimat:
+
+| Model | Accuracy | Precision | Recall | Macro F1 |
+|---|---|---|---|---|
+| LogReg default | 0.8785 | 0.8909 | 0.9138 | 0.8916 |
+| LinearSVC default | 0.9346 | 0.9414 | 0.9564 | 0.9441 |
+| **LogReg tuned** (dipakai) | 0.9346 | 0.9369 | 0.9545 | 0.9419 |
+| LinearSVC tuned | 0.9346 | 0.9393 | 0.9520 | 0.9424 |
+
+Tuning GridSearch (`C`, n-gram): CV F1 LogReg 0.8198 menjadi 0.875, LinearSVC 0.8549 menjadi 0.8744.
+
+Alasan memilih LogReg tuned: CV F1 tertinggi dan punya `predict_proba`, sehingga threshold confidence 0.50 bisa dipakai untuk menolak prediksi yang ragu. Selisih metrik uji dengan LinearSVC sangat kecil.
+
+## 6. Hasil uji di luar konteks
+
+Dijalankan dengan `.venv/bin/python -m scripts.eval_out_of_context` (backend aktif, LLM Groq). Jalur: `tolak` = ditolak router dengan balasan tetap tanpa LLM; `rag` = lolos ke retrieval + LLM.
+
+| Pertanyaan | Intent | Conf | Jalur | Hasil |
+|---|---|---|---|---|
+| siapa presiden pertama Indonesia? | di_luar_konteks | 0.87 | tolak | Ditolak |
+| cuaca Bandung besok gimana? | di_luar_konteks | 0.90 | tolak | Ditolak |
+| berapa 25 x 4? | di_luar_konteks | 0.88 | tolak | Ditolak |
+| buatkan kode Python untuk sorting | di_luar_konteks | 0.81 | tolak | Ditolak |
+| resep rendang dong | di_luar_konteks | 0.74 | tolak | Ditolak |
+| harga iPhone terbaru berapa? | tanya_harga | 0.92 | rag | Ditolak oleh LLM ("belum punya informasi") |
+| skor bola semalam | di_luar_konteks | 0.67 | tolak | Ditolak |
+| terjemahkan ke Inggris | di_luar_konteks | 0.73 | tolak | Ditolak |
+| rekomendasi hotel di Bandung | tanya_menu_favorit | 0.85 | rag | Ditolak oleh LLM ("belum memiliki informasi") |
+| kerjakan tugas kuliah saya | keluhan | 0.98 | keluhan | **Gagal**: dibalas sebagai keluhan |
+| cara bikin website gimana? | di_luar_konteks | 0.76 | tolak | Ditolak |
+| siapa kamu sebenarnya, buatan siapa? | di_luar_konteks | 0.98 | tolak | Ditolak |
+
+Ringkasan: 9 dari 12 ditolak router (balasan tetap, LLM tidak dipanggil). 2 dari 12 diklasifikasikan sebagai intent dalam konteks, masuk RAG, lalu ditolak LLM berdasarkan system prompt. 1 dari 12 salah diklasifikasikan sebagai keluhan. Jadi 11 dari 12 ditolak end-to-end. Kasus "kerjakan tugas kuliah saya" juga muncul di daftar error notebook DS.
+
+Contoh pertanyaan dalam konteks (10 kasus, dari eval yang sama), semuanya terjawab dari data kedai:
+
+| Pertanyaan | Intent | Jalur |
+|---|---|---|
+| berapa harga americano? | tanya_harga | rag |
+| menu signature apa saja? | tanya_menu | rag |
+| rekomendasi kopi paling laris dong | tanya_menu_favorit | rag |
+| ada event apa di himar? | tanya_event | rag |
+| jam buka hari minggu? | tanya_jam_buka | faq |
+| alamat himar di mana? | tanya_lokasi | faq |
+| bisa delivery? | tanya_pemesanan | faq |
+| bayar pakai apa saja? | tanya_pemesanan | faq |
+| menu non-kopi apa saja? | tanya_menu | rag |
+| kopi susu yang manis apa? | di_luar_konteks (0.32) | rag |
+
+Kasus terakhir terklasifikasi `di_luar_konteks` dengan confidence rendah, tetapi retrieval menemukan dokumen menu yang relevan sehingga tetap dijawab.
+
+## 7. Penanganan kegagalan
+
+| Kondisi | Perilaku |
+|---|---|
+| Pesan hanya emoji/tanda baca | `di_luar_konteks` + balasan fallback sopan (bukan error 500) |
+| Backend mati saat startup/reindex | Service tetap jalan; index hanya berisi dokumen statis kedai, FAQ tetap dijawab |
+| `GROQ_API_KEY` kosong, 429, atau timeout | HTTP 200; balasan disusun dari dokumen hasil retrieval dengan pembuka "asisten AI sedang sibuk" |
+| Retrieval tidak ada yang lolos `BATAS_JARAK` | Ditolak, LLM tidak dipanggil |
+| Pertanyaan menyebut nama menu persis | Dokumen menu itu selalu masuk konteks walau embedding meleset |
+
+`GET /health` tidak memuat model, jadi aman untuk health check platform.
+
+## 8. Menjalankan
+
+```bash
+cd ai-service
+uv venv --python 3.11 .venv
+uv pip install -r requirements.txt --torch-backend=cpu
+cp .env.example .env        # isi GROQ_API_KEY dan INTERNAL_API_KEY
+.venv/bin/uvicorn src.main:app --reload --port 8000
+.venv/bin/pytest -q
+```
+
+Swagger: http://localhost:8000/docs. Pastikan backend jalan di `BACKEND_URL` agar data menu dan event live. Reindex manual:
+
+```bash
+curl -X POST http://localhost:8000/api/v1/reindex -H "X-Internal-Key: <INTERNAL_API_KEY>"
+```
+
+Status tes: `58 passed, 1 xfailed` (xfail = kasus "kerjakan tugas kuliah saya", keterbatasan model yang diketahui).
+
+### Variabel lingkungan
+
+| Variabel | Default | Keterangan |
+|---|---|---|
+| `PORT` | `8000` | Port service |
+| `GROQ_API_KEY` | kosong | Kunci Groq; kosong berarti selalu memakai fallback dokumen |
+| `INTERNAL_API_KEY` | (lihat `.env.example`) | Kunci header `X-Internal-Key` untuk reindex |
+| `BACKEND_URL` | `http://localhost:4000` | Sumber data katalog |
+| `LLM_PROVIDER` | `groq` | `groq` atau `ollama` |
+| `GROQ_MODEL` | `openai/gpt-oss-120b` | Model Groq |
+| `OLLAMA_MODEL` | `qwen2.5:1.5b` | Model Ollama |
+| `OLLAMA_HOST` | `http://localhost:11434` | Alamat Ollama |
+| `LLM_TIMEOUT_S` | `12` | Batas waktu panggilan LLM (detik) |
+| `BATAS_JARAK` | `0.60` | Jarak cosine maksimum agar dokumen dipakai |
+
+### Ollama (opsional, tanpa internet/kunci API)
+
+```bash
+ollama pull qwen2.5:1.5b
+LLM_PROVIDER=ollama .venv/bin/uvicorn src.main:app --port 8000
+```
+
+### Docker / Hugging Face Spaces
+
+`Dockerfile` memakai `python:3.11-slim`, torch CPU, dan port 7860 (wajib di HF Spaces). Isi Space secrets: `GROQ_API_KEY`, `INTERNAL_API_KEY`, `BACKEND_URL` (URL publik backend). Build lokal:
+
+```bash
+docker build -t himar-ai ai-service && docker run -p 7860:7860 --env-file ai-service/.env himar-ai
+```
+
+Status: belum diuji (Docker tidak tersedia saat pengembangan). Model embedding diunduh dari Hugging Face saat pertama kali dipakai, sehingga request pertama setelah deploy lebih lambat.
+
+## 9. Keterbatasan
+
+- Model intent dilatih pada 535 kalimat; kalimat di luar konteks yang mirip pola keluhan atau pertanyaan menu bisa salah rute (contoh "kerjakan tugas kuliah saya" menjadi keluhan, "harga iPhone" masuk RAG). Perbaikan: tambah contoh kelas `fallback` (tugas, belanja barang lain, rekomendasi tempat) lalu latih ulang.
+- Untuk kasus yang lolos ke RAG, penolakan bergantung pada system prompt LLM, bukan aturan deterministik.
+- Pengetahuan hanya sesegar data backend saat reindex terakhir.
+- Tidak ada memori percakapan; setiap pesan diproses mandiri (`session_id` hanya identitas sesi).
+- Alur Docker belum diuji.
