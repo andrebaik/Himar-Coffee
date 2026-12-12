@@ -18,7 +18,7 @@ POST /api/v1/chat {session_id, message}
  router.route               pilih jalur berdasarkan intent
    |-- balasan tetap  (sapaan, pamitan)
    |-- FAQ            (jam buka, lokasi, cara pesan/bayar/delivery, tiket event)
-   |-- keluhan        (balasan empati, diteruskan ke pemilik oleh backend)
+   |-- keluhan        (balasan empati; backend mencatat ke chat_logs dan menawarkan tombol WhatsApp)
    |-- tolak          (di luar konteks: balasan tetap, LLM tidak dipanggil)
    `-- RAG            (menu, harga, favorit, event)
           |
@@ -49,7 +49,7 @@ Modul di `src/`:
 | `sapaan`, `pamitan` | balasan tetap | Sapaan menyesuaikan waktu (pagi/siang/sore/malam) dan salam |
 | `tanya_jam_buka`, `tanya_lokasi` | FAQ | Dari `data/faq.json` |
 | `tanya_pemesanan` | FAQ | Cara pesan, delivery/antar, atau pembayaran, dipilih dari kata kunci |
-| `keluhan` | balasan tetap | Backend meneruskan ke WhatsApp pemilik |
+| `keluhan` | balasan tetap | Backend mencatat ke `chat_logs` (terlihat di admin Chat Logs, filter intent `keluhan`) dan menawarkan tombol WhatsApp "Hubungi pemilik" |
 | `tanya_event` | RAG (tiket: FAQ) | Konteks: dokumen event live |
 | `tanya_menu`, `tanya_harga` | RAG | Konteks: produk/kategori terdekat |
 | `tanya_menu_favorit` | RAG | Bestseller ditaruh pertama |
@@ -177,7 +177,7 @@ Swagger: http://localhost:8000/docs. Pastikan backend jalan di `BACKEND_URL` aga
 curl -X POST http://localhost:8000/api/v1/reindex -H "X-Internal-Key: <INTERNAL_API_KEY>"
 ```
 
-Status tes: `58 passed, 1 xfailed` (xfail = kasus "kerjakan tugas kuliah saya", keterbatasan model yang diketahui).
+Status tes: `83 passed, 1 xfailed` (xfail = kasus "kerjakan tugas kuliah saya", keterbatasan model yang diketahui).
 
 ### Variabel lingkungan
 
@@ -185,7 +185,7 @@ Status tes: `58 passed, 1 xfailed` (xfail = kasus "kerjakan tugas kuliah saya", 
 |---|---|---|
 | `PORT` | `8000` | Port service |
 | `GROQ_API_KEY` | kosong | Kunci Groq; kosong berarti selalu memakai fallback dokumen |
-| `INTERNAL_API_KEY` | (lihat `.env.example`) | Kunci header `X-Internal-Key` untuk reindex |
+| `INTERNAL_API_KEY` | wajib diisi (kunci sama dengan backend) | Kunci header `X-Internal-Key` untuk reindex |
 | `BACKEND_URL` | `http://localhost:4000` | Sumber data katalog |
 | `LLM_PROVIDER` | `groq` | `groq` atau `ollama` |
 | `GROQ_MODEL` | `openai/gpt-oss-120b` | Model Groq |

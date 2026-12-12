@@ -17,6 +17,8 @@ COPY --chown=user src ./src
 COPY --chown=user data ./data
 COPY --chown=user models ./models
 
+RUN mkdir -p /home/user/app/vectorstore && chown -R user:user /home/user/app
+
 USER user
 EXPOSE 7860
 CMD ["sh", "-c", "uvicorn src.main:app --host 0.0.0.0 --port ${PORT}"]
