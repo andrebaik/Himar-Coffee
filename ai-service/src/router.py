@@ -67,7 +67,7 @@ async def route(message: str, *, predictor=None, rag=None) -> dict:
 
     if not pred.get("clean_text", "x"):
         return tolak()
-    if raw == "fallback" and not is_fb:
+    if raw == "fallback" and (not is_fb or conf >= 0.5):
         return tolak()  # model yakin di luar konteks; RAG tidak dipanggil
 
     use_rag = is_fb or intent in INTENT_RAG
