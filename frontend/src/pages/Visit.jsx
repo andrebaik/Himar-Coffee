@@ -2,11 +2,10 @@ import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, Clock3, MapPin, MessageCircle, Navigation } from 'lucide-react';
 import ImageWithFallback from '../components/ImageWithFallback.jsx';
+import { STORE_MAPS_EMBED_URL, STORE_MAPS_URL } from '../lib/location.js';
 import { useCraftPlugins } from '../craft/useCraftPlugins.js';
 
 const whatsappUrl = 'https://wa.me/62895620019593';
-const mapsUrl = 'https://www.google.com/maps/search/?api=1&query=Himar+Coffee+Garut';
-const mapsEmbedUrl = 'https://www.google.com/maps?q=Himar%20Coffee%20Garut&output=embed';
 
 const visitImage = '/images/himar-visit-cafe.jpg';
 
@@ -32,12 +31,6 @@ export default function Visit() {
       >
         <div className="craft-page-hero-overlay" aria-hidden="true" />
         <div className="craft-page-hero-inner">
-          <div className="craft-page-hero-meta">
-            <span>Tarogong Kidul · Garut</span>
-            <span className="hidden md:inline">7°12′S 107°54′E · Jl. Patriot No. 12</span>
-            <span className="craft-page-hero-meta-accent">Buka Setiap Hari · 10.00–22.00 WIB</span>
-          </div>
-
           <div className="craft-page-hero-grid">
             <div className="smoove" data-minwidth="769" data-offset="15%">
               <span className="craft-script-kicker">Kunjungi Himar</span>
@@ -46,12 +39,12 @@ export default function Visit() {
 
             <div className="craft-page-hero-aside smoove" data-minwidth="769" data-offset="15%">
               <p className="craft-page-hero-desc">
-                Kami ada di Tarogong Kidul, Garut. Buka setiap hari dari pagi sampai malam — cocok untuk bekerja, bertemu teman, atau singgah sebentar di sela hari.
+                Kami ada di Jl. Ahmad Yani No. 202, Garut Kota. Buka setiap hari dari pagi sampai malam — cocok untuk bekerja, bertemu teman, atau singgah sebentar di sela hari.
               </p>
 
               <div className="craft-page-hero-actions">
                 <a
-                  href={mapsUrl}
+                  href={STORE_MAPS_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="craft-btn-solid"
@@ -103,14 +96,14 @@ export default function Visit() {
                   <span className="craft-contact-kicker">01 / Alamat</span>
                   <h3 className="craft-contact-subheading flex items-center gap-2">
                     <MapPin className="h-5 w-5 shrink-0 text-[#6f4e2a]" aria-hidden="true" />
-                    Jl. Patriot No. 12
+                    Jl. Ahmad Yani No. 202
                   </h3>
                   <p className="craft-contact-note">
-                    Tarogong Kidul, Kabupaten Garut, Jawa Barat
+                    Kota Wetan, Kec. Garut Kota, Kabupaten Garut, Jawa Barat 44111
                   </p>
                   <a
                     className="craft-inline-link mt-4"
-                    href={mapsUrl}
+                    href={STORE_MAPS_URL}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -151,7 +144,7 @@ export default function Visit() {
               </div>
               <figcaption className="craft-contact-photo-caption">
                 <span>Fig. 02 — Ruang Duduk Himar</span>
-                <span>Jl. Patriot No. 12</span>
+                <span>Jl. Ahmad Yani No. 202</span>
               </figcaption>
             </figure>
           </div>
@@ -164,11 +157,11 @@ export default function Visit() {
           <div className="craft-section-head-split smoove" data-minwidth="769" data-offset="15%">
             <div>
               <span className="craft-script-kicker">Peta Lokasi</span>
-              <h2 className="craft-display-heading">Temukan kami di Tarogong Kidul.</h2>
+              <h2 className="craft-display-heading">Temukan kami di Garut Kota.</h2>
             </div>
             <a
               className="craft-inline-link"
-              href={mapsUrl}
+              href={STORE_MAPS_URL}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -179,7 +172,7 @@ export default function Visit() {
           <div className="craft-map-frame smoove" data-minwidth="769" data-offset="15%">
             <iframe
               title="Peta lokasi Himar Coffee Garut"
-              src={mapsEmbedUrl}
+              src={STORE_MAPS_EMBED_URL}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
               allowFullScreen

@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, ShoppingBag, X } from 'lucide-react';
 import { useCart } from '../features/cart/CartContext.jsx';
+import SocialLinks from './SocialLinks.jsx';
+import StoreStatus from './StoreStatus.jsx';
 
 export const PUBLIC_NAV_LINKS = [
   { name: 'Beranda', path: '/' },
@@ -11,9 +13,13 @@ export const PUBLIC_NAV_LINKS = [
   { name: 'Kunjungi', path: '/kunjungi' },
 ];
 
+// Sub-halaman (mis. /events/:id) ikut menandai menu induknya
+const isActivePath = (pathname, path) =>
+  pathname === path || (path !== '/' && pathname.startsWith(`${path}/`));
+
 export function CraftMobileMenu({ isOpen, onClose }) {
   const location = useLocation();
-  const isActive = (path) => location.pathname === path;
+  const isActive = (path) => isActivePath(location.pathname, path);
 
   return (
     <>
@@ -64,6 +70,7 @@ export function CraftMobileMenu({ isOpen, onClose }) {
                 })}
               </ul>
             </nav>
+            <SocialLinks className="is-mobile-menu" tabIndex={isOpen ? 0 : -1} />
           </div>
         </div>
       </div>
@@ -71,80 +78,111 @@ export function CraftMobileMenu({ isOpen, onClose }) {
   );
 }
 
-function HeaderBarContent({ locationPathname, totalQuantity, onOpenCart, isMenuOpen, onToggleMenu, navListId }) {
-  const isActive = (path) => locationPathname === path;
+function BrandLink() {
+  return (
+    <Link to="/" className="craft-brand-link" aria-label="Himar Coffee, ke beranda">
+      <img src="/logo/himar-emblem.webp" alt="" className="craft-brand-emblem" width="60" height="60" />
+      <span className="craft-brand-text">
+        <span className="craft-brand-name">Himar Coffee</span>
+        <span className="craft-brand-sub">Garut · Est. Priangan</span>
+      </span>
+    </Link>
+  );
+}
+
+/**
+ * Header atas: merek | menu | medali logo | pesanan.
+ * Header scroll (isSticky): merek | menu di tengah | pesanan.
+ */
+function HeaderBarContent({ isSticky = false, locationPathname, totalQuantity, onOpenCart, isMenuOpen, onToggleMenu, navListId }) {
+  const isActive = (path) => isActivePath(locationPathname, path);
+
+  const navigation = (
+    <nav className="craft-nav-wrap" aria-label="Navigasi utama">
+      <ul id={navListId} className="craft-nav-list">
+        {PUBLIC_NAV_LINKS.map((link) => {
+          const active = isActive(link.path);
+          return (
+            <li
+              key={link.path}
+              className={`craft-nav-item ${active ? 'is-active' : ''}`}
+            >
+              <Link
+                to={link.path}
+                className="craft-nav-link"
+                aria-current={active ? 'page' : undefined}
+              >
+                {link.name}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
 
   return (
     <div className="craft-header-inner">
-      {/* Left: Navigation links (Beranda, Menu, Event, Tentang Kami, Kunjungi) */}
-      <div className="craft-nav-left">
-        <nav className="craft-nav-wrap" aria-label="Navigasi utama">
-          <ul id={navListId} className="craft-nav-list">
-            {PUBLIC_NAV_LINKS.map((link) => {
-              const active = isActive(link.path);
-              return (
-                <li
-                  key={link.path}
-                  className={`craft-nav-item ${active ? 'is-active' : ''}`}
-                >
-                  <Link
-                    to={link.path}
-                    className="craft-nav-link"
-                    aria-current={active ? 'page' : undefined}
-                  >
-                    {link.name}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
+      <div className="craft-brand-cell">
+        <BrandLink />
       </div>
 
-      {/* Center: Himar Coffee Logo */}
-      <div className="craft-logo-center">
-        <Link to="/" className="craft-logo-link">
-          <img
-            src="/logo/himar-logo.webp"
-            alt="Logo Himar Coffee Garut"
-            className="craft-logo-img"
-            width="130"
-            height="130"
-          />
-        </Link>
-      </div>
+      {isSticky ? (
+        <div className="craft-nav-center">{navigation}</div>
+      ) : (
+        <>
+          <div className="craft-nav-left">{navigation}</div>
+          <div className="craft-logo-center">
+            <Link to="/" className="craft-logo-link">
+              <img
+                src="/logo/himar-emblem.webp"
+                alt="Logo Himar Coffee Garut"
+                className="craft-logo-img"
+                width="130"
+                height="130"
+              />
+            </Link>
+          </div>
+        </>
+      )}
 
-      {/* Right: Pesanan Cart Drawer button + Mobile menu button */}
-      <div className="craft-actions-right">
-        <button
-          type="button"
-          onClick={onOpenCart}
-          className="craft-order-btn"
-          aria-label="Buka keranjang pesanan"
-        >
-          <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>Pesanan</span>
-          {totalQuantity > 0 && (
-            <span key={totalQuantity} className="craft-order-badge animate-badge-pop">
-              {totalQuantity > 99 ? '99+' : totalQuantity}
-            </span>
-          )}
-        </button>
+      <div className="craft-header-right">
+        <SocialLinks className="is-header" />
 
-        <button
-          type="button"
-          onClick={onToggleMenu}
-          className="craft-mobile-trigger"
-          aria-label={isMenuOpen ? 'Tutup menu' : 'Buka menu'}
-          aria-expanded={isMenuOpen}
-          aria-controls="mobile_main_menu"
-        >
-          {isMenuOpen ? (
-            <X className="h-5 w-5" aria-hidden="true" />
-          ) : (
-            <Menu className="h-5 w-5" aria-hidden="true" />
-          )}
-        </button>
+        {!isSticky && <StoreStatus />}
+
+        {/* Right: Pesanan Cart Drawer button + Mobile menu button */}
+        <div className="craft-actions-right">
+          <button
+            type="button"
+            onClick={onOpenCart}
+            className="craft-order-btn"
+            aria-label="Buka keranjang pesanan"
+          >
+            <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Pesanan</span>
+            {totalQuantity > 0 && (
+              <span key={totalQuantity} className="craft-order-badge animate-badge-pop">
+                {totalQuantity > 99 ? '99+' : totalQuantity}
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleMenu}
+            className="craft-mobile-trigger"
+            aria-label={isMenuOpen ? 'Tutup menu' : 'Buka menu'}
+            aria-expanded={isMenuOpen}
+            aria-controls="mobile_main_menu"
+          >
+            {isMenuOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -197,6 +235,7 @@ export default function Navbar({
         aria-hidden={!isScrolled}
       >
         <HeaderBarContent
+          isSticky
           locationPathname={location.pathname}
           totalQuantity={totalQuantity}
           onOpenCart={() => setIsOpen(true)}

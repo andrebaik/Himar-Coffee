@@ -35,7 +35,7 @@ export default function Layout({ children }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const modalTimeoutRef = useRef(0);
 
-  const hasTransparentHero = TRANSPARENT_HERO_ROUTES.has(pathname);
+  const hasTransparentHero = TRANSPARENT_HERO_ROUTES.has(pathname) || pathname.startsWith('/events/');
 
   // Initialize and clean up Craft jQuery / Elementor plugins across SPA route transitions
   useCraftPlugins(pathname, { scopeRef: perspectiveRef });

@@ -46,11 +46,6 @@ export default function Events() {
       >
         <div className="craft-page-hero-overlay" aria-hidden="true" />
         <div className="craft-page-hero-inner">
-          <div className="craft-page-hero-meta">
-            <span>Agenda &amp; Komunitas · Garut</span>
-            <span className="craft-page-hero-meta-accent">Jl. Patriot No. 12 · Tarogong Kidul</span>
-          </div>
-
           <div className="craft-page-hero-grid">
             <div className="smoove" data-minwidth="769" data-offset="15%">
               <span className="craft-script-kicker">Agenda Himar</span>
@@ -131,7 +126,7 @@ export default function Events() {
                         <span className="craft-timeline-marker" aria-hidden="true">
                           {String(idx + 1).padStart(2, '0')}
                         </span>
-                        <CraftEventListItem event={event} showArchiveLink={false} />
+                        <CraftEventListItem event={event} />
                       </div>
                     ))}
                   </div>

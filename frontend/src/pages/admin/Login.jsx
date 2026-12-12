@@ -38,7 +38,7 @@ export default function Login() {
             <img src="/logo/himar-emblem.webp" alt="Logo Himar Coffee" className="h-12 w-12 object-contain" />
             <span>
               <span className="block font-serif text-2xl leading-none">Himar Coffee</span>
-              <span className="mt-2 block text-[0.62rem] font-bold uppercase tracking-[0.2em] text-[#e08b65]">Tarogong Kidul · Garut</span>
+              <span className="mt-2 block text-[0.62rem] font-bold uppercase tracking-[0.2em] text-[#e08b65]">Kota Wetan · Garut Kota</span>
             </span>
           </Link>
         </div>

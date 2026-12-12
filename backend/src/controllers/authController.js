@@ -2,6 +2,17 @@ import { supabaseAuth, supabaseAdmin } from '../config/supabase.js';
 import { success } from '../utils/response.js';
 import { AppError } from '../utils/AppError.js';
 
+// Supabase tidak terjangkau (internet putus / layanan gangguan), bukan kredensial yang salah
+const isAuthServiceDown = (err) =>
+  err?.name === 'AuthRetryableFetchError' || err?.status === 0 || err?.status >= 500;
+
+const authServiceDownError = () =>
+  new AppError(
+    'SERVICE_UNAVAILABLE',
+    503,
+    'Server sedang tidak bisa menghubungi layanan login. Periksa koneksi internet, lalu coba lagi.'
+  );
+
 export const login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
@@ -12,6 +23,7 @@ export const login = async (req, res, next) => {
     });
 
     if (error) {
+      if (isAuthServiceDown(error)) throw authServiceDownError();
       throw new AppError('UNAUTHORIZED', 401, 'Email atau kata sandi salah');
     }
 
@@ -38,6 +50,7 @@ export const refresh = async (req, res, next) => {
       refresh_token,
     });
 
+    if (isAuthServiceDown(error)) throw authServiceDownError();
     if (error || !data.session) {
       throw new AppError('UNAUTHORIZED', 401, 'Refresh token tidak valid atau sudah kedaluwarsa');
     }

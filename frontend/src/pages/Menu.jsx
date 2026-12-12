@@ -8,6 +8,7 @@ import CategoryFilter from '../features/catalog/CategoryFilter.jsx';
 import { MenuCardSkeleton } from '../components/Skeleton.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import EmptyState from '../components/EmptyState.jsx';
+import { compareCategories } from '../lib/categories.js';
 import { useCraftPlugins } from '../craft/useCraftPlugins.js';
 
 export default function Menu() {
@@ -37,7 +38,7 @@ export default function Menu() {
     const fetchCategories = async () => {
       try {
         const res = await client.get('/menus/categories');
-        setCategories(res.data.data || []);
+        setCategories([...(res.data.data || [])].sort(compareCategories));
       } catch {
         setCategories([]);
       }
@@ -89,22 +90,13 @@ export default function Menu() {
       buckets.get(cat).push(item);
     });
 
-    const orderedKeys = Array.from(buckets.keys()).sort((a, b) => {
-      if (a === 'Signature Coffee') return -1;
-      if (b === 'Signature Coffee') return 1;
-      const idxA = categories.indexOf(a);
-      const idxB = categories.indexOf(b);
-      if (idxA !== -1 && idxB !== -1) return idxA - idxB;
-      if (idxA !== -1) return -1;
-      if (idxB !== -1) return 1;
-      return a.localeCompare(b, 'id');
-    });
+    const orderedKeys = Array.from(buckets.keys()).sort(compareCategories);
 
     return orderedKeys.map((categoryName) => ({
       categoryName,
       items: buckets.get(categoryName),
     }));
-  }, [menus, categories]);
+  }, [menus]);
 
   useCraftPlugins(`menu:${selectedCategory}:${debouncedQuery}:${menus.length}`, {
     ready: !loading,
@@ -120,13 +112,6 @@ export default function Menu() {
       >
         <div className="craft-page-hero-overlay" aria-hidden="true" />
         <div className="craft-page-hero-inner">
-          <div className="craft-page-hero-meta">
-            <span>Katalog Himar Coffee · Garut</span>
-            <span className="craft-page-hero-meta-accent">
-              Himar Delivery · Signature Coffee dihitung 2×
-            </span>
-          </div>
-
           <div className="craft-page-hero-grid">
             <div className="smoove" data-minwidth="769" data-offset="15%">
               <span className="craft-script-kicker">Daftar Sajian</span>

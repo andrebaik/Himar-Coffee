@@ -16,7 +16,7 @@ const PILLARS = [
     num: '02',
     kicker: 'UMKM Lokal Garut',
     title: 'Tumbuh Bersama Warga',
-    body: 'Lahir sebagai usaha kedai kopi independen di Tarogong Kidul, Himar Coffee berkolaborasi dengan pelaku kreatif, komunitas musik, dan pemasok lokal Garut.',
+    body: 'Lahir sebagai usaha kedai kopi independen di Garut Kota, Himar Coffee berkolaborasi dengan pelaku kreatif, komunitas musik, dan pemasok lokal Garut.',
   },
   {
     icon: Sparkles,
@@ -28,7 +28,7 @@ const PILLARS = [
 ];
 
 const MILESTONES = [
-  { label: 'Lokasi Kedai', value: 'Jl. Patriot No. 12, Tarogong Kidul' },
+  { label: 'Lokasi Kedai', value: 'Jl. Ahmad Yani No. 202, Garut Kota' },
   { label: 'Jam Seduh', value: 'Setiap Hari · 10.00 – 23.00 WIB' },
   { label: 'Ragam Menu', value: '70+ Racikan Kopi, Non-Kopi & Hidangan' },
   { label: 'Layanan', value: 'Dine-In, Pickup & Himar Delivery' },
@@ -41,7 +41,7 @@ export default function TentangKami() {
       <section className="craft-page-hero is-events-hero">
         <div className="craft-page-hero-overlay" aria-hidden="true" />
         <div className="craft-page-hero-inner">
-          <span className="craft-script-kicker">Profil UMKM · Tarogong Kidul</span>
+          <span className="craft-script-kicker">Profil UMKM · Garut Kota</span>
           <h1 className="craft-display-heading is-light">Tentang Himar Coffee.</h1>
           <p className="craft-page-hero-lead">
             Kedai kopi UMKM asal Garut yang merawat ritme seduh pelan, racikan signature jujur,
@@ -49,7 +49,6 @@ export default function TentangKami() {
           </p>
         </div>
       </section>
-      <div className="craft-brush-edge is-bottom-cream" aria-hidden="true" />
 
       {/* 2. Cerita Profil UMKM */}
       <section className="craft-story-section">
@@ -83,7 +82,7 @@ export default function TentangKami() {
               <p className="craft-story-manifesto">
                 Berawal dari kecintaan terhadap kopi seduh tangan dan suasana sore Garut yang sejuk,{' '}
                 <strong>Himar Coffee</strong> tumbuh sebagai UMKM kuliner independen di{' '}
-                <strong>Jl. Patriot No. 12, Tarogong Kidul</strong>.
+                <strong>Jl. Ahmad Yani No. 202, Garut Kota</strong>.
               </p>
 
               <p className="craft-story-address" style={{ marginTop: '18px', lineHeight: 1.8 }}>
@@ -259,7 +258,7 @@ export default function TentangKami() {
             <div style={{ maxWidth: '640px' }}>
               <span className="craft-script-kicker">Mampir ke Bar</span>
               <h2 className="craft-display-heading is-light" style={{ fontSize: 'clamp(36px, 4.5vw, 60px)' }}>
-                Sampai Bertemu di Jl. Patriot No. 12
+                Sampai Bertemu di Jl. Ahmad Yani No. 202
               </h2>
               <p style={{ marginTop: '12px', color: 'rgba(255,255,255,0.84)', lineHeight: 1.7 }}>
                 Dukung UMKM kopi lokal Garut dengan datang langsung ke kedai atau memesan lewat

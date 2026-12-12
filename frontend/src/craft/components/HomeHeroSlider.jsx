@@ -12,7 +12,7 @@ const HERO_SLIDES = [
     title: 'Kopi pelan untuk sore di Garut.',
     isPrimaryH1: true,
     description:
-      'Racikan kopi signature, makanan hangat, dan ruang duduk yang tenang di jantung Tarogong Kidul — nikmati di meja bar atau pesan langsung dari ponsel.',
+      'Racikan kopi signature, makanan hangat, dan ruang duduk yang tenang di jantung Garut Kota — nikmati di meja bar atau pesan langsung dari ponsel.',
     imageSrc: '/images/himar-hero-brew.jpg',
     imageAlt: 'Suasana seduh kopi hangat di Himar Coffee Garut',
   },
@@ -27,12 +27,28 @@ const HERO_SLIDES = [
   },
 ];
 
+const SLIDE_DURATION = 5500;
+const LOADER_DURATION = 3000;
+
 /**
  * Memoized Craft Parallax Slider matching home-3.html Screenshot 7.
  * Clean full-bleed hero with bold bebas_neuebold title, short copy, outlined buttons, and bottom torn-cream edge.
+ * React satu-satunya penggerak slide: data-widget_type sengaja tidak dipasang agar plugin jQuery tema tidak ikut memutar.
  */
 const HomeHeroSlider = React.memo(function HomeHeroSlider() {
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [{ active, previous, direction }, setSlide] = useState({
+    active: 0,
+    previous: null,
+    direction: 1,
+  });
+
+  const goToSlide = (index) => {
+    setSlide((prev) =>
+      index === prev.active
+        ? prev
+        : { active: index, previous: prev.active, direction: index > prev.active ? 1 : -1 }
+    );
+  };
 
   useEffect(() => {
     const reduced =
@@ -41,12 +57,18 @@ const HomeHeroSlider = React.memo(function HomeHeroSlider() {
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) return undefined;
 
-    const timer = window.setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 5500);
+    // Slide pertama baru terlihat setelah loading screen selesai
+    const loaderDelay = document.getElementById('himar-loader') ? LOADER_DURATION : 0;
+    const timer = window.setTimeout(() => {
+      setSlide((prev) => ({
+        active: (prev.active + 1) % HERO_SLIDES.length,
+        previous: prev.active,
+        direction: 1,
+      }));
+    }, SLIDE_DURATION + loaderDelay);
 
-    return () => window.clearInterval(timer);
-  }, []);
+    return () => window.clearTimeout(timer);
+  }, [active]);
 
   return (
     <section
@@ -66,22 +88,21 @@ const HomeHeroSlider = React.memo(function HomeHeroSlider() {
                 <div
                   className="elementor-element elementor-element-8c2164d elementor-widget elementor-widget-craftcoffee-slider-parallax"
                   data-id="8c2164d"
-                  data-element_type="widget"
-                  data-widget_type="craftcoffee-slider-parallax.default"
                 >
                   <div className="elementor-widget-container">
                     <div
                       className="slider-parallax-wrapper craft-hero-slider"
-                      data-autoplay="5000"
-                      data-pagination="1"
-                      data-navigation="0"
+                      style={{ '--slide-direction': direction }}
                     >
                       <div className="slider_parallax_inner">
                         <div className="slider_parallax_slides">
                           {HERO_SLIDES.map((slide, index) => (
                             <div
                               key={slide.id}
-                              className={`slide is-loaded ${index === activeIndex ? 'is-active' : ''}`}
+                              className={`slide is-loaded ${index === active ? 'is-active' : ''} ${
+                                index === active && previous !== null ? 'is-entering' : ''
+                              } ${index === previous ? 'is-leaving' : ''}`}
+                              aria-hidden={index !== active}
                             >
                               <div className="slide-content align-left">
                                 <div className="standard-wrapper craft-hero-standard-wrapper">
@@ -130,16 +151,16 @@ const HomeHeroSlider = React.memo(function HomeHeroSlider() {
                           {HERO_SLIDES.map((slide, index) => (
                             <div
                               key={slide.id}
-                              className={`item ${index === activeIndex ? 'is-active' : ''}`}
+                              className={`item ${index === active ? 'is-active' : ''}`}
                               role="button"
                               tabIndex={0}
                               aria-label={`Tampilkan slide ${index + 1}`}
-                              aria-selected={index === activeIndex}
-                              onClick={() => setActiveIndex(index)}
+                              aria-selected={index === active}
+                              onClick={() => goToSlide(index)}
                               onKeyDown={(event) => {
                                 if (event.key === 'Enter' || event.key === ' ') {
                                   event.preventDefault();
-                                  setActiveIndex(index);
+                                  goToSlide(index);
                                 }
                               }}
                             >

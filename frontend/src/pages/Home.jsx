@@ -12,6 +12,7 @@ import HomeHeroSlider from '../craft/components/HomeHeroSlider.jsx';
 import CraftSignatureGrid from '../craft/components/CraftSignatureGrid.jsx';
 import CraftShopGrid from '../craft/components/CraftShopGrid.jsx';
 import CraftEventListItem from '../craft/components/CraftEventListItem.jsx';
+import { STORE_MAPS_URL } from '../lib/location.js';
 import { useCraftPlugins } from '../craft/useCraftPlugins.js';
 
 const storyImage = '/images/himar-editorial-2.jpg';
@@ -37,7 +38,7 @@ const orderGuide = [
     num: '03',
     kicker: 'Pickup & Himar Delivery',
     title: 'Ambil atau kami antarkan',
-    body: 'Ambil langsung di Jl. Patriot No. 12 tanpa minimum, atau pilih Himar Delivery area Garut (ongkir Rp8.000, menu Signature dihitung 2×).',
+    body: 'Ambil langsung di Jl. Ahmad Yani No. 202 tanpa minimum, atau pilih Himar Delivery area Garut (ongkir Rp8.000, menu Signature dihitung 2×).',
   },
 ];
 
@@ -177,7 +178,7 @@ export default function Home() {
             <div className="craft-hairline-v" aria-hidden="true" />
 
             <div className="craft-story-top-heading smoove" data-minwidth="769" data-offset="15%">
-              <span className="craft-script-kicker">Tarogong Kidul</span>
+              <span className="craft-script-kicker">Garut Kota</span>
               <h2 className="craft-display-heading">Catatan Kedai</h2>
             </div>
 
@@ -207,7 +208,9 @@ export default function Home() {
                 </p>
 
                 <p className="craft-story-address">
-                  Jl. Patriot No. 12 · Tarogong Kidul, Kab. Garut, Jawa Barat
+                  <a href={STORE_MAPS_URL} target="_blank" rel="noopener noreferrer">
+                    Jl. Ahmad Yani No. 202, Kota Wetan · Garut Kota, Kab. Garut, Jawa Barat 44111
+                  </a>
                 </p>
               </div>
             </div>
@@ -275,7 +278,7 @@ export default function Home() {
                   Kopi yang dinikmati bersama teman selalu terasa lebih hangat.
                 </h2>
                 <p className="craft-quote-signature">Himar Coffee</p>
-                <p className="craft-quote-sub">Tarogong Kidul · Garut</p>
+                <p className="craft-quote-sub">Kota Wetan · Garut Kota</p>
               </div>
 
               <div className="craft-center-photo-col smoove" data-minwidth="769" data-offset="15%">

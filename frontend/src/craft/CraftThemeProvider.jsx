@@ -6,6 +6,7 @@ import { loadCraftScripts } from './loader.js';
 const CRAFT_THEME_LINK_ID = 'craft-theme-css';
 const CRAFT_FONTS_LINK_ID = 'craft-google-fonts';
 const LOFTLOADER_SESSION_KEY = 'himar_craft_loftloader_shown';
+const LOADER_MAX_WAIT = 6000;
 
 // Required body classes from PRD Section 3.2
 const PUBLIC_BODY_CLASSES = [
@@ -89,10 +90,12 @@ export default function CraftThemeProvider({ children }) {
 
   const [showLoader, setShowLoader] = useState(() => {
     if (typeof window === 'undefined') return false;
-    if (window.location.pathname.startsWith('/admin')) return false;
+    // Hanya di beranda, agar tab baru (mis. detail event) tidak ikut menunggu
+    if (window.location.pathname !== '/') return false;
     if (isReducedMotionPreferred()) return false;
     return !hasShownLoftloaderBefore();
   });
+  const [isLogoReady, setIsLogoReady] = useState(false);
   const [dismissLoader, setDismissLoader] = useState(false);
 
   // Inject/remove Craft stylesheets and body/html classes synchronously before paint (PRD 7.2)
@@ -138,72 +141,51 @@ export default function CraftThemeProvider({ children }) {
     };
   }, []);
 
-  // First-visit Loftloader splash with hard 3-second cap (PRD Section 7.3)
+  // Trigger once-per-session Craft plugin loading when entering public routes
   useEffect(() => {
-    if (isAdminRoute) {
-      setShowLoader(false);
-      return undefined;
-    }
+    if (!isAdminRoute) loadCraftScripts().catch(() => {});
+  }, [isAdminRoute]);
 
-    // Trigger once-per-session Craft plugin loading when entering public routes
-    const scriptsReady = loadCraftScripts().catch(() => {});
-
-    if (!showLoader) {
-      return undefined;
-    }
-
+  // Loading screen: logo terisi 3 detik (animasi CSS), lalu memudar ke beranda
+  useEffect(() => {
+    if (!showLoader) return undefined;
     markLoftloaderShown();
-    document.body.classList.add('loftloader-lite-enabled');
 
-    let finished = false;
-    let unmountTimer = 0;
+    // Pengaman bila logo gagal dimuat atau animasi tidak berjalan
+    const maxTimer = window.setTimeout(() => setDismissLoader(true), LOADER_MAX_WAIT);
+    return () => window.clearTimeout(maxTimer);
+  }, [showLoader]);
 
-    const finishLoading = () => {
-      if (finished) return;
-      finished = true;
-      setDismissLoader(true);
-      document.body.classList.add('loaded');
-      unmountTimer = window.setTimeout(() => {
-        setShowLoader(false);
-      }, 480);
-    };
-
-    // Hard 3,000ms maximum timeout per PRD 7.3
-    const maxTimer = window.setTimeout(finishLoading, 3000);
-    const minDisplayPromise = new Promise((resolve) => window.setTimeout(resolve, 350));
-
-    Promise.all([scriptsReady, minDisplayPromise]).then(finishLoading);
-
-    return () => {
-      window.clearTimeout(maxTimer);
-      if (unmountTimer) window.clearTimeout(unmountTimer);
-    };
-  }, [isAdminRoute, showLoader]);
+  useEffect(() => {
+    if (!dismissLoader) return undefined;
+    document.body.classList.add('loaded');
+    const unmountTimer = window.setTimeout(() => setShowLoader(false), 480);
+    return () => window.clearTimeout(unmountTimer);
+  }, [dismissLoader]);
 
   return (
     <>
       {!isAdminRoute && showLoader && (
         <div
-          id="loftloader-wrapper"
-          className={`pl-imgloading craft-loftloader ${dismissLoader ? 'is-dismissed' : ''}`}
-          data-show-close-time="3000"
-          data-max-load-time="3000"
-          aria-hidden="true"
+          id="himar-loader"
+          className={`${isLogoReady ? 'is-filling' : ''} ${dismissLoader ? 'is-dismissed' : ''}`}
+          role="status"
+          aria-label="Memuat Himar Coffee"
         >
-          <div className="loader-inner">
-            <div id="loader">
-              <div className="imgloading-container">
-                <span style={{ backgroundImage: 'url(/logo/himar-emblem.webp)' }} />
-              </div>
-              <img
-                data-no-lazy="1"
-                className="skip-lazy"
-                alt="Logo Himar Coffee Garut"
-                src="/logo/himar-emblem.webp"
-              />
-            </div>
+          <div className="himar-loader-logo">
+            <img
+              src="/logo/himar-emblem.webp"
+              alt=""
+              className="himar-loader-base"
+              onLoad={() => setIsLogoReady(true)}
+            />
+            <img
+              src="/logo/himar-emblem.webp"
+              alt=""
+              className="himar-loader-fill"
+              onAnimationEnd={() => setDismissLoader(true)}
+            />
           </div>
-          <div className="loader-section section-fade" />
         </div>
       )}
       {children}

@@ -1,5 +1,4 @@
-import React from 'react';
-import ImageWithFallback from '../../components/ImageWithFallback.jsx';
+import React, { useState } from 'react';
 import { formatRupiah } from '../../lib/format.js';
 import { getMenuImage } from '../../lib/media.js';
 
@@ -14,11 +13,14 @@ const FALLBACK_BACKGROUNDS = [
  * populated with Signature Coffee menu items from the API (Decision K3).
  */
 export default function CraftSignatureGrid({ menus, onSelectMenu }) {
+  // Foto produk yang gagal dimuat kembali ke foto suasana
+  const [failedIds, setFailedIds] = useState(() => new Set());
+
   return (
     <div className="craft-signature-grid">
       {menus.map((menu, index) => {
         const bgPhoto = FALLBACK_BACKGROUNDS[index % FALLBACK_BACKGROUNDS.length];
-        const menuImg = getMenuImage(menu);
+        const menuImg = failedIds.has(menu.id) ? null : getMenuImage(menu);
         const description =
           menu.description ||
           'Racikan khas Himar Coffee Garut yang dibuat segar untuk dinikmati pelan.';
@@ -36,29 +38,26 @@ export default function CraftSignatureGrid({ menus, onSelectMenu }) {
               }
             }}
             aria-label={`Pesan menu ${menu.name}`}
-            className="craft-portrait-card smoove"
+            className={`craft-portrait-card smoove ${menuImg ? 'has-product-photo' : ''}`}
             data-delay={String(100 + (index % 3) * 120)}
             data-minwidth="769"
             data-offset="15%"
           >
             <div className="craft-portrait-bg" aria-hidden="true">
-              <img src={bgPhoto} alt="" loading="lazy" />
+              <img
+                src={menuImg || bgPhoto}
+                alt=""
+                loading="lazy"
+                onError={() => {
+                  if (menuImg) setFailedIds((prev) => new Set(prev).add(menu.id));
+                }}
+              />
             </div>
             <div className="craft-portrait-scrim" aria-hidden="true" />
 
             <div className="craft-portrait-inner-border">
-              <span className="craft-portrait-top-tag">{menu.category} · 2×</span>
-
               <div className="craft-portrait-bottom">
-                <div className="craft-portrait-thumb-mini">
-                  <ImageWithFallback
-                    src={menuImg}
-                    alt={`Foto menu ${menu.name}`}
-                    aspectRatio="h-full w-full"
-                    fallbackLabel={menu.name}
-                  />
-                </div>
-
+                <span className="craft-portrait-top-tag">{menu.category} · 2×</span>
                 <h3 className="craft-portrait-title">{menu.name}</h3>
                 <p className="craft-portrait-price">{formatRupiah(menu.price)}</p>
                 <p className="craft-portrait-desc">{description}</p>

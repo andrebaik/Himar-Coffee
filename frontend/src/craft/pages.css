@@ -6,12 +6,25 @@
 /* Shared Inner Page Dark Parallax Hero Banner (menu.html 1ef6e22 & contact-us-1.html 7817036) */
 .craft-scope .craft-page-hero {
   position: relative;
-  overflow: hidden;
+  /* Tepi kuas dilebihkan 2px ke bawah agar tinggi pecahan piksel tidak menyisakan garis gelap */
+  overflow: clip;
+  overflow-clip-margin: 2px;
   background-color: #12110f;
   background-position: center;
   background-size: cover;
   color: var(--craft-white);
-  padding: 138px 0 76px;
+  padding: 178px 0 calc(var(--craft-brush-height) + 40px);
+}
+
+/* Tepi kuas di bawah hero semua halaman dalam */
+.craft-scope .craft-page-hero::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -2px;
+  height: var(--craft-brush-height);
+  z-index: 1;
+  pointer-events: none;
+  background: url('/images/brush-bottom.webp') 62% bottom / var(--craft-brush-size) no-repeat;
 }
 
 .craft-scope .craft-page-hero.is-menu-hero {
@@ -46,27 +59,6 @@
   max-width: 1520px;
   margin: 0 auto;
   padding: 0 clamp(16px, 3.5vw, 52px);
-}
-
-.craft-scope .craft-page-hero-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 20px;
-  padding-bottom: 18px;
-  margin-bottom: 34px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
-  font-family: var(--craft-font-body);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 2.2px;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.72);
-}
-
-.craft-scope .craft-page-hero-meta-accent {
-  color: var(--craft-accent);
 }
 
 .craft-scope .craft-page-hero-grid {
@@ -717,9 +709,85 @@
   }
 }
 
+/* Event Detail Page (/events/:id) */
+.craft-scope .craft-event-detail-main {
+  padding: 64px 0 96px;
+  background-color: var(--craft-bg);
+}
+
+.craft-scope .craft-event-detail-grid {
+  margin-top: 32px;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 56px;
+  align-items: start;
+}
+
+.craft-scope .craft-event-detail-poster {
+  border: 1px solid var(--craft-black);
+  background-color: var(--craft-bg-subtle);
+}
+
+.craft-scope .craft-event-detail-desc {
+  margin: 16px 0 0;
+  padding: 0;
+  font-family: var(--craft-font-body);
+  font-size: 17px;
+  line-height: 1.8;
+  white-space: pre-line;
+  color: var(--craft-ink-soft);
+}
+
+.craft-scope .craft-event-detail-info {
+  margin: 36px 0 0;
+  border-top: 1px solid var(--craft-black);
+}
+
+.craft-scope .craft-event-detail-info > div {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--craft-border-soft);
+}
+
+.craft-scope .craft-event-detail-info dt {
+  font-family: var(--craft-font-display);
+  font-size: 18px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--craft-black);
+}
+
+.craft-scope .craft-event-detail-info dd {
+  margin: 0;
+  font-family: var(--craft-font-body);
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--craft-ink-soft);
+}
+
+.craft-scope .craft-event-detail-actions {
+  margin-top: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+@media (max-width: 900px) {
+  .craft-scope .craft-event-detail-grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+}
+
 @media (max-width: 767px) {
   .craft-scope .craft-page-hero {
-    padding: 112px 0 56px;
+    padding: 128px 0 calc(var(--craft-brush-height) + 32px);
+  }
+
+  .craft-scope .craft-page-hero .craft-script-kicker {
+    font-size: 34px;
   }
 
   .craft-scope .craft-page-hero-inner {

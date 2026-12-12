@@ -341,7 +341,7 @@ export default function OrderStatus() {
                 ) : (
                   <>
                     <Store className="h-4 w-4 shrink-0 text-[#6f4e2a]" aria-hidden="true" />
-                    <span>Ambil di kedai (Tarogong Kidul, Garut)</span>
+                    <span>Ambil di kedai (Jl. Ahmad Yani No. 202, Garut Kota)</span>
                   </>
                 )}
               </p>

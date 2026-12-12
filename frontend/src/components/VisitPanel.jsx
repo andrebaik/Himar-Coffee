@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Clock3, MapPin, MessageCircle } from 'lucide-react';
+import { STORE_MAPS_URL } from '../lib/location.js';
 
 const whatsappUrl = 'https://wa.me/62895620019593';
 
@@ -13,7 +14,7 @@ export default function VisitPanel() {
             <span className="craft-script-kicker">Datang dan duduk</span>
             <h2 className="craft-visit-title">Sore yang lebih enak dimulai dari Himar.</h2>
             <p className="craft-visit-desc">
-              Temui kami di Tarogong Kidul, Garut. Bawa teman, pilih tempat duduk, lalu biarkan barista menyiapkan minumanmu.
+              Temui kami di Jl. Ahmad Yani No. 202, Garut Kota. Bawa teman, pilih tempat duduk, lalu biarkan barista menyiapkan minumanmu.
             </p>
           </div>
 
@@ -29,8 +30,12 @@ export default function VisitPanel() {
             <div className="craft-visit-meta-row">
               <MapPin className="craft-visit-icon" aria-hidden="true" />
               <div>
-                <p className="craft-visit-meta-title">Jl. Patriot No. 12</p>
-                <p className="craft-visit-meta-sub">Tarogong Kidul, Garut</p>
+                <p className="craft-visit-meta-title">
+                  <a href={STORE_MAPS_URL} target="_blank" rel="noopener noreferrer">
+                    Jl. Ahmad Yani No. 202
+                  </a>
+                </p>
+                <p className="craft-visit-meta-sub">Kota Wetan, Garut Kota</p>
               </div>
             </div>
 

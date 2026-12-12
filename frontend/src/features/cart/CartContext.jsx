@@ -44,10 +44,13 @@ export function CartProvider({ children }) {
   }, [note]);
 
   const addToCart = (menu, variant = null, quantity = 1) => {
-    setItems((prev) => {
-      const variantName = variant?.name || null;
-      const extraPrice = variant?.extra_price || 0;
+    const variantName = variant?.name || null;
+    const extraPrice = variant?.extra_price || 0;
+    const isInCart = items.some(
+      (i) => i.menu_id === menu.id && (i.variant || null) === variantName
+    );
 
+    setItems((prev) => {
       const existingIndex = prev.findIndex(
         (i) => i.menu_id === menu.id && (i.variant || null) === variantName
       );
@@ -56,11 +59,9 @@ export function CartProvider({ children }) {
         const next = [...prev];
         const nextQty = Math.min(MAX_ITEM_QUANTITY, next[existingIndex].quantity + quantity);
         next[existingIndex] = { ...next[existingIndex], quantity: nextQty };
-        toast.success(`Jumlah ${menu.name} diperbarui di keranjang`);
         return next;
       }
 
-      toast.success(`${menu.name} ditambahkan ke keranjang`);
       return [
         ...prev,
         {
@@ -75,6 +76,13 @@ export function CartProvider({ children }) {
         },
       ];
     });
+
+    // Di luar updater: React StrictMode menjalankan updater dua kali.
+    toast.success(
+      isInCart
+        ? `Jumlah ${menu.name} diperbarui di keranjang`
+        : `${menu.name} ditambahkan ke keranjang`
+    );
   };
 
   const updateQuantity = (menu_id, variant, delta) => {

@@ -1,11 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { MessageSquare, X, Send } from 'lucide-react';
+import { X, Send } from 'lucide-react';
 import { useChat, SUGGESTIONS } from './useChat.js';
 import MessageBubble from './MessageBubble.jsx';
 import { usePresence } from '../../components/Motion.jsx';
 
+// Setelah digulir sejauh ini, tombol mengecil jadi bulatan logo agar tidak menutupi konten
+const COMPACT_SCROLL_Y = 200;
+
 export default function ChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
+  const [isCompact, setIsCompact] = useState(false);
   const [input, setInput] = useState('');
   const messagesEndRef = useRef(null);
   const closeButtonRef = useRef(null);
@@ -15,6 +19,13 @@ export default function ChatWidget() {
   useEffect(() => {
     if (isOpen) messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isLoading, isOpen]);
+
+  useEffect(() => {
+    const handleScroll = () => setIsCompact(window.scrollY > COMPACT_SCROLL_Y);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -51,12 +62,20 @@ export default function ChatWidget() {
         id="himar-chat-toggle"
         type="button"
         onClick={() => setIsOpen((open) => !open)}
-        className="fixed bottom-5 right-5 z-40 inline-flex min-h-14 min-w-14 items-center justify-center border border-[#c7a17a] !bg-black !text-white shadow-[0_14px_34px_rgba(0,0,0,0.3)] transition-all duration-300 ease-[var(--ease-out-quart)] hover:-translate-y-0.5 hover:!bg-[#c7a17a] hover:!text-black active:scale-[0.96] md:bottom-7 md:right-7"
+        className={`barista-toggle ${isOpen ? 'is-open' : ''} ${isCompact ? 'is-compact' : ''}`}
         aria-label={isOpen ? 'Tutup tanya barista' : 'Buka tanya barista'}
         aria-expanded={isOpen}
         aria-controls="barista-panel"
       >
-        {isOpen ? <X className="h-6 w-6" aria-hidden="true" /> : <MessageSquare className="h-6 w-6" aria-hidden="true" />}
+        <span className="barista-toggle-medal" aria-hidden="true">
+          {isOpen ? <X className="h-6 w-6" /> : <img src="/logo/himar-emblem.webp" alt="" />}
+        </span>
+        <span className="barista-toggle-label" aria-hidden="true">
+          <span className="barista-toggle-text">
+            <span className="barista-toggle-title">Tanya barista</span>
+            <span className="barista-toggle-sub">Menu, event, pesanan</span>
+          </span>
+        </span>
       </button>
 
       {shouldRender && (

@@ -1,6 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Clock3, MapPin, MessageCircle } from 'lucide-react';
+import SocialLinks from './SocialLinks.jsx';
+import { STORE_MAPS_URL } from '../lib/location.js';
 
 /**
  * Craft Footer matching home-3.html Screenshot 8:
@@ -34,7 +36,6 @@ export default function Footer() {
                     alt="Logo Himar Coffee Garut"
                     loading="lazy"
                   />
-                  <span>Garut</span>
                 </div>
               </div>
             </section>
@@ -60,8 +61,10 @@ export default function Footer() {
                     <MapPin className="h-5 w-5" />
                   </div>
                   <div className="craft-footer-boxed-text">
-                    <p>Jl. Patriot No. 12</p>
-                    <p>Tarogong Kidul, Garut</p>
+                    <a href={STORE_MAPS_URL} target="_blank" rel="noopener noreferrer">
+                      Jl. Ahmad Yani No. 202
+                    </a>
+                    <p>Kota Wetan, Garut Kota</p>
                   </div>
                 </div>
 
@@ -88,7 +91,8 @@ export default function Footer() {
               className="craft-footer-bottom elementor-section elementor-top-section elementor-element"
               data-element_type="section"
             >
-              <div className="craft-footer-bottom-inner" style={{ justifyContent: 'center' }}>
+              <div className="craft-footer-bottom-inner" style={{ flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                <SocialLinks />
                 <p>© {new Date().getFullYear()} Himar Coffee Garut</p>
               </div>
             </section>

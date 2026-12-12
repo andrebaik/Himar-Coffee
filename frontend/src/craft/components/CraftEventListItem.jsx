@@ -21,7 +21,7 @@ function parseDateParts(dateString) {
 /**
  * Craft Blog List row item (blog-list.html layout-list) used for Agenda Himar on Home & Events page.
  */
-export default function CraftEventListItem({ event, showArchiveLink = true }) {
+export default function CraftEventListItem({ event }) {
   const { day, month, isPast } = parseDateParts(event.event_date);
 
   return (
@@ -74,14 +74,18 @@ export default function CraftEventListItem({ event, showArchiveLink = true }) {
           <div className="post-header-wrapper craft-event-body">
             {event.description && <p className="craft-event-desc">{event.description}</p>}
 
-            {showArchiveLink && (
-              <div className="post-button-wrapper">
-                <Link className="continue-reading craft-continue-link" to="/events">
-                  Lihat semua jadwal
-                  <span aria-hidden="true" />
-                </Link>
-              </div>
-            )}
+            <div className="post-button-wrapper">
+              <Link
+                className="continue-reading craft-continue-link"
+                to={`/events/${event.id}`}
+                target="_blank"
+                rel="noopener"
+                aria-label={`Lihat detail ${event.title} (buka di tab baru)`}
+              >
+                Lihat detail
+                <span aria-hidden="true" />
+              </Link>
+            </div>
           </div>
         </div>
       </div>

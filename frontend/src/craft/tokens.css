@@ -127,7 +127,7 @@ body.theme-craftcoffee {
 }
 
 /* Temporary hero clearance ONLY for non-Elementor top dark sections before Phase 2 full-bleed slider */
-.craft-scope #wrapper.hasbg.transparent main > div > section:first-child:not(.elementor-section) {
+.craft-scope #wrapper.hasbg.transparent main > div > section:first-child:not(.elementor-section, .craft-page-hero) {
   padding-top: 96px;
 }
 
@@ -203,30 +203,327 @@ body.theme-craftcoffee {
 }
 
 .craft-scope .craft-header-inner {
+  /* Kotak merek mengisi ruang di luar kontainer 1520px; kolom kanan kembarannya menjaga logo tetap di tengah */
+  --craft-brand-col: max(216px, calc((100% - 1520px) / 2 + 52px));
+  /* Geser sekat merek ke kanan selama masih ada ruang untuk menu */
+  --craft-brand-shift: clamp(0px, calc(50vw - 730px), 68px);
   width: 100%;
-  max-width: 1520px;
-  margin: 0 auto;
-  padding: 0 clamp(16px, 3.5vw, 52px);
   min-height: 82px;
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: var(--craft-brand-col) minmax(0, 1fr) auto minmax(0, 1fr) var(--craft-brand-col);
   align-items: stretch;
   gap: 0;
 }
 
 /* Left navigation links — authentic Craft bebas_neuebold 20px uppercase with animated underline */
-.craft-scope .craft-nav-left {
+.craft-scope .craft-brand-cell {
+  grid-column: 1;
+  grid-row: 1;
+  margin-right: calc(-1 * var(--craft-brand-shift));
   display: flex;
   align-items: center;
-  padding: 0 28px;
+  justify-content: center;
+}
+
+.craft-scope .craft-nav-left {
+  grid-column: 2;
+  margin-left: var(--craft-brand-shift);
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
   border-left: 1px solid var(--craft-header-divider, rgba(255, 255, 255, 0.34));
   border-right: 1px solid var(--craft-header-divider, rgba(255, 255, 255, 0.34));
+}
+
+.craft-scope .craft-nav-center {
+  grid-column: 3;
+  display: flex;
+  align-items: center;
+  padding: 0 32px;
 }
 
 .craft-scope .craft-nav-wrap {
   display: flex;
   align-items: center;
+  justify-content: center;
   width: 100%;
+}
+
+/* Merek di pojok kiri: emblem transparan + tulisan */
+.craft-scope .craft-brand-link {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 10px;
+  color: var(--craft-white);
+  text-decoration: none;
+}
+
+.craft-scope .craft-brand-emblem {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+}
+
+.craft-scope .craft-brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.craft-scope .craft-brand-name {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  line-height: 1;
+}
+
+.craft-scope .craft-brand-sub {
+  font-family: var(--craft-font-body);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--craft-accent);
+}
+
+.craft-scope .craft-header-bar.is-solid-cream .craft-brand-link {
+  color: var(--craft-black);
+}
+
+.craft-scope .craft-header-bar.is-solid-cream .craft-brand-emblem {
+  filter: brightness(0);
+}
+
+.craft-scope .craft-header-bar.is-solid-cream .craft-brand-sub {
+  color: #6f4e2a;
+}
+
+/* Header scroll (tanpa sekat): titik tengah tombol Pesanan di 84% lebar layar */
+@media (min-width: 1025px) {
+  .craft-scope .craft-header-inner {
+    position: relative;
+  }
+
+  .craft-scope #elementor-sticky-header .craft-actions-right {
+    position: absolute;
+    /* Acuan posisi = seluruh lebar header, bukan satu kolom grid */
+    grid-column: 1 / -1;
+    top: 0;
+    bottom: 0;
+    left: 84.1%;
+    transform: translateX(-50%);
+    padding: 0;
+    border: 0;
+  }
+
+  /* Sekat kanan logo tengah, sebelumnya milik kotak Pesanan */
+  .craft-scope #elementor-header .craft-logo-center {
+    border-right: 1px solid var(--craft-header-divider, rgba(255, 255, 255, 0.34));
+  }
+}
+
+/* Ikon media sosial: di tengah ruang antara logo (atau menu saat scroll) dan tombol Pesanan */
+.craft-scope .craft-social {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.craft-scope .craft-social-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: inherit;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.craft-scope .craft-social-link:hover {
+  color: var(--craft-accent);
+  transform: translateY(-2px);
+}
+
+.craft-scope .craft-social.is-header {
+  display: none;
+}
+
+.craft-scope .craft-social.is-mobile-menu {
+  margin-top: 22px;
+  margin-left: -11px;
+  color: var(--craft-black);
+}
+
+.craft-scope #footer-wrapper .craft-footer-bottom .craft-social {
+  color: var(--craft-white);
+}
+
+/* Di HP dan header scroll pembungkus ini tidak membentuk kotak sendiri */
+.craft-scope .craft-header-right {
+  display: contents;
+}
+
+.craft-scope .craft-store-status {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--craft-white);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.craft-scope .craft-store-status-dot {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background-color: #e2574c;
+}
+
+.craft-scope .craft-store-status.is-open .craft-store-status-dot {
+  background-color: #4fc38a;
+  box-shadow: 0 0 0 4px rgba(79, 195, 138, 0.24);
+}
+
+.craft-scope .craft-store-status-title,
+.craft-scope .craft-store-status-note {
+  display: block;
+}
+
+.craft-scope .craft-store-status-title {
+  font-family: var(--craft-font-display);
+  font-size: 18px;
+  line-height: 1.15;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transition: color 0.2s ease;
+}
+
+.craft-scope .craft-store-status:hover .craft-store-status-title {
+  color: var(--craft-accent);
+}
+
+.craft-scope .craft-store-status-note {
+  margin-top: 2px;
+  font-family: var(--craft-font-body);
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--craft-accent);
+}
+
+.craft-scope .is-solid-cream .craft-store-status {
+  color: var(--craft-black);
+}
+
+.craft-scope .is-solid-cream .craft-store-status-note {
+  color: #6f4e2a;
+}
+
+@media (min-width: 1025px) {
+  .craft-scope .craft-social.is-header {
+    display: flex;
+    justify-content: center;
+    color: var(--craft-white);
+  }
+
+  .craft-scope .is-solid-cream .craft-social.is-header {
+    color: var(--craft-black);
+  }
+
+  .craft-scope #elementor-sticky-header .craft-social.is-header {
+    position: absolute;
+    grid-column: 1 / -1;
+    top: 0;
+    bottom: 0;
+    left: 70.4%;
+    transform: translateX(-50%);
+  }
+
+  /* Header atas: medsos | status buka | Pesanan; kotak Pesanan selebar kotak merek di kiri */
+  .craft-scope #elementor-header .craft-header-right {
+    --craft-order-col: calc(max(216px, calc((100vw - 1520px) / 2 + 52px)) + var(--craft-brand-shift));
+    grid-column: 4 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) var(--craft-order-col);
+  }
+
+  .craft-scope #elementor-header .craft-store-status,
+  .craft-scope #elementor-header .craft-actions-right {
+    display: flex;
+    grid-column: auto;
+    padding: 0 12px;
+    border-left: 1px solid var(--craft-header-divider, rgba(255, 255, 255, 0.34));
+  }
+}
+
+@media (min-width: 1025px) and (max-width: 1440px) {
+  .craft-scope #elementor-header .craft-header-right {
+    --craft-order-col: 190px;
+  }
+}
+
+@media (min-width: 1025px) and (max-width: 1199px) {
+  .craft-scope #elementor-header .craft-header-right {
+    grid-template-columns: minmax(0, 1fr) var(--craft-order-col);
+  }
+
+  .craft-scope #elementor-header .craft-store-status {
+    display: none;
+  }
+}
+
+/* Laptop: kotak merek menyempit, jadi header atas hanya menampilkan emblem */
+@media (min-width: 1025px) and (max-width: 1440px) {
+  .craft-scope .craft-header-inner {
+    --craft-brand-col: 84px;
+    --craft-brand-shift: clamp(0px, calc(50vw - 600px), 24px);
+  }
+
+  .craft-scope #elementor-header .craft-brand-text {
+    display: none;
+  }
+
+  .craft-scope #elementor-sticky-header .craft-brand-cell {
+    grid-column: 1 / 3;
+    justify-content: flex-start;
+    padding-left: 12px;
+  }
+}
+
+@media (min-width: 1025px) and (max-width: 1200px) {
+  .craft-scope .craft-header-bar .craft-nav-list {
+    gap: 12px;
+  }
+
+  .craft-scope .craft-header-bar .craft-nav-link {
+    font-size: 17px;
+    letter-spacing: 0.8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .craft-scope .craft-brand-link {
+    gap: 8px;
+  }
+
+  .craft-scope .craft-brand-emblem {
+    width: 44px;
+    height: 44px;
+  }
+
+  .craft-scope .craft-brand-name {
+    font-size: 16px;
+  }
+
+  .craft-scope .craft-brand-sub,
+  .craft-scope .craft-order-btn > svg {
+    display: none;
+  }
 }
 
 .craft-scope .craft-nav-list {
@@ -317,7 +614,7 @@ body.theme-craftcoffee {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 0 28px;
+  padding: 0 20px;
   position: relative;
   z-index: 40;
 }
@@ -326,26 +623,20 @@ body.theme-craftcoffee {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  position: relative;
+  top: 12px;
   width: 102px;
   height: 102px;
   border-radius: 9999px;
-  background-color: #141311;
+  background-color: #000000;
   border: 2px solid #ffffff;
   box-shadow:
-    0 0 0 2px #141311,
+    0 0 0 2px #000000,
     0 8px 22px rgba(0, 0, 0, 0.24);
   padding: 11px;
   margin-bottom: -34px;
   text-decoration: none;
   transition: transform 0.28s ease;
-}
-
-.craft-scope #elementor-sticky-header .craft-logo-link {
-  width: 66px;
-  height: 66px;
-  padding: 7px;
-  margin-bottom: 0;
-  box-shadow: 0 0 0 2px #141311;
 }
 
 .craft-scope .craft-logo-link:hover {
@@ -363,13 +654,18 @@ body.theme-craftcoffee {
 
 /* Right actions — Pesanan button + Mobile menu trigger */
 .craft-scope .craft-actions-right {
+  grid-column: 4;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: center;
   gap: 12px;
   padding: 0 28px;
   border-left: 1px solid var(--craft-header-divider, rgba(255, 255, 255, 0.34));
-  border-right: 1px solid var(--craft-header-divider, rgba(255, 255, 255, 0.34));
+}
+
+/* Tanpa sekat vertikal setelah di-scroll */
+.craft-scope #elementor-sticky-header .craft-actions-right {
+  border: 0;
 }
 
 .craft-scope .craft-order-btn {
@@ -475,6 +771,14 @@ body.theme-craftcoffee {
   background-color: var(--craft-bg);
   border-right: 1px solid var(--craft-black);
   max-width: 86vw;
+  /* Tetap tersembunyi saat tertutup agar tidak berkedip ketika CSS tema selesai dimuat */
+  visibility: hidden;
+  transition: transform 200ms ease, visibility 0s linear 200ms;
+}
+
+body.js-nav .craft-scope .mobile-menu-wrapper {
+  visibility: visible;
+  transition: transform 200ms ease, visibility 0s;
 }
 
 .craft-scope #btn-close-mobile-menu.open {
@@ -686,7 +990,7 @@ body.theme-craftcoffee {
 }
 
 /* Loftloader first-visit splash (PRD 7.3: max 3s, first visit only) */
-#loftloader-wrapper.craft-loftloader {
+#himar-loader {
   position: fixed;
   inset: 0;
   z-index: 99999;
@@ -697,39 +1001,63 @@ body.theme-craftcoffee {
   transition: opacity 0.45s ease, visibility 0.45s ease;
 }
 
-body.loaded #loftloader-wrapper.craft-loftloader,
-#loftloader-wrapper.craft-loftloader.is-dismissed {
+#himar-loader.is-dismissed {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
 }
 
+.himar-loader-logo {
+  position: relative;
+  width: clamp(150px, 40vw, 220px);
+  aspect-ratio: 1 / 1;
+}
+
+.himar-loader-logo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.himar-loader-base {
+  opacity: 0.18;
+}
+
+/* Logo sebagai progress: terisi dari bawah ke atas (gambar punya tepi kosong ~5%) */
+.himar-loader-fill {
+  clip-path: inset(95% 0 0 0);
+}
+
+#himar-loader.is-filling .himar-loader-fill {
+  animation: himar-loader-fill 3s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+}
+
+@keyframes himar-loader-fill {
+  to {
+    clip-path: inset(5% 0 0 0);
+  }
+}
+
 /* Responsive rules for 360px, 768px, 1024px, 1280px+ (PRD Section 9 & 11) */
 @media (max-width: 1024px) {
   .craft-scope .craft-header-inner {
+    --craft-brand-shift: 0px;
     grid-template-columns: auto 1fr;
     min-height: 74px;
     padding: 0 16px;
   }
 
-  .craft-scope .craft-nav-left {
+  .craft-scope .craft-nav-left,
+  .craft-scope .craft-nav-center,
+  .craft-scope .craft-logo-center {
     display: none;
   }
 
-  .craft-scope .craft-logo-center {
-    justify-content: flex-start;
-    padding: 0;
-  }
-
-  .craft-scope .craft-logo-link,
-  .craft-scope #elementor-sticky-header .craft-logo-link {
-    width: 64px;
-    height: 64px;
-    padding: 7px;
-    margin-bottom: -14px;
-  }
-
   .craft-scope .craft-actions-right {
+    grid-column: 2;
+    justify-content: flex-end;
     padding: 0;
     border-left: none;
     border-right: none;
@@ -790,6 +1118,118 @@ body.loaded #loftloader-wrapper.craft-loftloader,
     transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Tombol chat "Tanya barista": kapsul logo, mengecil jadi bulatan saat digulir / di HP */
+.craft-scope #himar-chat-toggle.barista-toggle {
+  position: fixed;
+  right: 28px;
+  bottom: 28px;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  min-height: 0;
+  padding: 6px;
+  border: 1px solid var(--craft-accent);
+  border-radius: 999px;
+  background-color: #000 !important;
+  color: var(--craft-white) !important;
+  box-shadow:
+    0 0 0 4px var(--craft-bg),
+    0 0 0 5px var(--craft-accent),
+    0 16px 34px rgba(0, 0, 0, 0.32);
+  cursor: pointer;
+  transition: transform 0.25s ease;
+}
+
+.craft-scope #himar-chat-toggle.barista-toggle:hover {
+  transform: translateY(-3px);
+}
+
+.craft-scope #himar-chat-toggle.barista-toggle:active {
+  transform: scale(0.97);
+}
+
+.craft-scope .barista-toggle-medal {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: var(--craft-bg);
+  color: #000;
+}
+
+.craft-scope .barista-toggle-medal img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  filter: brightness(0);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.craft-scope .barista-toggle:hover .barista-toggle-medal img {
+  transform: rotate(-12deg);
+}
+
+/* Lebar label dianimasikan lewat kolom grid, jadi mengikuti panjang teksnya */
+.craft-scope .barista-toggle-label {
+  display: grid;
+  grid-template-columns: 1fr;
+  text-align: left;
+  white-space: nowrap;
+  transition:
+    grid-template-columns 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.25s ease;
+}
+
+.craft-scope .barista-toggle-text {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.craft-scope .barista-toggle-title,
+.craft-scope .barista-toggle-sub {
+  display: block;
+  padding: 0 16px 0 12px;
+}
+
+.craft-scope .barista-toggle-title {
+  font-family: var(--craft-font-display);
+  font-size: 20px;
+  line-height: 1.1;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.craft-scope .barista-toggle-sub {
+  margin-top: 2px;
+  font-family: var(--craft-font-body);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--craft-accent);
+}
+
+.craft-scope .barista-toggle.is-open .barista-toggle-label,
+.craft-scope .barista-toggle.is-compact:not(:hover, :focus-visible) .barista-toggle-label {
+  grid-template-columns: 0fr;
+  opacity: 0;
+}
+
+@media (max-width: 767px) {
+  .craft-scope #himar-chat-toggle.barista-toggle {
+    right: 20px;
+    bottom: 20px;
+  }
+
+  .craft-scope .barista-toggle .barista-toggle-label {
+    display: none;
+  }
+}
+
 /* Reduced motion compliance (PRD Section 6 & 11.5) */
 @media (prefers-reduced-motion: reduce) {
   .craft-scope .init-smoove,
@@ -804,7 +1244,10 @@ body.loaded #loftloader-wrapper.craft-loftloader,
   }
 
   .craft-scope .craft-header-bar,
-  #loftloader-wrapper.craft-loftloader {
+  .craft-scope #himar-chat-toggle.barista-toggle,
+  .craft-scope .barista-toggle-medal img,
+  .craft-scope .barista-toggle-label,
+  #himar-loader {
     transition: none !important;
   }
 }

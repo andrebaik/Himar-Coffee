@@ -7,6 +7,7 @@ import Layout from './components/Layout.jsx';
 import Home from './pages/Home.jsx';
 import Menu from './pages/Menu.jsx';
 import Events from './pages/Events.jsx';
+import EventDetail from './pages/EventDetail.jsx';
 import TentangKami from './pages/TentangKami.jsx';
 import Visit from './pages/Visit.jsx';
 import Checkout from './pages/Checkout.jsx';
@@ -47,6 +48,14 @@ function App() {
             element={
               <Layout>
                 <Events />
+              </Layout>
+            }
+          />
+          <Route
+            path="/events/:id"
+            element={
+              <Layout>
+                <EventDetail />
               </Layout>
             }
           />

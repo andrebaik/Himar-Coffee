@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CreditCard, Globe, MapPin, ShoppingBag, Star, Store, Truck, AlertCircle } from 'lucide-react';
 import { useCart } from '../features/cart/CartContext.jsx';
@@ -6,8 +6,11 @@ import { createOrder, getDeliverySettings } from '../api/orders.js';
 import { normalizeError } from '../api/client.js';
 import { formatDozenQty, formatRupiah } from '../lib/format.js';
 import ImageWithFallback from '../components/ImageWithFallback.jsx';
+import { parseMapsUrl, toMapsUrl } from '../lib/location.js';
 import { Reveal } from '../components/Motion.jsx';
 import toast from 'react-hot-toast';
+
+const LocationPicker = lazy(() => import('../features/checkout/LocationPicker.jsx'));
 
 const DEFAULT_SETTINGS = {
   delivery_enabled: true,
@@ -49,6 +52,8 @@ export default function Checkout() {
     delivery_map_url: '',
   });
   const [geoStatus, setGeoStatus] = useState('idle'); // idle | loading | error
+  const [isMapOpen, setIsMapOpen] = useState(false);
+  const geoRequestRef = useRef(0);
   const [fieldErrors, setFieldErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [snapError, setSnapError] = useState(null);
@@ -118,21 +123,33 @@ export default function Checkout() {
     setFieldErrors((prev) => ({ ...prev, [name]: undefined }));
   };
 
-  // Ambil titik lokasi dari GPS perangkat, simpan sebagai link Google Maps.
-  const handleSetMaps = () => {
+  const mapPin = useMemo(() => parseMapsUrl(form.delivery_map_url), [form.delivery_map_url]);
+
+  // Pilihan manual membatalkan pencarian GPS yang masih berjalan agar titiknya tidak tertimpa.
+  const setMapUrl = (url) => {
+    geoRequestRef.current += 1;
+    setGeoStatus('idle');
+    setField('delivery_map_url', url);
+  };
+
+  // Buka peta, lalu pusatkan ke GPS perangkat. Titik disimpan sebagai link Google Maps.
+  const handleLocate = () => {
+    setIsMapOpen(true);
     if (!navigator.geolocation) {
       setGeoStatus('error');
       return;
     }
     setGeoStatus('loading');
+    geoRequestRef.current += 1;
+    const requestId = geoRequestRef.current;
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        const { latitude, longitude } = pos.coords;
-        const url = `https://www.google.com/maps?q=${latitude.toFixed(6)},${longitude.toFixed(6)}`;
-        setField('delivery_map_url', url);
-        setGeoStatus('idle');
+        if (requestId !== geoRequestRef.current) return;
+        setMapUrl(toMapsUrl({ lat: pos.coords.latitude, lng: pos.coords.longitude }));
       },
-      () => setGeoStatus('error'),
+      () => {
+        if (requestId === geoRequestRef.current) setGeoStatus('error');
+      },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
     );
   };
@@ -349,7 +366,7 @@ export default function Checkout() {
                       form.fulfillment_type === 'pickup' ? 'text-white/78' : 'text-[#444444]'
                     }`}
                   >
-                    Tanpa ongkir, tanpa minimum order. Ambil langsung di Tarogong Kidul.
+                    Tanpa ongkir, tanpa minimum order. Ambil langsung di Jl. Ahmad Yani No. 202, Garut Kota.
                   </span>
                 </span>
               </button>
@@ -465,7 +482,7 @@ export default function Checkout() {
                   <span>{form.delivery_address.length}/250</span>
                 </div>
 
-                {/* Titik lokasi: GPS perangkat atau tempel link Google Maps */}
+                {/* Titik lokasi: pin point di peta, GPS perangkat, atau tempel link Google Maps */}
                 <div className="mt-4 border border-dashed border-black/40 bg-[#f3ecde] p-4">
                   <p className="text-xs font-bold uppercase tracking-[0.12em] text-black">
                     Titik lokasi (Google Maps)
@@ -475,16 +492,30 @@ export default function Checkout() {
                   </p>
                   <button
                     type="button"
-                    onClick={handleSetMaps}
+                    onClick={handleLocate}
                     disabled={geoStatus === 'loading'}
                     className="mt-3 inline-flex min-h-11 items-center gap-2 border border-black !bg-black px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] !text-white transition hover:!bg-[#1e1d19] disabled:opacity-60"
                   >
                     <MapPin className="h-4 w-4" aria-hidden="true" />
-                    {geoStatus === 'loading' ? 'Mencari lokasi…' : 'Set di Google Maps'}
+                    {geoStatus === 'loading' ? 'Mencari lokasi…' : isMapOpen ? 'Gunakan lokasi saya' : 'Set titik di peta'}
                   </button>
+                  {isMapOpen && (
+                    <div className="mt-3">
+                      <Suspense
+                        fallback={<div className="skeleton-shimmer h-80 w-full border border-black" aria-hidden="true" />}
+                      >
+                        <LocationPicker value={mapPin} onChange={(point) => setMapUrl(toMapsUrl(point))} />
+                      </Suspense>
+                      <p className="mt-2 text-xs text-[#444444]">
+                        {mapPin
+                          ? 'Geser pin atau ketuk peta untuk menyesuaikan titiknya.'
+                          : 'Ketuk peta untuk menaruh pin di lokasimu.'}
+                      </p>
+                    </div>
+                  )}
                   {geoStatus === 'error' && (
                     <p className="mt-2 text-xs text-[#d22226]">
-                      Gagal mengambil lokasi GPS. Izinkan akses lokasi, atau tempel link Google Maps manual di bawah.
+                      Lokasi GPS tidak tersedia. Geser peta lalu ketuk titik lokasimu, atau tempel link Google Maps di bawah.
                     </p>
                   )}
                   {form.delivery_map_url && (
@@ -503,10 +534,7 @@ export default function Checkout() {
                   <input
                     type="url"
                     value={form.delivery_map_url}
-                    onChange={(e) => {
-                      setGeoStatus('idle');
-                      setField('delivery_map_url', e.target.value);
-                    }}
+                    onChange={(e) => setMapUrl(e.target.value)}
                     placeholder="atau tempel link Google Maps di sini"
                     maxLength={500}
                     className="mt-3 w-full border border-black/30 !bg-white p-2.5 text-sm text-black placeholder:text-[#54595f]/70 focus:border-black focus:outline-none"
@@ -535,16 +563,17 @@ export default function Checkout() {
                   const isSignature = item.category === 'Signature Coffee';
                   return (
                     <div key={`${item.menu_id}-${item.variant || 'default'}`} className="flex items-start gap-3 py-3.5">
-                      <ImageWithFallback
-                        src={item.image_url}
-                        alt=""
-                        aspectRatio="h-12 w-12"
-                        fallbackLabel=""
-                        className="h-12 w-12 shrink-0"
-                      />
+                      <div className="h-14 w-14 shrink-0 overflow-hidden">
+                        <ImageWithFallback
+                          src={item.image_url}
+                          alt=""
+                          aspectRatio="h-full w-full"
+                          fallbackLabel=""
+                        />
+                      </div>
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <p className="truncate text-sm font-bold text-black">{item.name}</p>
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <p className="break-words text-sm font-bold text-black">{item.name}</p>
                           {isSignature && (
                             <span className="inline-flex shrink-0 items-center gap-1 bg-black px-1.5 py-0.5 text-[0.55rem] font-bold uppercase tracking-[0.1em] text-[#c7a17a]">
                               <Star className="h-2.5 w-2.5" aria-hidden="true" />
@@ -556,7 +585,7 @@ export default function Checkout() {
                           {item.variant ? `${item.variant} · ` : ''}x{item.quantity}
                         </p>
                       </div>
-                      <p className="text-sm font-bold text-black">{formatRupiah(unitPrice * item.quantity)}</p>
+                      <p className="shrink-0 text-sm font-bold text-black">{formatRupiah(unitPrice * item.quantity)}</p>
                     </div>
                   );
                 })}
