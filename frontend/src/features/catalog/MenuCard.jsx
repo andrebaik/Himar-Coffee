@@ -1,86 +1,62 @@
 import React from 'react';
+import { Plus } from 'lucide-react';
 import ImageWithFallback from '../../components/ImageWithFallback.jsx';
 import { formatRupiah } from '../../lib/format.js';
 import { getMenuImage } from '../../lib/media.js';
-import { Plus } from 'lucide-react';
 
-export default function MenuCard({ menu, onSelect }) {
+export default function MenuCard({ menu, onSelect, badge }) {
   const isAvailable = menu.is_available !== false;
   const isSignature = menu.category === 'Signature Coffee';
+  const label = badge ?? (isSignature ? 'Signature' : null);
+  const select = () => isAvailable && onSelect(menu);
 
   return (
-    <article className={`group flex flex-col ${isAvailable ? '' : 'opacity-55'}`}>
-      <div
-        onClick={() => isAvailable && onSelect(menu)}
-        className={`image-frame aspect-[4/5] bg-[#e6dac6] ${isAvailable ? 'cursor-pointer' : ''}`}
-      >
+    <article className={`group relative flex flex-col ${isAvailable ? '' : 'opacity-50'}`}>
+      <div className="relative overflow-hidden rounded-[var(--radius-card)]">
         <ImageWithFallback
+          tone="night"
           src={getMenuImage(menu)}
-          alt={`Foto ${menu.name}`}
-          aspectRatio="h-full w-full"
-          fallbackLabel="Foto menu belum tersedia"
-          className="h-full transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.06]"
+          alt=""
+          aspectRatio="aspect-[4/5]"
+          fallbackLabel={menu.name}
+          className="transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.04]"
         />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#1a110c]/45 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-        />
-
-        {menu.is_featured && (
-          <span className="absolute left-0 top-4 bg-[#b5451d] px-3 py-1 text-[0.6rem] font-bold uppercase tracking-[0.18em] text-[#fbf7f0]">
-            Unggulan
-          </span>
-        )}
-        {!menu.is_featured && isSignature && (
-          <span className="absolute left-0 top-4 bg-[#1a110c] px-3 py-1 text-[0.6rem] font-bold uppercase tracking-[0.18em] text-[#fbf7f0]">
-            Signature 2×
+        {label && (
+          <span className="absolute left-3 top-3 rounded-full bg-roast/80 px-3 py-1 text-xs font-medium text-facet backdrop-blur-md">
+            {label}
           </span>
         )}
         {!isAvailable && (
-          <span className="absolute right-0 top-4 bg-[#1a110c] px-3 py-1 text-[0.6rem] font-bold uppercase tracking-[0.18em] text-[#fbf7f0]">
-            Habis
+          <span className="absolute inset-x-3 bottom-3 rounded-full bg-roast/85 py-2 text-center text-sm text-husk backdrop-blur-md">
+            Sedang habis
           </span>
         )}
-
         {isAvailable && (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onSelect(menu);
-            }}
-            className="absolute bottom-4 right-4 inline-flex h-11 w-11 items-center justify-center bg-[#fbf7f0] text-[#1a110c] shadow-sm transition-all duration-300 ease-[var(--ease-spring)] group-hover:scale-105 group-hover:bg-[#b5451d] group-hover:text-[#fbf7f0] active:scale-95"
-            aria-label={`Tambah ${menu.name} ke pesanan`}
+          <span
+            aria-hidden="true"
+            className="absolute bottom-3 right-3 inline-flex h-11 w-11 items-center justify-center rounded-full bg-sand text-roast transition-transform duration-300 ease-[var(--ease-spring)] group-hover:scale-110"
           >
-            <Plus className="h-4 w-4 transition-transform duration-300 group-hover:rotate-90" aria-hidden="true" />
-          </button>
+            <Plus className="h-5 w-5" />
+          </span>
         )}
       </div>
 
-      <div className="mt-5 flex items-baseline justify-between gap-4 border-b border-[#d3c3ad] pb-4">
-        <div className="min-w-0">
-          <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-[#38533b]">
-            {menu.category}
-          </p>
+      <div className="mt-4 flex items-start justify-between gap-3">
+        <h3 className="text-[1.05rem] font-semibold leading-snug text-foam [font-stretch:108%]">
+          {/* Seluruh kartu bisa diklik lewat pseudo-element tombol ini */}
           <button
             type="button"
+            onClick={select}
             disabled={!isAvailable}
-            onClick={() => isAvailable && onSelect(menu)}
-            className="mt-1.5 text-left font-serif text-2xl font-medium leading-tight text-[#1a110c] transition hover:text-[#b5451d] disabled:cursor-default disabled:hover:text-[#1a110c]"
+            className="text-left after:absolute after:inset-0 after:rounded-[var(--radius-card)] disabled:cursor-default"
+            aria-label={isAvailable ? `Pilih ${menu.name}, ${formatRupiah(menu.price)}` : `${menu.name}, sedang habis`}
           >
             {menu.name}
           </button>
-        </div>
-        <span className="shrink-0 font-serif text-lg font-medium text-[#b5451d]">
-          {formatRupiah(menu.price)}
-        </span>
+        </h3>
+        <span className="shrink-0 pt-0.5 text-sm tabular-nums text-sand">{formatRupiah(menu.price)}</span>
       </div>
-
-      {menu.description && (
-        <p className="mt-3 line-clamp-2 text-sm leading-6 text-[#594d44]">
-          {menu.description}
-        </p>
-      )}
+      {menu.description && <p className="mt-1.5 line-clamp-2 text-sm leading-6 text-husk">{menu.description}</p>}
     </article>
   );
 }

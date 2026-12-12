@@ -1,6 +1,22 @@
 @import "tailwindcss";
 
+/*
+ * Himar — "Ram & Diamond, malam hari"
+ * Roast (latar) · Crema (permukaan) · Sand (brand) · Foam (teks) · Husk (sekunder) · Facet (kilau berlian, hemat)
+ */
 @theme {
+  --color-roast: #21160f;
+  --color-roast-deep: #180f0a;
+  --color-crema: #33231a;
+  --color-crema-high: #3f2c21;
+  --color-sand: #efd9bd;
+  --color-foam: #f8f0e6;
+  --color-husk: #b3a08e;
+  --color-facet: #bfd7dc;
+  --color-line: rgba(239, 217, 189, 0.12);
+  --color-line-strong: rgba(239, 217, 189, 0.24);
+
+  /* Token lama: masih dipakai halaman yang belum dimigrasi */
   --color-cream: #f3ece0;
   --color-espresso: #1a110c;
   --color-terracotta: #b5451d;
@@ -10,11 +26,23 @@
   --color-border: #d3c3ad;
   --color-muted: #594d44;
 
+  --font-display: 'Archivo', system-ui, sans-serif;
+  --font-sans: 'Archivo', system-ui, -apple-system, sans-serif;
   --font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+
+  --radius-card: 1.25rem;
+  --radius-sheet: 1.75rem;
 }
 
 :root {
+  --roast: #21160f;
+  --crema: #33231a;
+  --sand: #efd9bd;
+  --foam: #f8f0e6;
+  --husk: #b3a08e;
+  --facet: #bfd7dc;
+
+  /* Tema lama (halaman belum dimigrasi) */
   --paper: #f3ece0;
   --paper-deep: #e6dac6;
   --surface: #fbf7f0;
@@ -24,18 +52,18 @@
   --accent-dark: #873012;
   --community: #38533b;
   --line: #d3c3ad;
-  --focus: #873012;
+  --focus: #efd9bd;
+
   --content-width: 1320px;
   --page-gutter: clamp(1.25rem, 4vw, 3.75rem);
-  --section-space: clamp(5.5rem, 11vw, 9.5rem);
-  --radius-card: 0px;
-  --radius-control: 0px;
-  --shadow-overlay: 0 24px 70px rgba(26, 17, 12, 0.22);
+  --section-space: clamp(4.5rem, 9vw, 8rem);
+  --mobile-bar-h: 4.5rem;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-out-quart: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+@layer base {
 * {
   box-sizing: border-box;
 }
@@ -43,15 +71,17 @@
 html {
   min-width: 320px;
   scroll-behavior: smooth;
+  background: var(--roast);
 }
 
 body {
   min-height: 100vh;
   margin: 0;
   overflow-x: hidden;
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--roast);
+  color: var(--foam);
   font-family: var(--font-sans);
+  font-optical-sizing: auto;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
@@ -77,8 +107,9 @@ button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
-select:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--focus) 72%, white);
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--facet);
   outline-offset: 3px;
 }
 
@@ -93,21 +124,41 @@ h4,
 h5,
 h6 {
   margin: 0;
-  font-family: var(--font-serif);
   font-weight: 600;
-  letter-spacing: -0.035em;
 }
 
 p {
   margin: 0;
 }
 
-.site-shell {
-  min-height: 100vh;
-  background: var(--paper);
+::selection {
+  background: rgba(191, 215, 220, 0.3);
+  color: var(--foam);
 }
 
-.editorial-container {
+}
+
+/* ---------- Shell & tema ---------- */
+.site-shell {
+  min-height: 100vh;
+  background: var(--roast);
+  color: var(--foam);
+}
+
+/* Halaman yang belum dimigrasi tetap di atas kertas terang */
+.site-shell[data-theme='legacy'] main {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.site-shell[data-theme='legacy'] main h1,
+.site-shell[data-theme='legacy'] main h2,
+.site-shell[data-theme='legacy'] main h3 {
+  font-family: var(--font-serif);
+}
+
+.editorial-container,
+.wrap {
   width: min(100% - (var(--page-gutter) * 2), var(--content-width));
   margin-inline: auto;
 }
@@ -116,6 +167,179 @@ p {
   padding-block: var(--section-space);
 }
 
+@layer components {
+/* ---------- Tipografi malam ---------- */
+.display {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 850;
+  letter-spacing: -0.035em;
+  line-height: 0.9;
+  color: var(--sand);
+}
+
+.headline {
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  color: var(--sand);
+}
+
+.prose-night {
+  max-width: 62ch;
+  color: rgba(248, 240, 230, 0.78);
+  line-height: 1.65;
+}
+
+/* Tautan teks dengan garis bawah yang tumbuh */
+.link-night {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  color: var(--sand);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(239, 217, 189, 0.35);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.35em;
+  transition: text-decoration-color 240ms ease;
+}
+
+.link-night:hover {
+  text-decoration-color: var(--sand);
+}
+
+/* Tombol */
+.btn-sand,
+.btn-ghost {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border-radius: 999px;
+  padding-inline: 1.5rem;
+  font-weight: 650;
+  font-stretch: 108%;
+  transition:
+    transform 260ms var(--ease-out-quart),
+    background-color 260ms var(--ease-out-quart),
+    color 260ms var(--ease-out-quart),
+    border-color 260ms var(--ease-out-quart);
+}
+
+.btn-sand {
+  background: var(--sand);
+  color: var(--roast);
+}
+
+.btn-sand:hover {
+  background: var(--foam);
+}
+
+.btn-ghost {
+  border: 1px solid rgba(239, 217, 189, 0.32);
+  color: var(--sand);
+}
+
+.btn-ghost:hover {
+  border-color: var(--sand);
+  background: rgba(239, 217, 189, 0.06);
+}
+
+.btn-sand:active,
+.btn-ghost:active {
+  transform: scale(0.97);
+}
+
+}
+
+/* Lapisan butir halus: membuat Roast terasa seperti kertas kopi, bukan layar hitam */
+.grain::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: '';
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+/* ---------- Emblem: digambar lalu diisi ---------- */
+.emblem-stroke path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation:
+    emblem-stroke 2.2s var(--ease-out-quart) 0.15s forwards,
+    emblem-fade-out 0.9s ease 2.1s forwards;
+}
+
+.emblem-fill {
+  fill: currentColor;
+  fill-opacity: 0;
+  animation: emblem-fill 1.1s ease 1.7s forwards;
+}
+
+@keyframes emblem-stroke {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes emblem-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes emblem-fill {
+  to {
+    fill-opacity: 1;
+  }
+}
+
+.emblem-glint {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: emblem-glint 1.4s var(--ease-out-quart) 2.7s forwards;
+}
+
+@keyframes emblem-glint {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0deg);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.15) rotate(45deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.6) rotate(90deg);
+  }
+}
+
+/* ---------- Strip nama menu (pengganti marquee) ---------- */
+.velocity-track {
+  display: flex;
+  width: max-content;
+  animation: himar-marquee var(--velocity-duration, 48s) linear infinite;
+}
+
+/* Ruang untuk bottom bar di HP */
+@media (max-width: 1023px) {
+  .site-shell main {
+    padding-bottom: calc(var(--mobile-bar-h) + env(safe-area-inset-bottom));
+  }
+}
+
+/* ---------- Kelas lama (dipertahankan sampai semua halaman dimigrasi) ---------- */
 .eyebrow {
   display: inline-flex;
   align-items: center;
@@ -416,4 +640,31 @@ p {
     opacity: 1 !important;
     transform: none !important;
   }
+
+  .emblem-stroke path,
+  .emblem-fill,
+  .emblem-glint,
+  .velocity-track {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+    fill-opacity: 1 !important;
+  }
+
+  .emblem-stroke,
+  .emblem-glint {
+    display: none;
+  }
+}
+
+/* Di HP, tombol chat mengambang disembunyikan: diganti tombol "Tanya" di bottom bar */
+@media (max-width: 1023px) {
+  #himar-chat-toggle {
+    display: none;
+  }
+}
+
+.skeleton-night {
+  background: linear-gradient(90deg, #33231a 0%, #3f2c21 50%, #33231a 100%);
+  background-size: 200% 100%;
+  animation: himar-shimmer 1.8s ease-in-out infinite;
 }

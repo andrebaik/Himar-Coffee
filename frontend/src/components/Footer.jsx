@@ -1,72 +1,47 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import HimarWordmark from './fx/HimarWordmark.jsx';
+import { HOURS_LABEL } from '../lib/hours.js';
+
+const WHATSAPP_URL = 'https://wa.me/62895620019593';
 
 export default function Footer() {
   return (
-    <footer className="border-t border-[#f3ece0]/15 bg-[#1a110c] text-[#fbf7f0]">
-      <div className="editorial-container grid gap-12 py-16 md:grid-cols-[1.4fr_0.7fr_0.7fr] md:py-24">
-        <div className="max-w-sm space-y-6">
-          <Link to="/" className="inline-flex items-center gap-4">
-            <img
-              src="/logo/himar-logo.webp"
-              alt="Logo Himar Coffee Garut"
-              className="h-24 w-24 shrink-0 object-contain"
-            />
-            <div>
-              <p className="font-serif text-3xl font-medium leading-none tracking-[-0.04em]">
-                Himar Coffee
-              </p>
-              <p className="mt-2 text-[0.6rem] font-bold uppercase tracking-[0.22em] text-[#e08b65]">
-                Tarogong Kidul · Garut
-              </p>
-            </div>
-          </Link>
-          <p className="text-sm leading-7 text-[#f3ece0]/65">
-            Kedai kopi di Garut untuk minum pelan, bertemu teman, dan pulang membawa cerita yang baik.
+    <footer className="relative overflow-hidden border-t border-line bg-roast-deep text-foam">
+      <div className="wrap grid gap-12 pb-10 pt-16 md:grid-cols-[1.2fr_1fr_1fr] md:pt-20">
+        <div className="max-w-xs space-y-4">
+          <p className="headline text-2xl">Himar Coffee</p>
+          <p className="text-sm leading-6 text-husk">
+            Kedai kopi di Tarogong Kidul, Garut. Racikan signature, makanan hangat, dan tempat duduk sampai malam.
           </p>
         </div>
 
-        <div>
-          <h2 className="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-[#e08b65]">
-            Daftar Isi
-          </h2>
-          <nav className="mt-6 grid gap-3.5 text-sm" aria-label="Navigasi footer">
-            <Link className="text-[#f3ece0]/75 transition hover:text-[#fbf7f0]" to="/">Beranda</Link>
-            <Link className="text-[#f3ece0]/75 transition hover:text-[#fbf7f0]" to="/menu">Katalog Menu</Link>
-            <Link className="text-[#f3ece0]/75 transition hover:text-[#fbf7f0]" to="/events">Agenda Event</Link>
-            <Link className="text-[#f3ece0]/75 transition hover:text-[#fbf7f0]" to="/kunjungi">Kunjungi Kedai</Link>
-          </nav>
-        </div>
+        <nav aria-label="Navigasi footer" className="grid content-start gap-1 text-[0.95rem]">
+          <Link className="link-night w-fit no-underline hover:underline" to="/menu">Menu</Link>
+          <Link className="link-night w-fit no-underline hover:underline" to="/events">Event</Link>
+          <Link className="link-night w-fit no-underline hover:underline" to="/kunjungi">Kunjungi kedai</Link>
+          <a className="link-night w-fit no-underline hover:underline" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
+            WhatsApp barista
+          </a>
+        </nav>
 
-        <div>
-          <h2 className="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-[#e08b65]">
-            Kedai &amp; Kontak
-          </h2>
-          <div className="mt-6 grid gap-3.5 text-sm text-[#f3ece0]/75">
-            <p>Jl. Patriot No. 12<br />Tarogong Kidul, Garut</p>
-            <a
-              className="w-fit border-b border-[#f3ece0]/35 pb-0.5 transition hover:border-[#e08b65] hover:text-[#e08b65]"
-              href="https://wa.me/62895620019593"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              WhatsApp barista
-            </a>
-            <Link
-              className="mt-2 text-xs uppercase tracking-[0.14em] text-[#f3ece0]/42 transition hover:text-[#fbf7f0]"
-              to="/admin/login"
-            >
-              Portal admin
-            </Link>
-          </div>
+        <div className="space-y-2 text-sm text-husk">
+          <p className="text-foam">Jl. Patriot No. 12</p>
+          <p>Tarogong Kidul, Garut, Jawa Barat</p>
+          <p>{HOURS_LABEL}</p>
+          <Link to="/admin/login" className="inline-flex min-h-11 items-center text-husk/70 hover:text-foam">
+            Masuk admin
+          </Link>
         </div>
       </div>
 
-      <div className="border-t border-[#f3ece0]/12">
-        <div className="editorial-container flex flex-col gap-2 py-6 text-[0.7rem] uppercase tracking-[0.14em] text-[#f3ece0]/45 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} Himar Coffee Garut</p>
-          <p>Buka Setiap Hari · 10.00–22.00 WIB</p>
-        </div>
+      {/* Wordmark raksasa terpotong di dasar halaman */}
+      <div aria-hidden="true" className="wrap -mb-[3%] select-none text-sand/[0.07]">
+        <HimarWordmark className="w-full" title="" />
+      </div>
+
+      <div className="wrap flex flex-col gap-1 border-t border-line py-5 text-xs text-husk sm:flex-row sm:justify-between">
+        <p>© {new Date().getFullYear()} Himar Coffee Garut</p>
       </div>
     </footer>
   );

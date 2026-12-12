@@ -7,7 +7,10 @@ export default function ImageWithFallback({
   className = '',
   aspectRatio = 'aspect-4/3',
   fallbackLabel = 'Gambar belum tersedia',
+  tone = 'legacy',
+  rounded = '',
 }) {
+  const night = tone === 'night';
   const [hasError, setHasError] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
 
@@ -25,10 +28,12 @@ export default function ImageWithFallback({
   if (!src || hasError) {
     return (
       <div
-        className={`${aspectRatio} flex w-full flex-col items-center justify-center border border-[#d3c3ad] bg-[#e6dac6] text-[#1a110c]/55 ${className}`}
+        className={`${aspectRatio} ${rounded} flex w-full flex-col items-center justify-center ${
+          night ? 'bg-crema text-husk' : 'border border-[#d3c3ad] bg-[#e6dac6] text-[#1a110c]/55'
+        } ${className}`}
       >
-        <Coffee className="mb-2 h-8 w-8 text-[#b5451d]/70" aria-hidden="true" />
-        <span className="px-4 text-center text-[0.68rem] font-semibold uppercase tracking-[0.14em]">
+        <Coffee className={`mb-2 h-8 w-8 ${night ? 'text-sand/40' : 'text-[#b5451d]/70'}`} aria-hidden="true" />
+        <span className={`px-4 text-center ${night ? 'text-sm' : 'text-[0.68rem] font-semibold uppercase tracking-[0.14em]'}`}>
           {fallbackLabel}
         </span>
       </div>
@@ -36,8 +41,8 @@ export default function ImageWithFallback({
   }
 
   return (
-    <div className={`relative w-full overflow-hidden bg-[#e6dac6] ${aspectRatio}`}>
-      {!isLoaded && <div className="skeleton-shimmer absolute inset-0" aria-hidden="true" />}
+    <div className={`relative w-full overflow-hidden ${rounded} ${night ? 'bg-crema' : 'bg-[#e6dac6]'} ${aspectRatio}`}>
+      {!isLoaded && <div className={`${night ? 'skeleton-night' : 'skeleton-shimmer'} absolute inset-0`} aria-hidden="true" />}
       <img
         ref={handleImgRef}
         src={src}
