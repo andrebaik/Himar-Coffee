@@ -1,87 +1,81 @@
-import React from 'react';
-import { CalendarDays, MapPin } from 'lucide-react';
+import React, { useState } from 'react';
+import { Clock3, MapPin } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import ImageWithFallback from '../../components/ImageWithFallback.jsx';
-import { formatTanggal } from '../../lib/format.js';
 import { getEventImage } from '../../lib/media.js';
 
-export default function EventCard({ event, featured = false, compact = false }) {
-  const eventTime = new Date(event.event_date).getTime();
-  const isPast = eventTime < Date.now();
+const TZ = 'Asia/Jakarta';
+const part = (iso, opts) => new Intl.DateTimeFormat('id-ID', { timeZone: TZ, ...opts }).format(new Date(iso));
 
-  if (compact) {
-    return (
-      <article className="grid gap-4 border-b border-[#d3c3ad] pb-6 transition-all duration-300 ease-[var(--ease-out-quart)] hover:pl-2 sm:grid-cols-[8rem_1fr] sm:items-start">
-        <div className="border-l-2 border-[#b5451d] pl-3.5">
-          <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-[#38533b]">
-            {isPast ? 'Arsip' : 'Mendatang'}
-          </p>
-          <p className="mt-2 text-xs leading-5 text-[#594d44]">{formatTanggal(event.event_date)}</p>
-        </div>
-        <div>
-          <h3 className="text-2xl font-medium leading-[1.08] text-[#1a110c]">{event.title}</h3>
-          {event.location && (
-            <p className="mt-3 flex items-center gap-2 text-xs text-[#594d44]">
-              <MapPin className="h-3.5 w-3.5 shrink-0 text-[#b5451d]" aria-hidden="true" />
-              {event.location}
-            </p>
-          )}
-        </div>
-      </article>
-    );
-  }
+/**
+ * Baris event dengan tanggal besar di kiri. Deskripsi panjang bisa dibuka
+ * (pola expandable card 21st.dev), poster di kanan.
+ */
+export default function EventCard({ event }) {
+  const [open, setOpen] = useState(false);
+  const isPast = new Date(event.event_date).getTime() < Date.now();
+  const image = getEventImage(event);
+  const longDesc = (event.description || '').length > 140;
+  const descId = `event-desc-${event.id}`;
 
   return (
-    <article
-      className={`group overflow-hidden border border-[#1a110c]/15 bg-[#fbf7f0] transition-all duration-500 ease-[var(--ease-out-quart)] hover:-translate-y-1 hover:border-[#1a110c]/30 hover:shadow-[0_20px_45px_rgba(26,17,12,0.09)] ${
-        featured ? 'grid md:grid-cols-[1.2fr_0.8fr]' : 'flex flex-col'
-      }`}
-    >
-      <div
-        className={`image-frame bg-[#e6dac6] ${
-          featured ? 'min-h-[22rem] md:min-h-[30rem]' : 'aspect-[4/3]'
-        }`}
-      >
-        <ImageWithFallback
-          src={getEventImage(event)}
-          alt={`Poster ${event.title}`}
-          aspectRatio="h-full w-full"
-          fallbackLabel="Poster event belum tersedia"
-          className="h-full transition duration-700 ease-out group-hover:scale-[1.04]"
-        />
-        <span
-          className={`absolute left-0 top-5 px-3.5 py-1 text-[0.6rem] font-bold uppercase tracking-[0.2em] text-[#fbf7f0] ${
-            isPast ? 'bg-[#594d44]' : 'bg-[#1a110c]'
-          }`}
-        >
-          {isPast ? 'Selesai' : 'Mendatang'}
-        </span>
+    <article className={`grid grid-cols-[4.5rem_1fr] gap-x-5 gap-y-4 border-b border-line py-7 sm:grid-cols-[6rem_1fr_11rem] sm:gap-x-8 ${isPast ? 'opacity-70' : ''}`}>
+      <div className={`flex flex-col items-center justify-center rounded-2xl py-3 text-center ${isPast ? 'bg-crema' : 'bg-sand text-roast'}`}>
+        <span className="text-xs font-medium capitalize">{part(event.event_date, { weekday: 'short' })}</span>
+        <span className="display text-4xl leading-none [color:inherit] sm:text-5xl">{part(event.event_date, { day: 'numeric' })}</span>
+        <span className="text-xs font-medium capitalize">{part(event.event_date, { month: 'short' })}</span>
       </div>
 
-      <div className={`flex flex-1 flex-col justify-between gap-8 p-7 ${featured ? 'md:p-12' : ''}`}>
-        <div>
-          <p className="flex items-start gap-2 text-[0.68rem] font-bold uppercase tracking-[0.16em] text-[#b5451d]">
-            <CalendarDays className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            {formatTanggal(event.event_date)}
-          </p>
-          <h3
-            className={`mt-5 font-medium leading-[0.96] tracking-[-0.035em] text-[#1a110c] ${
-              featured ? 'text-4xl md:text-5xl' : 'text-2xl md:text-3xl'
-            }`}
-          >
-            {event.title}
-          </h3>
-          {event.description && (
-            <p className="mt-5 max-w-lg text-sm leading-7 text-[#594d44]">{event.description}</p>
+      <div className="min-w-0">
+        <h3 className="headline text-2xl md:text-3xl">{event.title}</h3>
+        <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-husk">
+          <span className="inline-flex items-center gap-1.5">
+            <Clock3 className="h-4 w-4" aria-hidden="true" />
+            {part(event.event_date, { hour: '2-digit', minute: '2-digit' })} WIB
+          </span>
+          {event.location && (
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin className="h-4 w-4" aria-hidden="true" />
+              {event.location}
+            </span>
           )}
-        </div>
+        </p>
 
-        {event.location && (
-          <p className="flex items-center gap-2 border-t border-[#d3c3ad] pt-4 text-xs font-semibold uppercase tracking-[0.12em] text-[#38533b]">
-            <MapPin className="h-4 w-4 shrink-0 text-[#b5451d]" aria-hidden="true" />
-            {event.location}
-          </p>
+        {event.description && (
+          <>
+            <AnimatePresence initial={false} mode="wait">
+              <motion.p
+                key={open ? 'full' : 'short'}
+                id={descId}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className={`mt-3 max-w-[60ch] leading-7 text-foam/75 ${open || !longDesc ? '' : 'line-clamp-2'}`}
+              >
+                {event.description}
+              </motion.p>
+            </AnimatePresence>
+            {longDesc && (
+              <button
+                type="button"
+                onClick={() => setOpen((o) => !o)}
+                aria-expanded={open}
+                aria-controls={descId}
+                className="link-night min-h-10 text-sm"
+              >
+                {open ? 'Tampilkan lebih sedikit' : 'Baca selengkapnya'}
+              </button>
+            )}
+          </>
         )}
       </div>
+
+      {image && (
+        <div className="col-span-2 sm:col-span-1">
+          <ImageWithFallback tone="night" src={image} alt={`Poster ${event.title}`} aspectRatio="aspect-[4/3]" rounded="rounded-2xl" fallbackLabel="" />
+        </div>
+      )}
     </article>
   );
 }

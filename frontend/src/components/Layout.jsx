@@ -6,10 +6,6 @@ import MobileBar from './MobileBar.jsx';
 import CartDrawer from '../features/cart/CartDrawer.jsx';
 import ChatWidget from '../features/chat/ChatWidget.jsx';
 
-// Rute yang sudah memakai tema malam. Rute lain tetap di tema terang lama
-// sampai fase migrasinya, supaya tidak ada halaman yang tak terbaca.
-const NIGHT_ROUTES = ['/', '/menu', '/checkout'];
-const isNight = (path) => NIGHT_ROUTES.includes(path) || path.startsWith('/order/');
 
 // React Router tidak men-scroll otomatis ke anchor (#kunjungi).
 function ScrollToHash() {
@@ -31,10 +27,9 @@ function ScrollToHash() {
 
 export default function Layout({ children }) {
   const { pathname } = useLocation();
-  const theme = isNight(pathname) ? 'night' : 'legacy';
 
   return (
-    <div className="site-shell flex min-h-screen flex-col" data-theme={theme}>
+    <div className="site-shell flex min-h-screen flex-col">
       <ScrollToHash />
       <Navbar />
       <main key={pathname} className="page-enter flex-1">

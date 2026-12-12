@@ -145,18 +145,6 @@ p {
   color: var(--foam);
 }
 
-/* Halaman yang belum dimigrasi tetap di atas kertas terang */
-.site-shell[data-theme='legacy'] main {
-  background: var(--paper);
-  color: var(--ink);
-}
-
-.site-shell[data-theme='legacy'] main h1,
-.site-shell[data-theme='legacy'] main h2,
-.site-shell[data-theme='legacy'] main h3 {
-  font-family: var(--font-serif);
-}
-
 .editorial-container,
 .wrap {
   width: min(100% - (var(--page-gutter) * 2), var(--content-width));

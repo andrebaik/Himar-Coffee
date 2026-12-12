@@ -1,33 +1,29 @@
-import { ArrowLeft } from 'lucide-react';
+import React from 'react';
 import { Link } from 'react-router-dom';
+import HimarEmblem from '../components/fx/HimarEmblem.jsx';
 
-function NotFound() {
+// Rute * berada di luar Layout, jadi halaman ini berdiri sendiri.
+export default function NotFound() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#1a110c] px-6 text-[#fbf7f0]">
-      <div className="w-full max-w-xl border border-[#f3ece0]/15 p-10 md:p-16">
-        <p className="editorial-kicker text-[#e08b65]">
-          <span className="h-px w-7 bg-[#e08b65]" aria-hidden="true" />
-          Himar Coffee · Garut
-        </p>
-        <h1 className="mt-6 font-serif text-7xl font-normal italic leading-none text-[#e08b65] md:text-8xl">
-          404
-        </h1>
-        <p className="mt-6 font-serif text-3xl font-medium leading-tight text-[#fbf7f0]">
-          Halaman tidak ditemukan.
-        </p>
-        <p className="mt-4 text-sm leading-7 text-[#f3ece0]/68">
-          Tautan yang kamu buka mungkin sudah berpindah atau tidak tersedia lagi. Kembali ke beranda untuk melihat menu dan jadwal terbaru kami.
-        </p>
-        <Link
-          to="/"
-          className="mt-10 inline-flex min-h-12 items-center gap-2.5 bg-[#b5451d] px-6 text-xs font-bold uppercase tracking-[0.14em] text-[#fbf7f0] transition hover:bg-[#cf5326]"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Kembali ke Beranda
-        </Link>
+    <main className="flex min-h-[100svh] items-center bg-roast text-foam">
+      <div className="wrap grid items-center gap-10 py-16 md:grid-cols-[1fr_auto]">
+        <div>
+          <p className="text-husk">Error 404</p>
+          <h1 className="display mt-3 max-w-[10ch] text-[clamp(3rem,9vw,6.5rem)]">Halaman ini tersesat.</h1>
+          <p className="prose-night mt-6 max-w-[42ch] text-lg">
+            Seperti domba yang hilang dari kawanan. Tautannya mungkin sudah pindah atau salah ketik.
+          </p>
+          <div className="mt-9 flex flex-wrap gap-3">
+            <Link to="/" className="btn-sand min-h-14 px-8">
+              Ke beranda
+            </Link>
+            <Link to="/menu" className="btn-ghost min-h-14 px-7">
+              Lihat menu
+            </Link>
+          </div>
+        </div>
+        <HimarEmblem className="mx-auto w-48 text-sand/15 md:w-80" title="" />
       </div>
-    </div>
+    </main>
   );
 }
-
-export default NotFound;
