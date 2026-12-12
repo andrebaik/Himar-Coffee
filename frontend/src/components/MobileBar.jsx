@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { Coffee, MessageCircle, ShoppingBag } from 'lucide-react';
 import { useCart } from '../features/cart/CartContext.jsx';
 import { formatRupiah } from '../lib/format.js';
@@ -9,8 +9,12 @@ import { formatRupiah } from '../lib/format.js';
  */
 export default function MobileBar() {
   const { totalQuantity, estimatedTotal, setIsOpen } = useCart();
+  const { pathname } = useLocation();
   const openChat = () => document.getElementById('himar-chat-toggle')?.click();
   const hasItems = totalQuantity > 0;
+
+  // Checkout punya bar bayar sendiri.
+  if (pathname === '/checkout') return null;
 
   return (
     <nav

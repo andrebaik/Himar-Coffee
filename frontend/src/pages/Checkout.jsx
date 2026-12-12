@@ -1,12 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CreditCard, Globe, MapPin, ShoppingBag, Star, Store, Truck, AlertCircle } from 'lucide-react';
+import { AlertCircle, LocateFixed } from 'lucide-react';
+import { LayoutGroup, motion } from 'motion/react';
 import { useCart } from '../features/cart/CartContext.jsx';
 import { createOrder, getDeliverySettings } from '../api/orders.js';
 import { normalizeError } from '../api/client.js';
 import { formatDozenQty, formatRupiah } from '../lib/format.js';
 import ImageWithFallback from '../components/ImageWithFallback.jsx';
-import { Reveal } from '../components/Motion.jsx';
+import CountUp from '../components/fx/CountUp.jsx';
 import toast from 'react-hot-toast';
 
 const DEFAULT_SETTINGS = {
@@ -36,6 +37,37 @@ const loadSnapScript = (clientKey) => {
     document.body.appendChild(script);
   });
 };
+
+const inputBase =
+  'mt-2 w-full rounded-2xl border bg-roast px-4 text-foam placeholder:text-husk/70 focus:outline-none transition-colors';
+
+function Field({ id, label, hint, error, children }) {
+  return (
+    <div>
+      <label htmlFor={id} className="font-semibold text-foam">
+        {label}
+      </label>
+      {hint && <p className="mt-0.5 text-sm text-husk">{hint}</p>}
+      {children}
+      {error && (
+        <p className="mt-2 text-sm text-sand" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Progress({ value, done }) {
+  return (
+    <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-crema-high" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={value}>
+      <div
+        className={`h-full rounded-full transition-[width] duration-500 ease-[var(--ease-out-expo)] ${done ? 'bg-facet' : 'bg-sand'}`}
+        style={{ width: `${value}%` }}
+      />
+    </div>
+  );
+}
 
 export default function Checkout() {
   const { items, note, signatureQuantity, estimatedTotal, effectiveTotal, clearCart } = useCart();
@@ -91,7 +123,7 @@ export default function Checkout() {
   const hasNonSignatureBlock = isOutOfTown && nonSignatureItems.length > 0;
 
   useEffect(() => {
-    document.title = 'Checkout — Himar Coffee Garut';
+    document.title = 'Checkout | Himar Coffee Garut';
     let active = true;
     getDeliverySettings()
       .then((data) => {
@@ -141,18 +173,18 @@ export default function Checkout() {
     const errors = {};
 
     if (!form.customer_name.trim() || form.customer_name.trim().length < 2) {
-      errors.customer_name = 'Nama minimal 2 karakter';
+      errors.customer_name = 'Isi nama minimal 2 huruf';
     }
 
     const digits = form.customer_phone.replace(/\D/g, '');
     if (digits.length < 9 || digits.length > 16 || !/^(0|62|8)\d+$/.test(digits)) {
-      errors.customer_phone = 'Nomor HP tidak valid (contoh: 081234567890)';
+      errors.customer_phone = 'Nomor HP belum benar. Contoh: 081234567890';
     }
 
     if (isShipping && !form.delivery_address.trim()) {
       errors.delivery_address = isOutOfTown
-        ? 'Alamat lengkap beserta kota/kabupaten wajib diisi untuk Order Luar Kota'
-        : 'Alamat pengiriman wajib diisi untuk Himar Delivery';
+        ? 'Isi alamat lengkap sampai kota/kabupaten untuk order luar kota'
+        : 'Isi alamat pengantaran untuk Himar Delivery';
     }
 
     setFieldErrors(errors);
@@ -194,11 +226,11 @@ export default function Checkout() {
           },
           onError: () => {
             setIsSubmitting(false);
-            setSnapError('Pembayaran gagal diproses. Coba lagi atau hubungi barista via WhatsApp.');
+            setSnapError('Pembayaran belum berhasil. Coba bayar lagi, atau hubungi barista lewat WhatsApp.');
           },
           onClose: () => {
             setIsSubmitting(false);
-            toast('Popup pembayaran ditutup. Pesananmu masih menunggu pembayaran.', { icon: '!' });
+            toast('Pembayaran ditutup. Pesananmu menunggu dibayar.', { icon: '!' });
           },
         });
       } catch {
@@ -215,417 +247,309 @@ export default function Checkout() {
         });
         setFieldErrors(mapped);
       }
-      toast.error(normalized.message || 'Gagal membuat pesanan');
+      toast.error(normalized.message || 'Pesanan belum bisa dibuat. Coba lagi.');
     }
   };
 
+  const payDisabled =
+    isSubmitting ||
+    (isDelivery && (!deliverySettings.delivery_enabled || deliveryShortage > 0)) ||
+    (isOutOfTown && (!deliverySettings.out_of_town_enabled || hasNonSignatureBlock || outOfTownShortageQty > 0));
+
+  const payLabel = isSubmitting ? 'Menyiapkan pembayaran…' : 'Bayar sekarang';
+
   if (items.length === 0) {
     return (
-      <div className="bg-[#f3ece0] py-24">
-        <div className="editorial-container max-w-2xl text-center">
-          <ShoppingBag className="mx-auto mb-5 h-10 w-10 text-[#b5451d]" aria-hidden="true" />
-          <p className="editorial-kicker justify-center text-[#38533b]">Keranjang Kosong</p>
-          <h1 className="mt-4 font-serif text-4xl font-medium leading-[0.98] text-[#1a110c] md:text-5xl">
-            Belum ada pesanan untuk di-checkout.
-          </h1>
-          <p className="mx-auto mt-5 max-w-md text-sm leading-7 text-[#594d44]">
-            Pilih racikan favoritmu dari katalog — termasuk menu Signature Coffee yang dihitung 2× untuk Himar Delivery.
-          </p>
-          <button
-            type="button"
-            onClick={() => navigate('/menu')}
-            className="mt-8 inline-flex min-h-12 items-center justify-center bg-[#b5451d] px-7 text-xs font-bold uppercase tracking-[0.14em] text-[#fbf7f0] transition hover:bg-[#873012]"
-          >
-            Buka Katalog Menu
-          </button>
-        </div>
+      <div className="wrap py-24 text-center">
+        <h1 className="headline text-4xl">Keranjang masih kosong</h1>
+        <p className="mx-auto mt-4 max-w-sm text-husk">Pilih menu dulu, lalu kembali ke sini untuk membayar.</p>
+        <button type="button" onClick={() => navigate('/menu')} className="btn-sand mt-8">
+          Lihat menu
+        </button>
       </div>
     );
   }
 
+  const methods = [
+    {
+      key: 'pickup',
+      title: 'Ambil di kedai',
+      desc: 'Tanpa ongkir dan tanpa minimum.',
+      enabled: true,
+    },
+    {
+      key: 'delivery',
+      title: 'Himar Delivery',
+      desc: deliverySettings.delivery_enabled
+        ? `Area Garut. Ongkir ${formatRupiah(deliverySettings.delivery_fee)}, minimum ${formatRupiah(deliveryMinOrder)}.`
+        : 'Sedang tutup sementara.',
+      enabled: deliverySettings.delivery_enabled,
+    },
+    {
+      key: 'out_of_town',
+      title: 'Luar kota',
+      desc: deliverySettings.out_of_town_enabled
+        ? `Khusus Signature Coffee, minimal ${formatDozenQty(outOfTownMinQty)}. Ongkir ${formatRupiah(deliverySettings.out_of_town_fee)}.`
+        : 'Sedang tutup sementara.',
+      enabled: deliverySettings.out_of_town_enabled,
+    },
+  ];
+
   return (
-    <div className="bg-[#f3ece0]">
-      <section className="bg-[#1a110c] text-[#fbf7f0]">
-        <div className="editorial-container py-12 md:py-16">
-          <p className="editorial-kicker text-[#e08b65]">
-            <span className="h-px w-7 bg-[#e08b65]" aria-hidden="true" />
-            Checkout Online · Midtrans
-          </p>
-          <h1 className="mt-4 font-serif text-4xl font-medium leading-[0.96] tracking-[-0.04em] text-[#fbf7f0] md:text-5xl">
-            Selesaikan <em className="font-normal italic text-[#e08b65]">pesananmu.</em>
-          </h1>
-        </div>
-      </section>
+    <div className="wrap pb-[var(--section-space)] pt-8 md:pt-14">
+      <h1 className="display text-[clamp(2.6rem,7vw,4.5rem)]">Checkout</h1>
 
-      <div className="editorial-container py-12 md:py-16">
-        <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr]">
-          {/* Form pelanggan & metode */}
-          <section aria-label="Data pemesan">
-            <h2 className="font-serif text-3xl font-medium text-[#1a110c]">Data Pemesan</h2>
-
-          <div className="mt-6 grid gap-5">
-            <div>
-              <label htmlFor="customer_name" className="text-xs font-bold uppercase tracking-[0.12em] text-[#281a13]">
-                Nama lengkap
-              </label>
+      <div className="mt-10 grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
+        <div className="grid content-start gap-10">
+          {/* Data pemesan */}
+          <section aria-labelledby="buyer-title" className="grid gap-5">
+            <h2 id="buyer-title" className="headline text-2xl">Data pemesan</h2>
+            <Field id="customer_name" label="Nama" error={fieldErrors.customer_name}>
               <input
                 id="customer_name"
                 type="text"
+                autoComplete="name"
                 value={form.customer_name}
                 onChange={(e) => setField('customer_name', e.target.value)}
-                placeholder="Contoh: Budi Santoso"
+                placeholder="Nama untuk dipanggil saat pesanan siap"
                 maxLength={60}
-                className={`mt-2 min-h-12 w-full border bg-transparent px-4 text-sm text-[#281a13] placeholder:text-[#6b625b]/70 focus:outline-none ${
-                  fieldErrors.customer_name ? 'border-[#b5532c]' : 'border-[#ded2c1] focus:border-[#b5532c]'
-                }`}
+                aria-invalid={Boolean(fieldErrors.customer_name)}
+                className={`${inputBase} min-h-12 ${fieldErrors.customer_name ? 'border-sand' : 'border-line-strong focus:border-sand'}`}
               />
-              {fieldErrors.customer_name && (
-                <p className="mt-2 text-xs text-[#b5532c]">{fieldErrors.customer_name}</p>
-              )}
-            </div>
-
-            <div>
-              <label htmlFor="customer_phone" className="text-xs font-bold uppercase tracking-[0.12em] text-[#281a13]">
-                Nomor HP (WhatsApp)
-              </label>
+            </Field>
+            <Field id="customer_phone" label="Nomor WhatsApp" hint="Dipakai barista untuk mengabari status pesanan." error={fieldErrors.customer_phone}>
               <input
                 id="customer_phone"
                 type="tel"
                 inputMode="tel"
+                autoComplete="tel"
                 value={form.customer_phone}
                 onChange={(e) => setField('customer_phone', e.target.value)}
                 placeholder="081234567890"
                 maxLength={18}
-                className={`mt-2 min-h-12 w-full border bg-transparent px-4 text-sm text-[#281a13] placeholder:text-[#6b625b]/70 focus:outline-none ${
-                  fieldErrors.customer_phone ? 'border-[#b5532c]' : 'border-[#ded2c1] focus:border-[#b5532c]'
-                }`}
+                aria-invalid={Boolean(fieldErrors.customer_phone)}
+                className={`${inputBase} min-h-12 ${fieldErrors.customer_phone ? 'border-sand' : 'border-line-strong focus:border-sand'}`}
               />
-              {fieldErrors.customer_phone && (
-                <p className="mt-2 text-xs text-[#b5532c]">{fieldErrors.customer_phone}</p>
-              )}
-            </div>
-          </div>
+            </Field>
+          </section>
 
-          <h2 className="mt-10 font-serif text-2xl text-[#281a13]">Metode Pesanan</h2>
-          <div className="mt-4 grid gap-3 md:grid-cols-3">
-            <button
-              type="button"
-              onClick={() => setField('fulfillment_type', 'pickup')}
-              aria-pressed={form.fulfillment_type === 'pickup'}
-              className={`flex min-h-28 items-start gap-3 border p-4 text-left transition-all duration-300 active:scale-[0.98] ${
-                form.fulfillment_type === 'pickup' ? 'border-[#b5451d] bg-[#fff8f3] shadow-xs' : 'border-[#ded2c1] hover:border-[#b5451d]'
-              }`}
-            >
-              <Store className={`mt-0.5 h-5 w-5 shrink-0 ${form.fulfillment_type === 'pickup' ? 'text-[#b5532c]' : 'text-[#6b625b]'}`} aria-hidden="true" />
-              <span>
-                <span className="block text-sm font-bold text-[#281a13]">Ambil di Kedai</span>
-                <span className="mt-1 block text-xs leading-5 text-[#6b625b]">Tanpa ongkir, tanpa minimum order. Ambil langsung di Tarogong Kidul.</span>
-              </span>
-            </button>
-
-            <button
-              type="button"
-              disabled={!deliverySettings.delivery_enabled}
-              onClick={() => setField('fulfillment_type', 'delivery')}
-              aria-pressed={isDelivery}
-              className={`flex min-h-28 items-start gap-3 border p-4 text-left transition-all duration-300 ${
-                !deliverySettings.delivery_enabled
-                  ? 'cursor-not-allowed border-[#ded2c1] bg-[#eee5d8]/60 opacity-60'
-                  : isDelivery
-                    ? 'border-[#b5451d] bg-[#fff8f3] shadow-xs active:scale-[0.98]'
-                    : 'border-[#ded2c1] hover:border-[#b5451d] active:scale-[0.98]'
-              }`}
-            >
-              <Truck className={`mt-0.5 h-5 w-5 shrink-0 ${isDelivery ? 'text-[#b5532c]' : 'text-[#6b625b]'}`} aria-hidden="true" />
-              <span>
-                <span className="flex flex-wrap items-center gap-1.5 text-sm font-bold text-[#281a13]">
-                  Himar Delivery
-                  {!deliverySettings.delivery_enabled && (
-                    <span className="bg-[#b5532c] px-1.5 py-0.5 text-[0.55rem] uppercase tracking-[0.08em] text-white">
-                      Tutup
-                    </span>
-                  )}
-                </span>
-                <span className="mt-1 block text-xs leading-5 text-[#6b625b]">
-                  {deliverySettings.delivery_enabled
-                    ? `Ongkir flat ${formatRupiah(deliverySettings.delivery_fee)}. Min. ${formatRupiah(deliveryMinOrder)} — menu signature dihitung 2×.`
-                    : 'Sedang dinonaktifkan sementara oleh kedai.'}
-                </span>
-              </span>
-            </button>
-
-            <button
-              type="button"
-              disabled={!deliverySettings.out_of_town_enabled}
-              onClick={() => setField('fulfillment_type', 'out_of_town')}
-              aria-pressed={isOutOfTown}
-              className={`flex min-h-28 items-start gap-3 border p-4 text-left transition-all duration-300 ${
-                !deliverySettings.out_of_town_enabled
-                  ? 'cursor-not-allowed border-[#ded2c1] bg-[#eee5d8]/60 opacity-60'
-                  : isOutOfTown
-                    ? 'border-[#b5451d] bg-[#fff8f3] shadow-xs active:scale-[0.98]'
-                    : 'border-[#ded2c1] hover:border-[#b5451d] active:scale-[0.98]'
-              }`}
-            >
-              <Globe className={`mt-0.5 h-5 w-5 shrink-0 ${isOutOfTown ? 'text-[#b5532c]' : 'text-[#6b625b]'}`} aria-hidden="true" />
-              <span>
-                <span className="flex flex-wrap items-center gap-1.5 text-sm font-bold text-[#281a13]">
-                  Order Luar Kota
-                  {deliverySettings.out_of_town_enabled ? (
-                    <span className="bg-[#4f6d52] px-1.5 py-0.5 text-[0.55rem] uppercase tracking-[0.08em] text-white">
-                      Signature Only
-                    </span>
-                  ) : (
-                    <span className="bg-[#b5532c] px-1.5 py-0.5 text-[0.55rem] uppercase tracking-[0.08em] text-white">
-                      Tutup
-                    </span>
-                  )}
-                </span>
-                <span className="mt-1 block text-xs leading-5 text-[#6b625b]">
-                  {deliverySettings.out_of_town_enabled
-                    ? `Khusus Signature Coffee. Min. ${formatDozenQty(outOfTownMinQty)} (boleh campur rasa), ongkir ${formatRupiah(deliverySettings.out_of_town_fee)}.`
-                    : 'Sedang dinonaktifkan sementara oleh kedai.'}
-                </span>
-              </span>
-            </button>
-          </div>
+          {/* Metode */}
+          <section aria-labelledby="method-title">
+            <h2 id="method-title" className="headline text-2xl">Cara terima pesanan</h2>
+            <LayoutGroup id="checkout-method">
+              <div role="radiogroup" aria-labelledby="method-title" className="mt-5 grid gap-2">
+                {methods.map((m) => {
+                  const active = form.fulfillment_type === m.key;
+                  return (
+                    <button
+                      key={m.key}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      disabled={!m.enabled}
+                      onClick={() => setField('fulfillment_type', m.key)}
+                      className={`relative flex min-h-[4.5rem] items-center gap-4 rounded-[var(--radius-card)] border px-5 py-4 text-left transition-colors duration-300 disabled:cursor-not-allowed disabled:opacity-45 ${
+                        active ? 'border-sand' : 'border-line-strong hover:border-sand/50'
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="method-bg"
+                          className="absolute inset-0 rounded-[var(--radius-card)] bg-sand/[0.07]"
+                          transition={{ type: 'spring', stiffness: 380, damping: 34 }}
+                        />
+                      )}
+                      <span
+                        aria-hidden="true"
+                        className={`relative flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${active ? 'border-sand' : 'border-husk'}`}
+                      >
+                        {active && <span className="h-2.5 w-2.5 rounded-full bg-sand" />}
+                      </span>
+                      <span className="relative">
+                        <span className="block font-semibold text-foam">{m.title}</span>
+                        <span className="mt-0.5 block text-sm leading-6 text-husk">{m.desc}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </LayoutGroup>
+          </section>
 
           {isShipping && (
-            <div className="card-cascade mt-5">
-              <label htmlFor="delivery_address" className="text-xs font-bold uppercase tracking-[0.12em] text-[#281a13]">
-                <MapPin className="mr-1 inline h-4 w-4" aria-hidden="true" />
-                {isOutOfTown ? 'Alamat tujuan luar kota (wajib lengkap)' : 'Alamat pengiriman'}
-              </label>
-              <textarea
+            <section aria-labelledby="address-title" className="grid gap-5">
+              <h2 id="address-title" className="headline text-2xl">Alamat</h2>
+              <Field
                 id="delivery_address"
-                value={form.delivery_address}
-                onChange={(e) => setField('delivery_address', e.target.value)}
-                placeholder={
-                  isOutOfTown
-                    ? 'Nama jalan, nomor rumah, kecamatan, kota/kabupaten, provinsi, kode pos'
-                    : 'Nama jalan, nomor rumah, patokan, kelurahan/kecamatan (area Garut)'
-                }
-                rows={3}
-                maxLength={250}
-                className={`mt-2 w-full resize-none border bg-transparent p-3 text-sm leading-6 text-[#281a13] placeholder:text-[#6b625b]/70 focus:outline-none ${
-                  fieldErrors.delivery_address ? 'border-[#b5532c]' : 'border-[#ded2c1] focus:border-[#b5532c]'
-                }`}
-              />
-              <div className="mt-1 flex justify-between text-xs text-[#6b625b]">
-                {fieldErrors.delivery_address ? (
-                  <span className="text-[#b5532c]">{fieldErrors.delivery_address}</span>
-                ) : <span />}
-                <span>{form.delivery_address.length}/250</span>
-              </div>
+                label={isOutOfTown ? 'Alamat lengkap' : 'Alamat pengantaran'}
+                hint={isOutOfTown ? 'Sampai kota/kabupaten, provinsi, dan kode pos.' : 'Nama jalan, nomor rumah, dan patokan di area Garut.'}
+                error={fieldErrors.delivery_address}
+              >
+                <textarea
+                  id="delivery_address"
+                  value={form.delivery_address}
+                  onChange={(e) => setField('delivery_address', e.target.value)}
+                  rows={3}
+                  maxLength={250}
+                  autoComplete="street-address"
+                  aria-invalid={Boolean(fieldErrors.delivery_address)}
+                  className={`${inputBase} resize-none py-3 leading-6 ${fieldErrors.delivery_address ? 'border-sand' : 'border-line-strong focus:border-sand'}`}
+                />
+                <p className="mt-1 text-right text-xs text-husk">{form.delivery_address.length}/250</p>
+              </Field>
 
-              {/* Titik lokasi: GPS perangkat atau tempel link Google Maps */}
-              <div className="mt-4 border border-dashed border-[#ded2c1] bg-[#faf6ef] p-4">
-                <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#281a13]">
-                  Titik lokasi (Google Maps)
-                </p>
-                <p className="mt-1 text-xs text-[#6b625b]">
-                  Bantu kurir menemukan titik tepatnya. Opsional, tapi sangat membantu.
-                </p>
-                <button
-                  type="button"
-                  onClick={handleSetMaps}
-                  disabled={geoStatus === 'loading'}
-                  className="mt-3 inline-flex items-center gap-2 border border-[#281a13] bg-[#281a13] px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-[#f5efe4] transition hover:opacity-90 disabled:opacity-60"
-                >
-                  <MapPin className="h-4 w-4" aria-hidden="true" />
-                  {geoStatus === 'loading' ? 'Mencari lokasi…' : 'Set di Google Maps'}
+              <div className="rounded-[var(--radius-card)] border border-dashed border-line-strong p-4">
+                <p className="font-semibold text-foam">Titik lokasi di Google Maps</p>
+                <p className="mt-0.5 text-sm text-husk">Opsional, tapi memudahkan kurir menemukan alamatmu.</p>
+                <button type="button" onClick={handleSetMaps} disabled={geoStatus === 'loading'} className="btn-ghost mt-3 min-h-11 disabled:opacity-60">
+                  <LocateFixed className="h-4 w-4" aria-hidden="true" />
+                  {geoStatus === 'loading' ? 'Mencari lokasi…' : 'Pakai lokasi saya'}
                 </button>
                 {geoStatus === 'error' && (
-                  <p className="mt-2 text-xs text-[#b5532c]">
-                    Gagal mengambil lokasi GPS. Izinkan akses lokasi, atau tempel link Google Maps manual di bawah.
-                  </p>
+                  <p className="mt-2 text-sm text-sand">Lokasi tidak bisa diambil. Izinkan akses lokasi, atau tempel link Google Maps di bawah.</p>
                 )}
                 {form.delivery_map_url && (
-                  <p className="mt-2 text-xs text-[#6b625b]">
-                    Titik tersimpan —{' '}
-                    <a
-                      href={form.delivery_map_url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="font-bold text-[#b5532c] underline"
-                    >
-                      lihat di Google Maps
+                  <p className="mt-2 text-sm text-husk">
+                    Titik tersimpan.{' '}
+                    <a href={form.delivery_map_url} target="_blank" rel="noreferrer" className="text-sand underline underline-offset-4">
+                      Cek di Google Maps
                     </a>
                   </p>
                 )}
+                <label htmlFor="delivery_map_url" className="sr-only">Link Google Maps</label>
                 <input
+                  id="delivery_map_url"
                   type="url"
                   value={form.delivery_map_url}
                   onChange={(e) => {
                     setGeoStatus('idle');
                     setField('delivery_map_url', e.target.value);
                   }}
-                  placeholder="atau tempel link Google Maps di sini"
+                  placeholder="Atau tempel link Google Maps"
                   maxLength={500}
-                  className="mt-3 w-full border bg-transparent p-2.5 text-sm text-[#281a13] placeholder:text-[#6b625b]/70 focus:border-[#b5532c] focus:outline-none"
+                  className={`${inputBase} min-h-11 border-line-strong text-sm focus:border-sand`}
                 />
-                {fieldErrors.delivery_map_url && (
-                  <p className="mt-1 text-xs text-[#b5532c]">{fieldErrors.delivery_map_url}</p>
-                )}
+                {fieldErrors.delivery_map_url && <p className="mt-1 text-sm text-sand">{fieldErrors.delivery_map_url}</p>}
               </div>
-            </div>
+            </section>
           )}
-        </section>
+        </div>
 
-        {/* Ringkasan pesanan */}
-        <Reveal variant="up" delay={100} className="h-fit">
-        <section aria-label="Ringkasan pesanan" className="border border-[#1a110c]/15 bg-[#fbf7f0] p-6 md:p-8">
-          <h2 className="font-serif text-3xl font-medium text-[#1a110c]">Ringkasan Pesanan</h2>
+        {/* Ringkasan */}
+        <aside aria-labelledby="summary-title" className="h-fit rounded-[var(--radius-sheet)] bg-crema p-5 md:p-7 lg:sticky lg:top-24">
+          <h2 id="summary-title" className="headline text-2xl">Ringkasan</h2>
 
-          <div className="mt-5 divide-y divide-[#ded2c1] border-y border-[#ded2c1]">
+          <ul className="mt-5 divide-y divide-line">
             {sortedItems.map((item) => {
-              const unitPrice = item.price + (item.extra_price || 0);
+              const unit = item.price + (item.extra_price || 0);
               const isSignature = item.category === 'Signature Coffee';
               return (
-                <div key={`${item.menu_id}-${item.variant || 'default'}`} className="flex items-start gap-3 py-3">
-                  <ImageWithFallback
-                    src={item.image_url}
-                    alt=""
-                    aspectRatio="h-12 w-12"
-                    fallbackLabel=""
-                    className="h-12 w-12 shrink-0"
-                  />
+                <li key={`${item.menu_id}-${item.variant || 'default'}`} className="flex items-center gap-3 py-3">
+                  <div className="h-12 w-12 shrink-0">
+                    <ImageWithFallback tone="night" src={item.image_url} alt="" aspectRatio="aspect-square" rounded="rounded-xl" fallbackLabel="" />
+                  </div>
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <p className="truncate text-sm font-semibold text-[#281a13]">{item.name}</p>
-                      {isSignature && (
-                        <span className="inline-flex shrink-0 items-center gap-1 bg-[#b5532c] px-1.5 py-0.5 text-[0.55rem] font-bold uppercase tracking-[0.1em] text-white">
-                          <Star className="h-2.5 w-2.5" aria-hidden="true" />
-                          Signature
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-0.5 text-xs text-[#6b625b]">
-                      {item.variant ? `${item.variant} · ` : ''}x{item.quantity}
+                    <p className="truncate font-medium text-foam">{item.name}</p>
+                    <p className="text-sm text-husk">
+                      {[item.variant, `${item.quantity}×`, isSignature ? 'Signature' : null].filter(Boolean).join(', ')}
                     </p>
                   </div>
-                  <p className="text-sm font-semibold text-[#b5532c]">{formatRupiah(unitPrice * item.quantity)}</p>
-                </div>
+                  <p className="tabular-nums text-sand">{formatRupiah(unit * item.quantity)}</p>
+                </li>
               );
             })}
-          </div>
+          </ul>
 
-          <dl className="mt-5 space-y-2 text-sm">
+          <dl className="mt-4 grid gap-2 border-t border-line pt-4">
             <div className="flex justify-between">
-              <dt className="text-[#6b625b]">Subtotal</dt>
-              <dd className="font-semibold text-[#281a13]">{formatRupiah(estimatedTotal)}</dd>
+              <dt className="text-husk">Subtotal</dt>
+              <dd className="tabular-nums text-foam">{formatRupiah(estimatedTotal)}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-[#6b625b]">
-                Ongkir {isDelivery ? '(Himar Delivery)' : isOutOfTown ? '(Luar Kota)' : '(pickup)'}
-              </dt>
-              <dd className="font-semibold text-[#281a13]">{deliveryFee > 0 ? formatRupiah(deliveryFee) : 'Gratis'}</dd>
+              <dt className="text-husk">Ongkir</dt>
+              <dd className="tabular-nums text-foam">{deliveryFee > 0 ? formatRupiah(deliveryFee) : 'Gratis'}</dd>
             </div>
-            <div className="flex justify-between border-t border-[#ded2c1] pt-3 text-base">
-              <dt className="font-bold text-[#281a13]">Total bayar</dt>
-              <dd className="font-serif text-2xl text-[#b5532c]">{formatRupiah(grandTotal)}</dd>
+            <div className="mt-2 flex items-baseline justify-between border-t border-line pt-3">
+              <dt className="font-semibold text-foam">Total bayar</dt>
+              <dd className="headline text-2xl tabular-nums">
+                <CountUp value={grandTotal} format={formatRupiah} />
+              </dd>
             </div>
           </dl>
 
           {isDelivery && (
-            <div className="mt-5 border border-[#38533b]/30 bg-[#f2f6f2] p-4 text-xs leading-5 text-[#38533b]">
-              <div className="flex items-center justify-between font-bold uppercase tracking-[0.08em]">
-                <span>Progres Minimum Himar Delivery</span>
-                <span>{deliveryProgress}%</span>
+            <div className="mt-5 rounded-[var(--radius-card)] bg-roast p-4 text-sm">
+              <div className="flex justify-between">
+                <span className="font-semibold text-foam">Minimum delivery</span>
+                <span className={deliveryShortage > 0 ? 'text-husk' : 'text-facet'}>{deliveryShortage > 0 ? `${deliveryProgress}%` : 'Terpenuhi'}</span>
               </div>
-              <div className="mt-2 h-1.5 w-full overflow-hidden bg-[#d3c3ad]/60">
-                <div
-                  className="h-full bg-[#38533b] transition-[width] duration-500 ease-[var(--ease-out-expo)]"
-                  style={{ width: `${deliveryProgress}%` }}
-                />
-              </div>
-              {deliveryShortage > 0 ? (
-                <p className="mt-2.5 text-[#594d44]">
-                  Kurang <strong className="text-[#b5451d]">{formatRupiah(deliveryShortage)}</strong> untuk mencapai minimum
-                  Himar Delivery. Menu signature dihitung ganda — tambah menu signature untuk lebih mudah mencapai minimum.
-                </p>
-              ) : (
-                <p className="mt-2.5 font-semibold">
-                  Syarat minimum Himar Delivery terpenuhi. Pesanan siap diantar!
+              <Progress value={deliveryProgress} done={deliveryShortage === 0} />
+              {deliveryShortage > 0 && (
+                <p className="mt-3 leading-6 text-husk">
+                  Kurang {formatRupiah(deliveryShortage)}. Signature Coffee dihitung 2×, jadi menambah satu Signature lebih cepat memenuhi minimum.
                 </p>
               )}
             </div>
           )}
 
           {isOutOfTown && (
-            <div className="mt-5 space-y-3">
+            <div className="mt-5 grid gap-3">
               {hasNonSignatureBlock && (
-                <div className="flex items-start gap-3 border border-[#b5451d] bg-[#fff8f3] p-4 text-xs leading-5 text-[#873012]">
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#b5451d]" aria-hidden="true" />
-                  <div>
-                    <p className="font-bold uppercase tracking-[0.06em]">Khusus Produk Signature Coffee</p>
-                    <p className="mt-1 text-[#594d44]">
-                      Order Luar Kota hanya bisa berisi kategori <strong>Signature Coffee</strong>. Hapus item berikut dari keranjang untuk melanjutkan:{' '}
-                      <strong className="text-[#1a110c]">
-                        {nonSignatureItems.map((i) => i.name).join(', ')}
-                      </strong>
-                      .
-                    </p>
-                  </div>
+                <div className="flex gap-3 rounded-[var(--radius-card)] border border-sand/40 p-4 text-sm leading-6" role="alert">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-sand" aria-hidden="true" />
+                  <p className="text-husk">
+                    Order luar kota hanya untuk Signature Coffee. Hapus dulu dari keranjang:{' '}
+                    <span className="text-foam">{nonSignatureItems.map((i) => i.name).join(', ')}</span>.
+                  </p>
                 </div>
               )}
-
-              <div className="border border-[#38533b]/30 bg-[#f2f6f2] p-4 text-xs leading-5 text-[#38533b]">
-                <div className="flex items-center justify-between font-bold uppercase tracking-[0.08em]">
-                  <span>Minimum Order Luar Kota</span>
-                  <span>
-                    {signatureQuantity} / {outOfTownMinQty} item ({outOfTownProgress}%)
+              <div className="rounded-[var(--radius-card)] bg-roast p-4 text-sm">
+                <div className="flex justify-between">
+                  <span className="font-semibold text-foam">Signature Coffee</span>
+                  <span className={outOfTownShortageQty > 0 ? 'tabular-nums text-husk' : 'text-facet'}>
+                    {signatureQuantity}/{outOfTownMinQty} item
                   </span>
                 </div>
-                <div className="mt-2 h-1.5 w-full overflow-hidden bg-[#d3c3ad]/60">
-                  <div
-                    className="h-full bg-[#38533b] transition-[width] duration-500 ease-[var(--ease-out-expo)]"
-                    style={{ width: `${outOfTownProgress}%` }}
-                  />
-                </div>
-                {outOfTownShortageQty > 0 ? (
-                  <p className="mt-2.5 text-[#594d44]">
-                    Minimum pesanan luar kota adalah <strong>{formatDozenQty(outOfTownMinQty)}</strong> menu Signature Coffee (total gabungan, boleh campur rasa). Kurang{' '}
-                    <strong className="text-[#b5451d]">{outOfTownShortageQty} item</strong> lagi.
-                  </p>
-                ) : (
-                  <p className="mt-2.5 font-semibold">
-                    Syarat minimum {formatDozenQty(outOfTownMinQty)} Signature Coffee terpenuhi!
-                  </p>
-                )}
+                <Progress value={outOfTownProgress} done={outOfTownShortageQty === 0} />
+                <p className="mt-3 leading-6 text-husk">
+                  {outOfTownShortageQty > 0
+                    ? `Kurang ${outOfTownShortageQty} item lagi untuk minimal ${formatDozenQty(outOfTownMinQty)}. Boleh campur rasa.`
+                    : `Minimal ${formatDozenQty(outOfTownMinQty)} terpenuhi.`}
+                </p>
               </div>
             </div>
           )}
 
           {snapError && (
-            <div className="mt-5 flex items-start gap-3 border border-[#b5532c]/45 bg-[#fff8f3] p-4 text-xs leading-5 text-[#6b625b]">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#b5532c]" aria-hidden="true" />
-              <p>{snapError}</p>
-            </div>
+            <p className="mt-5 flex gap-3 rounded-[var(--radius-card)] border border-sand/40 p-4 text-sm leading-6 text-husk" role="alert">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-sand" aria-hidden="true" />
+              {snapError}
+            </p>
           )}
 
-          <button
-            type="button"
-            onClick={handlePay}
-            disabled={
-              isSubmitting ||
-              (isDelivery && (!deliverySettings.delivery_enabled || deliveryShortage > 0)) ||
-              (isOutOfTown &&
-                (!deliverySettings.out_of_town_enabled ||
-                  hasNonSignatureBlock ||
-                  outOfTownShortageQty > 0))
-            }
-            className="btn-editorial-primary mt-6 inline-flex min-h-13 w-full items-center justify-center gap-2.5 bg-[#b5451d] px-6 text-xs font-bold uppercase tracking-[0.14em] text-[#fbf7f0] disabled:cursor-not-allowed disabled:bg-[#594d44] disabled:transform-none disabled:shadow-none"
-          >
-            <CreditCard className="h-4 w-4" aria-hidden="true" />
-            {isSubmitting ? 'Menyiapkan pembayaran…' : `Bayar ${formatRupiah(grandTotal)}`}
+          <button type="button" onClick={handlePay} disabled={payDisabled} className="btn-sand mt-6 hidden min-h-14 w-full text-base disabled:cursor-not-allowed disabled:opacity-40 lg:inline-flex">
+            {payLabel}
           </button>
-          <p className="mt-3 text-center text-[0.68rem] leading-5 text-[#594d44]">
-            Pembayaran aman via Midtrans (QRIS, e-wallet, VA, kartu). Status pesanan hanya dianggap lunas setelah konfirmasi dari Midtrans.
+          <p className="mt-3 text-center text-xs leading-5 text-husk">
+            Pembayaran lewat Midtrans: QRIS, e-wallet, virtual account, atau kartu.
           </p>
-        </section>
-        </Reveal>
+        </aside>
       </div>
+
+      {/* Bar bayar menempel di HP (menggantikan bottom bar) */}
+      <div
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-roast/[0.97] lg:hidden"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+      >
+        <div className="wrap flex h-[var(--mobile-bar-h)] items-center justify-between gap-4">
+          <div>
+            <p className="text-xs text-husk">Total bayar</p>
+            <p className="font-semibold tabular-nums text-sand">{formatRupiah(grandTotal)}</p>
+          </div>
+          <button type="button" onClick={handlePay} disabled={payDisabled} className="btn-sand min-h-12 flex-1 disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none sm:px-8">
+            {payLabel}
+          </button>
+        </div>
       </div>
     </div>
   );

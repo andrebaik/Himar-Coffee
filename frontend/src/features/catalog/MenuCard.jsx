@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react';
 import ImageWithFallback from '../../components/ImageWithFallback.jsx';
 import { formatRupiah } from '../../lib/format.js';
 import { getMenuImage } from '../../lib/media.js';
+import HimarEmblem from '../../components/fx/HimarEmblem.jsx';
 
 export default function MenuCard({ menu, onSelect, badge }) {
   const isAvailable = menu.is_available !== false;
@@ -13,14 +14,21 @@ export default function MenuCard({ menu, onSelect, badge }) {
   return (
     <article className={`group relative flex flex-col ${isAvailable ? '' : 'opacity-50'}`}>
       <div className="relative overflow-hidden rounded-[var(--radius-card)]">
-        <ImageWithFallback
-          tone="night"
-          src={getMenuImage(menu)}
-          alt=""
-          aspectRatio="aspect-[4/5]"
-          fallbackLabel={menu.name}
-          className="transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.04]"
-        />
+        {getMenuImage(menu) ? (
+          <ImageWithFallback
+            tone="night"
+            src={getMenuImage(menu)}
+            alt=""
+            aspectRatio="aspect-[4/5]"
+            fallbackLabel={menu.name}
+            className="transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.04]"
+          />
+        ) : (
+          // Belum ada foto: emblem samar, bukan ikon generik
+          <div className="flex aspect-[4/5] items-center justify-center bg-crema" aria-hidden="true">
+            <HimarEmblem title="" className="w-1/2 text-sand/[0.12] transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.06]" />
+          </div>
+        )}
         {label && (
           <span className="absolute left-3 top-3 rounded-full bg-roast/80 px-3 py-1 text-xs font-medium text-facet backdrop-blur-md">
             {label}

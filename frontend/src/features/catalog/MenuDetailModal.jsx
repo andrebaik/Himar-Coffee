@@ -1,20 +1,21 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { X, Plus, Minus, ShoppingBag } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ShoppingBag } from 'lucide-react';
 import ImageWithFallback from '../../components/ImageWithFallback.jsx';
-import { usePresence } from '../../components/Motion.jsx';
+import QuantityStepper from '../../components/QuantityStepper.jsx';
+import Sheet from '../../components/Sheet.jsx';
+import HimarEmblem from '../../components/fx/HimarEmblem.jsx';
 import { formatRupiah } from '../../lib/format.js';
 import { getMenuImage } from '../../lib/media.js';
 import { useCart } from '../cart/CartContext.jsx';
 
+const MAX_QTY = 200;
+
 export default function MenuDetailModal({ menu, onClose }) {
   const { addToCart } = useCart();
-  const dialogRef = useRef(null);
-  const closeButtonRef = useRef(null);
+  // Simpan menu terakhir supaya isi sheet tidak kosong saat animasi menutup.
   const [cachedMenu, setCachedMenu] = useState(menu);
   const [selectedVariant, setSelectedVariant] = useState(null);
   const [quantity, setQuantity] = useState(1);
-
-  const { shouldRender, isEntered } = usePresence(Boolean(menu), 340);
 
   useEffect(() => {
     if (menu) {
@@ -25,208 +26,125 @@ export default function MenuDetailModal({ menu, onClose }) {
     }
   }, [menu]);
 
-  useEffect(() => {
-    if (!menu) return undefined;
-
-    closeButtonRef.current?.focus();
-    document.body.classList.add('overlay-open');
-
-    const closeOnEscape = (event) => {
-      if (event.key === 'Escape') onClose();
-    };
-
-    document.addEventListener('keydown', closeOnEscape);
-    return () => {
-      document.removeEventListener('keydown', closeOnEscape);
-      document.body.classList.remove('overlay-open');
-    };
-  }, [menu, onClose]);
-
   const activeMenu = menu || cachedMenu;
-  if (!shouldRender || !activeMenu) return null;
+  if (!activeMenu) return null;
 
   const variants = Array.isArray(activeMenu.variants) ? activeMenu.variants : [];
-  const extraPrice = selectedVariant?.extra_price || 0;
-  const unitPrice = activeMenu.price + extraPrice;
+  const isSignature = activeMenu.category === 'Signature Coffee';
+  const unitPrice = activeMenu.price + (selectedVariant?.extra_price || 0);
   const totalPrice = unitPrice * quantity;
+  const image = getMenuImage(activeMenu);
 
-  const handleAddToCart = () => {
+  const handleAdd = () => {
     addToCart(activeMenu, selectedVariant, quantity);
     onClose();
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center p-0 md:items-center md:p-6"
-      role="presentation"
+    <Sheet
+      open={Boolean(menu)}
+      onOpenChange={(open) => !open && onClose()}
+      title={activeMenu.name}
+      hideTitle
+      desktopWidth="30rem"
+      footer={
+        <button type="button" onClick={handleAdd} className="btn-sand min-h-14 w-full justify-between px-6 text-base">
+          <span className="inline-flex items-center gap-2">
+            <ShoppingBag className="h-5 w-5" aria-hidden="true" />
+            Tambah ke keranjang
+          </span>
+          <span className="tabular-nums">{formatRupiah(totalPrice)}</span>
+        </button>
+      }
     >
-      <button
-        type="button"
-        className={`absolute inset-0 cursor-default bg-[#1a110c]/65 backdrop-blur-[3px] transition-opacity duration-300 ${
-          isEntered ? 'opacity-100' : 'opacity-0'
-        }`}
-        onClick={onClose}
-        aria-label="Tutup detail menu"
-      />
-
-      <div
-        ref={dialogRef}
-        className={`relative z-10 grid max-h-[94dvh] w-full overflow-y-auto border border-[#1a110c]/20 bg-[#fbf7f0] shadow-[0_24px_70px_rgba(26,17,12,0.28)] transition-all duration-350 ease-[var(--ease-out-expo)] md:max-w-4xl md:grid-cols-[0.95fr_1.05fr] ${
-          isEntered
-            ? 'translate-y-0 opacity-100 md:scale-100'
-            : 'translate-y-8 opacity-0 md:translate-y-5 md:scale-[0.96]'
-        }`}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="menu-detail-title"
-        tabIndex={-1}
-      >
-        <div className="image-frame min-h-[16rem] bg-[#e6dac6] md:min-h-full">
-          <ImageWithFallback
-            src={getMenuImage(activeMenu)}
-            alt={`Foto ${activeMenu.name}`}
-            aspectRatio="h-full w-full"
-            fallbackLabel="Foto menu belum tersedia"
-            className="h-full"
-          />
-          <button
-            ref={closeButtonRef}
-            type="button"
-            onClick={onClose}
-            className="absolute right-4 top-4 inline-flex min-h-11 min-w-11 items-center justify-center bg-[#1a110c] text-[#fbf7f0] transition-colors duration-200 hover:bg-[#b5451d]"
-            aria-label="Tutup detail menu"
-          >
-            <X className="h-5 w-5" aria-hidden="true" />
-          </button>
+      <div className="px-5 pb-6 lg:px-7">
+        <div className="overflow-hidden rounded-[var(--radius-card)]">
+          {image ? (
+            <ImageWithFallback
+              tone="night"
+              src={image}
+              alt={`Foto ${activeMenu.name}`}
+              aspectRatio="aspect-[4/3] lg:aspect-square"
+              fallbackLabel={activeMenu.name}
+            />
+          ) : (
+            <div className="relative aspect-[4/3] overflow-hidden bg-roast lg:aspect-square" aria-hidden="true">
+              <HimarEmblem title="" className="absolute left-1/2 top-[10%] w-[90%] -translate-x-1/2 text-sand/10" />
+            </div>
+          )}
         </div>
 
-        <div className="flex min-h-0 flex-col">
-          <div className="flex-1 space-y-8 overflow-y-auto p-6 md:p-10">
-            <div>
-              <p className="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-[#38533b]">
-                {activeMenu.category}
-              </p>
-              <div className="mt-3 flex items-start justify-between gap-5">
-                <h2
-                  id="menu-detail-title"
-                  className="max-w-md text-4xl font-medium leading-[0.95] text-[#1a110c] md:text-5xl"
+        <div className="mt-6 flex items-start justify-between gap-4">
+          <div>
+            <p className="text-sm text-husk">{activeMenu.category}</p>
+            <h2 className="headline mt-1 text-[2rem]">{activeMenu.name}</h2>
+          </div>
+          <p className="shrink-0 pt-6 text-lg tabular-nums text-sand">{formatRupiah(activeMenu.price)}</p>
+        </div>
+        {activeMenu.description && <p className="mt-3 leading-7 text-foam/75">{activeMenu.description}</p>}
+
+        {variants.length > 0 && (
+          <fieldset className="mt-8">
+            <legend className="mb-3 font-semibold text-foam">Varian</legend>
+            <div className="grid grid-cols-2 gap-2">
+              {variants.map((variant) => {
+                const active = selectedVariant?.name === variant.name;
+                return (
+                  <button
+                    key={variant.name}
+                    type="button"
+                    onClick={() => setSelectedVariant(variant)}
+                    aria-pressed={active}
+                    className={`flex min-h-12 items-center justify-between rounded-2xl border px-4 text-left transition-colors duration-200 ${
+                      active ? 'border-sand bg-sand text-roast' : 'border-line-strong text-foam hover:border-sand/60'
+                    }`}
+                  >
+                    <span className="font-medium">{variant.name}</span>
+                    {variant.extra_price > 0 && (
+                      <span className={`text-sm ${active ? 'text-roast/70' : 'text-husk'}`}>+{formatRupiah(variant.extra_price)}</span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+        )}
+
+        <div className="mt-8">
+          <p className="mb-3 font-semibold text-foam">Jumlah</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <QuantityStepper
+              value={quantity}
+              onDecrement={() => setQuantity((v) => Math.max(1, v - 1))}
+              onIncrement={() => setQuantity((v) => Math.min(MAX_QTY, v + 1))}
+              max={MAX_QTY}
+            />
+            {isSignature && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setQuantity((v) => Math.min(MAX_QTY, v + 12))}
+                  className="min-h-11 rounded-full border border-line-strong px-4 text-sm text-sand hover:border-sand"
                 >
-                  {activeMenu.name}
-                </h2>
-                <span className="pt-1 font-serif text-xl font-medium text-[#b5451d]">
-                  {formatRupiah(activeMenu.price)}
-                </span>
-              </div>
-              {activeMenu.description && (
-                <p className="mt-5 max-w-lg text-sm leading-7 text-[#594d44]">{activeMenu.description}</p>
-              )}
-            </div>
-
-            {variants.length > 0 && (
-              <fieldset>
-                <legend className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-[#1a110c]">
-                  Pilih varian
-                </legend>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  {variants.map((variant) => {
-                    const isSelected = selectedVariant?.name === variant.name;
-                    return (
-                      <button
-                        key={variant.name}
-                        type="button"
-                        onClick={() => setSelectedVariant(variant)}
-                        className={`flex min-h-12 items-center justify-between border px-4 text-left text-sm transition-all duration-200 active:scale-[0.98] ${
-                          isSelected
-                            ? 'border-[#b5451d] bg-[#e6dac6] font-semibold text-[#b5451d]'
-                            : 'border-[#d3c3ad] text-[#1a110c] hover:border-[#b5451d]'
-                        }`}
-                        aria-pressed={isSelected}
-                      >
-                        <span>{variant.name}</span>
-                        {variant.extra_price > 0 && (
-                          <span className="text-xs text-[#594d44]">+{formatRupiah(variant.extra_price)}</span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </fieldset>
+                  +1 lusin
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setQuantity(36)}
+                  className="min-h-11 rounded-full border border-facet/40 px-4 text-sm text-facet hover:border-facet"
+                >
+                  Jadikan 3 lusin
+                </button>
+              </>
             )}
-
-            <div>
-              <span className="mb-3 block text-xs font-bold uppercase tracking-[0.12em] text-[#1a110c]">
-                Jumlah
-              </span>
-              <div className="flex flex-wrap items-center gap-4">
-                <div className="flex min-h-12 items-center border border-[#1a110c]">
-                  <button
-                    type="button"
-                    onClick={() => setQuantity((value) => Math.max(1, value - 1))}
-                    className="inline-flex min-h-11 min-w-11 items-center justify-center text-[#1a110c] transition-colors duration-200 hover:bg-[#e6dac6]"
-                    aria-label="Kurangi jumlah"
-                  >
-                    <Minus className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                  <span className="min-w-10 text-center text-sm font-semibold" aria-live="polite">
-                    {quantity}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setQuantity((value) => Math.min(200, value + 1))}
-                    className="inline-flex min-h-11 min-w-11 items-center justify-center text-[#1a110c] transition-colors duration-200 hover:bg-[#e6dac6]"
-                    aria-label="Tambah jumlah"
-                  >
-                    <Plus className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
-                {activeMenu.category === 'Signature Coffee' && (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setQuantity((value) => Math.min(200, value + 12))}
-                      className="min-h-10 border border-[#38533b] px-3 text-[0.68rem] font-bold uppercase tracking-[0.08em] text-[#38533b] transition hover:bg-[#38533b] hover:text-[#fbf7f0]"
-                    >
-                      +1 Lusin (12)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setQuantity(36)}
-                      className="min-h-10 border border-[#b5451d] px-3 text-[0.68rem] font-bold uppercase tracking-[0.08em] text-[#b5451d] transition hover:bg-[#b5451d] hover:text-[#fbf7f0]"
-                    >
-                      Set 3 Lusin (36)
-                    </button>
-                  </div>
-                )}
-                <p className="text-sm text-[#594d44]">
-                  Total sementara <strong className="text-[#1a110c]">{formatRupiah(totalPrice)}</strong>
-                </p>
-              </div>
-              {activeMenu.category === 'Signature Coffee' && (
-                <p className="mt-2.5 text-xs leading-5 text-[#594d44]">
-                  Menu Signature Coffee mendukung <strong>Order Luar Kota</strong> (minimal gabungan 3 lusin / 36 item).
-                </p>
-              )}
-            </div>
           </div>
-
-          <div className="flex flex-col gap-4 border-t border-[#d3c3ad] bg-[#f3ece0] p-5 sm:flex-row sm:items-center sm:justify-between md:p-7">
-            <div>
-              <p className="text-[0.65rem] font-bold uppercase tracking-[0.16em] text-[#594d44]">
-                Total pesanan
-              </p>
-              <p className="mt-1 font-serif text-2xl font-medium text-[#b5451d]">{formatRupiah(totalPrice)}</p>
-            </div>
-            <button
-              type="button"
-              onClick={handleAddToCart}
-              className="btn-editorial-primary inline-flex min-h-12 items-center justify-center gap-2.5 bg-[#b5451d] px-6 text-xs font-bold uppercase tracking-[0.14em] text-[#fbf7f0]"
-            >
-              <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-              Tambah ke pesanan
-            </button>
-          </div>
+          {isSignature && (
+            <p className="mt-3 text-sm leading-6 text-husk">
+              Signature Coffee bisa dipesan untuk luar kota, minimal 3 lusin (36 item) gabungan semua rasa.
+            </p>
+          )}
         </div>
       </div>
-    </div>
+    </Sheet>
   );
 }

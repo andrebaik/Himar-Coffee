@@ -1,9 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { CheckCircle2, XCircle, Clock, MapPin, Store, RefreshCw, ReceiptText, Coffee, Truck, PackageCheck, Globe } from 'lucide-react';
+import { Check, Copy, MapPin, RefreshCw } from 'lucide-react';
 import { getOrderStatus } from '../api/orders.js';
 import { formatRupiah } from '../lib/format.js';
-import { Reveal } from '../components/Motion.jsx';
 import toast from 'react-hot-toast';
 
 const POLL_INTERVAL_MS = 3000;
@@ -12,63 +11,53 @@ const FULFILLMENT_POLL_MS = 6000;
 const getFulfillmentSteps = (fulfillmentType) =>
   fulfillmentType === 'out_of_town'
     ? [
-        { key: 'waiting', label: 'Antrean dapur', desc: 'Pesanan masuk ke barista', icon: ReceiptText },
-        { key: 'preparing', label: 'Disiapkan', desc: 'Signature Coffee sedang dikemas', icon: Coffee },
-        { key: 'delivering', label: 'Dikirim (Luar Kota)', desc: 'Paket menuju kota tujuan', icon: Globe },
-        { key: 'completed', label: 'Selesai', desc: 'Pesanan telah diterima', icon: PackageCheck },
+        { key: 'waiting', label: 'Antrean dapur', desc: 'Pesanan masuk ke barista' },
+        { key: 'preparing', label: 'Disiapkan', desc: 'Signature Coffee sedang dikemas' },
+        { key: 'delivering', label: 'Dikirim (Luar Kota)', desc: 'Paket menuju kota tujuan' },
+        { key: 'completed', label: 'Selesai', desc: 'Pesanan telah diterima' },
       ]
     : fulfillmentType === 'delivery'
       ? [
-          { key: 'waiting', label: 'Antrean dapur', desc: 'Pesanan masuk ke barista', icon: ReceiptText },
-          { key: 'preparing', label: 'Disiapkan', desc: 'Minuman & menu sedang diracik', icon: Coffee },
-          { key: 'delivering', label: 'Diantar', desc: 'Kurir menuju titik lokasimu', icon: Truck },
-          { key: 'completed', label: 'Selesai', desc: 'Pesanan telah tiba', icon: PackageCheck },
+          { key: 'waiting', label: 'Antrean dapur', desc: 'Pesanan masuk ke barista' },
+          { key: 'preparing', label: 'Disiapkan', desc: 'Minuman & menu sedang diracik' },
+          { key: 'delivering', label: 'Diantar', desc: 'Kurir menuju titik lokasimu' },
+          { key: 'completed', label: 'Selesai', desc: 'Pesanan telah tiba' },
         ]
       : [
-          { key: 'waiting', label: 'Antrean dapur', desc: 'Pesanan masuk ke barista', icon: ReceiptText },
-          { key: 'preparing', label: 'Disiapkan', desc: 'Minuman & menu sedang diracik', icon: Coffee },
-          { key: 'ready', label: 'Siap diambil', desc: 'Ambil pesanan di meja bar', icon: Store },
-          { key: 'completed', label: 'Selesai', desc: 'Pesanan telah diterima', icon: PackageCheck },
+          { key: 'waiting', label: 'Antrean dapur', desc: 'Pesanan masuk ke barista' },
+          { key: 'preparing', label: 'Disiapkan', desc: 'Minuman & menu sedang diracik' },
+          { key: 'ready', label: 'Siap diambil', desc: 'Ambil pesanan di meja bar' },
+          { key: 'completed', label: 'Selesai', desc: 'Pesanan telah diterima' },
         ];
 
 const FULFILLMENT_HEADLINES = {
-  waiting: 'Pesananmu sudah masuk antrean dan segera disiapkan barista.',
-  preparing: 'Barista sedang meracik pesananmu dengan hangat!',
-  ready: 'Pesananmu sudah siap diambil di meja bar Himar Coffee!',
-  delivering: 'Pesananmu sedang dalam perjalanan lewat Himar Delivery!',
-  completed: 'Pesanan selesai. Selamat menikmati sajian Himar Coffee!',
+  waiting: 'Pesananmu sudah masuk antrean barista.',
+  preparing: 'Barista sedang menyiapkan pesananmu.',
+  ready: 'Pesananmu siap. Ambil di meja bar, sebutkan namamu.',
+  delivering: 'Pesananmu sedang dalam perjalanan.',
+  completed: 'Pesanan selesai. Selamat menikmati.',
 };
 
 const STATUS_META = {
   pending: {
-    label: 'Menunggu Pembayaran',
-    tone: 'border-[#d9a441]/50 bg-[#fdf6e7] text-[#8a6414]',
-    icon: Clock,
-    description: 'Selesaikan pembayaran lewat popup Midtrans. Halaman ini diperbarui otomatis setelah pembayaran diterima.',
+    label: 'Menunggu pembayaran',
+    description: 'Selesaikan pembayaran di jendela Midtrans. Halaman ini berubah otomatis begitu pembayaran masuk.',
   },
   paid: {
-    label: 'Pembayaran Diterima',
-    tone: 'border-[#6f8f72]/50 bg-[#f2f6f2] text-[#3f5c42]',
-    icon: CheckCircle2,
-    description: 'Terima kasih! Pesananmu sedang disiapkan barista. Kami akan menghubungi nomor HP-mu bila ada kendala.',
+    label: 'Pembayaran diterima',
+    description: 'Terima kasih. Kami hubungi nomor WhatsApp-mu kalau ada kendala.',
   },
   failed: {
-    label: 'Pembayaran Gagal',
-    tone: 'border-[#b5532c]/50 bg-[#fff8f3] text-[#8c3f25]',
-    icon: XCircle,
-    description: 'Pembayaran tidak berhasil atau dibatalkan. Silakan pesan ulang dari halaman menu.',
+    label: 'Pembayaran gagal',
+    description: 'Pembayaran tidak berhasil. Pesan ulang dari halaman menu.',
   },
   expired: {
-    label: 'Pesanan Kedaluwarsa',
-    tone: 'border-[#b5532c]/50 bg-[#fff8f3] text-[#8c3f25]',
-    icon: XCircle,
-    description: 'Waktu pembayaran habis. Silakan pesan ulang dari halaman menu.',
+    label: 'Waktu bayar habis',
+    description: 'Pesanan tidak dibayar tepat waktu. Pesan ulang dari halaman menu.',
   },
   cancelled: {
-    label: 'Pesanan Dibatalkan',
-    tone: 'border-[#b5532c]/50 bg-[#fff8f3] text-[#8c3f25]',
-    icon: XCircle,
-    description: 'Pesanan dibatalkan. Silakan pesan ulang dari halaman menu.',
+    label: 'Pesanan dibatalkan',
+    description: 'Pesanan ini dibatalkan. Pesan ulang dari halaman menu.',
   },
 };
 
@@ -82,7 +71,7 @@ export default function OrderStatus() {
   const pollRef = useRef(null);
 
   useEffect(() => {
-    document.title = 'Status Pesanan — Himar Coffee Garut';
+    document.title = 'Status pesanan | Himar Coffee Garut';
   }, []);
 
   useEffect(() => {
@@ -108,7 +97,7 @@ export default function OrderStatus() {
         scheduleNext(data);
       } catch (err) {
         if (!active) return;
-        setError(err?.response?.data?.error?.message || 'Pesanan tidak ditemukan');
+        setError(err?.response?.data?.error?.message || 'Kode pesanan tidak dikenali.');
         clearTimeout(pollRef.current);
       } finally {
         if (active) setIsLoading(false);
@@ -125,246 +114,189 @@ export default function OrderStatus() {
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-3xl px-5 py-20" aria-busy="true">
-        <div className="mx-auto h-40 max-w-md animate-pulse bg-[#eee5d8]" />
-        <div className="mx-auto mt-6 h-6 w-56 animate-pulse bg-[#eee5d8]" />
-        <div className="mx-auto mt-3 h-4 w-72 animate-pulse bg-[#eee5d8]" />
+      <div className="wrap max-w-3xl py-16" aria-busy="true">
+        <div className="skeleton-night h-12 w-2/3 rounded-full" />
+        <div className="skeleton-night mt-4 h-5 w-1/2 rounded-full" />
+        <div className="skeleton-night mt-10 h-64 rounded-[var(--radius-sheet)]" />
       </div>
     );
   }
 
   if (error || !order) {
     return (
-      <div className="mx-auto max-w-3xl px-5 py-20 text-center">
-        <XCircle className="mx-auto mb-4 h-10 w-10 text-[#b5532c]" aria-hidden="true" />
-        <h1 className="font-serif text-4xl text-[#281a13]">Pesanan tidak ditemukan</h1>
-        <p className="mx-auto mt-4 max-w-md text-sm leading-7 text-[#6b625b]">
-          {error || 'Kode pesanan tidak dikenali. Periksa kembali tautanmu.'}
-        </p>
-        <button
-          type="button"
-          onClick={() => navigate('/menu')}
-          className="mt-8 inline-flex min-h-12 items-center justify-center bg-[#b5532c] px-6 text-xs font-bold uppercase tracking-[0.1em] text-white transition hover:bg-[#8c3f25]"
-        >
-          Kembali ke Menu
+      <div className="wrap max-w-xl py-24 text-center">
+        <h1 className="headline text-4xl">Pesanan tidak ditemukan</h1>
+        <p className="mt-4 text-husk">Periksa lagi tautan atau kode pesananmu. Kalau masih bermasalah, hubungi barista lewat WhatsApp.</p>
+        <button type="button" onClick={() => navigate('/menu')} className="btn-sand mt-8">
+          Kembali ke menu
         </button>
       </div>
     );
   }
 
   const meta = STATUS_META[order.status] || STATUS_META.pending;
-  const StatusIcon = meta.icon;
   const isPaid = order.status === 'paid';
+  const isPending = order.status === 'pending';
+  const isFailed = !isPaid && !isPending;
   const fulfillmentStatus = order.fulfillment_status || 'waiting';
   const steps = getFulfillmentSteps(order.fulfillment_type);
-  const activeStepIdx = Math.max(
-    0,
-    steps.findIndex((s) => s.key === fulfillmentStatus)
-  );
-  const statusHeadline = isPaid
-    ? FULFILLMENT_HEADLINES[fulfillmentStatus] || meta.description
-    : meta.description;
+  const activeStepIdx = Math.max(0, steps.findIndex((st) => st.key === fulfillmentStatus));
+  const statusHeadline = isPaid ? FULFILLMENT_HEADLINES[fulfillmentStatus] || meta.description : meta.description;
+  const isShipping = order.fulfillment_type === 'delivery' || order.fulfillment_type === 'out_of_town';
+
+  const copyCode = () => {
+    navigator.clipboard?.writeText(order.order_code);
+    toast.success(`Kode ${order.order_code} disalin`);
+  };
 
   return (
-    <div className="bg-[#f3ece0]">
-      <section className="bg-[#1a110c] text-[#fbf7f0]">
-        <div className="editorial-container max-w-4xl py-10 md:py-14">
-          <p className="editorial-kicker text-[#e08b65]">
-            <span className="h-px w-7 bg-[#e08b65]" aria-hidden="true" />
-            Pelacakan Pesanan · {order.order_code}
+    <div className="wrap max-w-4xl pb-[var(--section-space)] pt-8 md:pt-14">
+      <div role="status" aria-live="polite">
+        <button
+          type="button"
+          onClick={copyCode}
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong px-4 text-sm tabular-nums text-husk hover:text-sand"
+          aria-label={`Salin kode pesanan ${order.order_code}`}
+        >
+          {order.order_code}
+          <Copy className="h-4 w-4" aria-hidden="true" />
+        </button>
+        <h1 className={`display mt-5 text-[clamp(2.4rem,6.5vw,4.5rem)] ${isFailed ? 'text-husk' : ''}`}>{meta.label}</h1>
+        <p className="prose-night mt-4 text-lg">{statusHeadline}</p>
+        {isPending && (
+          <p className="mt-4 inline-flex items-center gap-2 text-sm text-husk">
+            <RefreshCw className="h-4 w-4 animate-spin" aria-hidden="true" />
+            Mengecek pembayaran otomatis
           </p>
-          <h1 className="mt-4 font-serif text-4xl font-medium leading-[0.96] tracking-[-0.04em] text-[#fbf7f0] md:text-5xl">
-            {meta.label}
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-[#f3ece0]/74">{statusHeadline}</p>
-          {order.status === 'pending' && (
-            <p className="mt-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#e08b65]">
-              <RefreshCw className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-              Memeriksa status pembayaran otomatis…
-            </p>
-          )}
-        </div>
-      </section>
-
-      <div className="mx-auto max-w-4xl px-5 py-10 md:py-14">
-      <Reveal variant="up">
-      <div className={`border p-5 md:p-6 ${meta.tone}`} role="status" aria-live="polite">
-        <div className="flex items-center gap-3.5">
-          <StatusIcon className="h-6 w-6 shrink-0" aria-hidden="true" />
-          <p className="text-xs font-bold uppercase tracking-[0.14em]">
-            Kode Pesanan: {order.order_code} · Status: {meta.label}
-          </p>
-        </div>
+        )}
       </div>
-      </Reveal>
 
       {isPaid && (
-        <Reveal variant="up" delay={90}>
-        <section
-          aria-label="Progres pemenuhan pesanan"
-          className="mt-6 border border-[#ded2c1] bg-[#fffdf8] p-6 md:p-8"
-        >
+        <section aria-labelledby="progress-title" className="mt-10 rounded-[var(--radius-sheet)] bg-crema p-5 md:p-8">
           <div className="flex items-center justify-between gap-3">
-            <p className="text-[0.68rem] font-bold uppercase tracking-[0.14em] text-[#4f6d52]">
-              Progres Pesanan
-            </p>
+            <h2 id="progress-title" className="headline text-xl">Progres pesanan</h2>
             {fulfillmentStatus !== 'completed' && (
-              <span className="inline-flex items-center gap-1.5 text-xs text-[#6b625b]">
-                <RefreshCw className="h-3 w-3 animate-spin text-[#b5532c]" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 text-sm text-husk">
+                <RefreshCw className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
                 Diperbarui otomatis
               </span>
             )}
           </div>
 
-          <ol className="mt-5 grid gap-3 sm:grid-cols-4">
+          {/* Urutan nyata, jadi garis waktu bernomor memang tepat di sini */}
+          <ol className="mt-6 grid gap-0 sm:grid-cols-4 sm:gap-4">
             {steps.map((step, idx) => {
-              const StepIcon = step.icon;
-              const isDone = idx < activeStepIdx || fulfillmentStatus === 'completed';
-              const isCurrent = idx === activeStepIdx && fulfillmentStatus !== 'completed';
+              const done = idx < activeStepIdx || fulfillmentStatus === 'completed';
+              const current = idx === activeStepIdx && fulfillmentStatus !== 'completed';
               return (
-                <li
-                  key={step.key}
-                  className={`border p-4 transition-all duration-500 ease-[var(--ease-out-expo)] ${
-                    isCurrent
-                      ? 'border-[#b5532c] bg-[#fff8f3] shadow-xs'
-                      : isDone
-                        ? 'border-[#6f8f72]/60 bg-[#f2f6f2]'
-                        : 'border-[#ded2c1] bg-transparent opacity-60'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <StepIcon
-                      className={`h-4 w-4 ${
-                        isCurrent
-                          ? 'text-[#b5532c]'
-                          : isDone
-                            ? 'text-[#4f6d52]'
-                            : 'text-[#6b625b]'
-                      }`}
+                <li key={step.key} className="relative flex gap-4 pb-6 last:pb-0 sm:flex-col sm:gap-3 sm:pb-0">
+                  {idx < steps.length - 1 && (
+                    <span
                       aria-hidden="true"
+                      className={`absolute left-[0.9375rem] top-9 h-[calc(100%-2.25rem)] w-px sm:left-9 sm:top-[0.9375rem] sm:h-px sm:w-[calc(100%-1.25rem)] ${done ? 'bg-facet/60' : 'bg-line-strong'}`}
                     />
-                    <span className="text-[0.62rem] font-bold uppercase tracking-[0.12em] text-[#6b625b]">
-                      0{idx + 1}
-                    </span>
+                  )}
+                  <span
+                    className={`relative flex h-[1.875rem] w-[1.875rem] shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
+                      done ? 'bg-facet text-roast' : current ? 'bg-sand text-roast ring-4 ring-sand/20' : 'border border-line-strong text-husk'
+                    }`}
+                    aria-hidden="true"
+                  >
+                    {done ? <Check className="h-4 w-4" /> : idx + 1}
+                  </span>
+                  <div>
+                    <p className={`font-semibold ${current || done ? 'text-foam' : 'text-husk'}`}>
+                      {step.label}
+                      {current && <span className="sr-only"> (sekarang)</span>}
+                    </p>
+                    <p className="mt-0.5 text-sm leading-6 text-husk">{step.desc}</p>
                   </div>
-                  <p className="mt-3 text-xs font-bold uppercase tracking-[0.08em] text-[#281a13]">
-                    {step.label}
-                  </p>
-                  <p className="mt-1 text-xs leading-5 text-[#6b625b]">{step.desc}</p>
                 </li>
               );
             })}
           </ol>
         </section>
-        </Reveal>
       )}
 
-      <Reveal variant="up" delay={160}>
-      <section aria-label="Detail pesanan" className="mt-8 border border-[#ded2c1] bg-[#fffdf8] p-6 md:p-8">
-        <h2 className="flex items-center gap-2 font-serif text-2xl text-[#281a13]">
-          <ReceiptText className="h-5 w-5 text-[#b5532c]" aria-hidden="true" />
-          Detail Pesanan
-        </h2>
-
-        <div className="mt-5 divide-y divide-[#ded2c1] border-y border-[#ded2c1]">
+      <section aria-labelledby="detail-title" className="mt-8 rounded-[var(--radius-sheet)] border border-line p-5 md:p-8">
+        <h2 id="detail-title" className="headline text-xl">Detail pesanan</h2>
+        <ul className="mt-4 divide-y divide-line">
           {order.items.map((item, idx) => (
-            <div key={idx} className="flex items-start justify-between gap-4 py-3">
+            <li key={idx} className="flex items-start justify-between gap-4 py-3">
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-[#281a13]">
+                <p className="font-medium text-foam">
                   {item.name}
-                  {item.variant ? ` (${item.variant})` : ''}
+                  {item.variant ? `, ${item.variant}` : ''}
                 </p>
-                <p className="mt-0.5 text-xs text-[#6b625b]">
+                <p className="text-sm tabular-nums text-husk">
                   {formatRupiah(item.unit_price)} × {item.quantity}
                 </p>
               </div>
-              <p className="text-sm font-semibold text-[#b5532c]">
-                {formatRupiah(item.unit_price * item.quantity)}
-              </p>
-            </div>
+              <p className="tabular-nums text-sand">{formatRupiah(item.unit_price * item.quantity)}</p>
+            </li>
           ))}
-        </div>
+        </ul>
 
-        <dl className="mt-5 space-y-2 text-sm">
+        <dl className="mt-3 grid gap-2 border-t border-line pt-4">
           <div className="flex justify-between">
-            <dt className="text-[#6b625b]">Subtotal</dt>
-            <dd className="font-semibold text-[#281a13]">{formatRupiah(order.subtotal)}</dd>
+            <dt className="text-husk">Subtotal</dt>
+            <dd className="tabular-nums">{formatRupiah(order.subtotal)}</dd>
           </div>
           <div className="flex justify-between">
-            <dt className="text-[#6b625b]">Ongkir</dt>
-            <dd className="font-semibold text-[#281a13]">
-              {order.delivery_fee > 0 ? formatRupiah(order.delivery_fee) : 'Gratis'}
-            </dd>
+            <dt className="text-husk">Ongkir</dt>
+            <dd className="tabular-nums">{order.delivery_fee > 0 ? formatRupiah(order.delivery_fee) : 'Gratis'}</dd>
           </div>
-          <div className="flex justify-between border-t border-[#ded2c1] pt-3">
-            <dt className="font-bold text-[#281a13]">Total</dt>
-            <dd className="font-serif text-2xl text-[#b5532c]">{formatRupiah(order.total)}</dd>
+          <div className="mt-1 flex items-baseline justify-between border-t border-line pt-3">
+            <dt className="font-semibold">Total</dt>
+            <dd className="headline text-2xl tabular-nums">{formatRupiah(order.total)}</dd>
           </div>
         </dl>
 
-        <div className="mt-6 grid gap-3 border-t border-[#ded2c1] pt-5 text-sm text-[#6b625b] sm:grid-cols-2">
-          <p className="flex items-center gap-2">
-            {order.fulfillment_type === 'out_of_town' ? (
-              <>
-                <Globe className="h-4 w-4 shrink-0 text-[#4f6d52]" aria-hidden="true" />
-                <span>Order Luar Kota — {order.delivery_address}</span>
-              </>
-            ) : order.fulfillment_type === 'delivery' ? (
-              <>
-                <MapPin className="h-4 w-4 shrink-0 text-[#4f6d52]" aria-hidden="true" />
-                <span>Himar Delivery — {order.delivery_address}</span>
-              </>
-            ) : (
-              <>
-                <Store className="h-4 w-4 shrink-0 text-[#4f6d52]" aria-hidden="true" />
-                <span>Ambil di kedai (Tarogong Kidul, Garut)</span>
-              </>
-            )}
-          </p>
-          {(order.fulfillment_type === 'delivery' || order.fulfillment_type === 'out_of_town') &&
-            order.delivery_map_url && (
-            <p className="sm:col-span-2">
-              Titik lokasi:{' '}
-              <a
-                href={order.delivery_map_url}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 font-bold text-[#b5532c] underline"
-              >
-                <MapPin className="h-4 w-4" aria-hidden="true" />
-                Buka di Google Maps
-              </a>
-            </p>
+        <dl className="mt-6 grid gap-4 border-t border-line pt-5 text-sm sm:grid-cols-2">
+          <div>
+            <dt className="text-husk">Cara terima</dt>
+            <dd className="mt-1 text-foam">
+              {order.fulfillment_type === 'out_of_town'
+                ? 'Order luar kota'
+                : order.fulfillment_type === 'delivery'
+                  ? 'Himar Delivery'
+                  : 'Ambil di kedai, Jl. Patriot No. 12'}
+            </dd>
+          </div>
+          {isShipping && order.delivery_address && (
+            <div>
+              <dt className="text-husk">Alamat</dt>
+              <dd className="mt-1 text-foam">{order.delivery_address}</dd>
+              {order.delivery_map_url && (
+                <a href={order.delivery_map_url} target="_blank" rel="noreferrer" className="link-night text-sm">
+                  <MapPin className="mr-1 h-4 w-4" aria-hidden="true" />
+                  Buka di Google Maps
+                </a>
+              )}
+            </div>
           )}
           {order.midtrans_payment_type && (
-            <p>
-              Metode bayar: <strong className="text-[#281a13]">{order.midtrans_payment_type}</strong>
-            </p>
+            <div>
+              <dt className="text-husk">Metode bayar</dt>
+              <dd className="mt-1 text-foam">{order.midtrans_payment_type}</dd>
+            </div>
           )}
-          {order.note && <p className="sm:col-span-2">Catatan: {order.note}</p>}
-        </div>
+          {order.note && (
+            <div className="sm:col-span-2">
+              <dt className="text-husk">Catatan</dt>
+              <dd className="mt-1 text-foam">{order.note}</dd>
+            </div>
+          )}
+        </dl>
       </section>
-      </Reveal>
 
-      <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-        <button
-          type="button"
-          onClick={() => {
-            navigator.clipboard?.writeText(order.order_code);
-            toast.success(`Kode ${order.order_code} disalin`);
-          }}
-          className="inline-flex min-h-12 items-center justify-center bg-[#6f8f72] px-6 text-xs font-bold uppercase tracking-[0.1em] text-white transition hover:bg-[#5a745d]"
-        >
-          Salin Kode Pesanan
+      <div className="mt-8 flex flex-wrap gap-3">
+        <button type="button" onClick={() => navigate('/menu')} className="btn-sand">
+          Pesan lagi
         </button>
-        <button
-          type="button"
-          onClick={() => navigate('/menu')}
-          className="inline-flex min-h-12 items-center justify-center border border-[#1a110c] px-6 text-xs font-bold uppercase tracking-[0.12em] text-[#1a110c] transition hover:bg-[#1a110c] hover:text-[#fbf7f0]"
-        >
-          Pesan Lagi
+        <button type="button" onClick={copyCode} className="btn-ghost">
+          Salin kode pesanan
         </button>
-      </div>
       </div>
     </div>
   );
