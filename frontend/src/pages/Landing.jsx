@@ -6,11 +6,11 @@ import client from '../api/client.js';
 import { getDeliverySettings } from '../api/orders.js';
 import HimarWordmark from '../components/fx/HimarWordmark.jsx';
 import HimarEmblem from '../components/fx/HimarEmblem.jsx';
-import ImageWithFallback from '../components/ImageWithFallback.jsx';
 import SocialLinks from '../components/SocialLinks.jsx';
 import WaveDivider from '../components/WaveDivider.jsx';
 import HoursList from '../components/HoursList.jsx';
 import { getMenuImage } from '../lib/media.js';
+import { formatRupiah } from '../lib/format.js';
 import { PROFILE } from '../content/profile.js';
 import { STORE, MAPS_URL, MAPS_EMBED_URL, WHATSAPP_URL } from '../lib/store.js';
 
@@ -154,37 +154,40 @@ export default function Landing() {
               </>
             )}
           </p>
+
+          {/* Racikan dari bar: foto produk dilebur ke warna pasir, tanpa kartu */}
+          {photos.length > 0 && (
+            <ul className="mt-14 grid grid-cols-2 gap-x-5 gap-y-10 md:mt-20 md:grid-cols-4 md:gap-x-8">
+              {photos.map((menu, i) => (
+                <li key={menu.id} className={i % 2 === 1 ? 'md:pt-16' : ''}>
+                  <Link to="/menu" className="group block rounded-[var(--radius-card)] text-roast focus-visible:outline-offset-4">
+                    <div className="overflow-hidden">
+                      <img
+                        src={getMenuImage(menu)}
+                        alt=""
+                        loading="lazy"
+                        className="aspect-square w-full object-cover mix-blend-multiply transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
+                      />
+                    </div>
+                    <div className="mt-4 border-t border-roast/20 pt-3">
+                      <p className="text-sm text-roast/60">{menu.category}</p>
+                      <h3 className="headline mt-1 text-lg leading-snug [color:inherit] md:text-xl">{menu.name}</h3>
+                      <p className="mt-1 text-roast/75">{formatRupiah(menu.price)}</p>
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          {photos.length > 0 && (
+            <Link to="/menu" className="mt-12 inline-flex min-h-12 items-center rounded-full border border-roast/30 px-6 font-semibold text-roast transition-colors hover:bg-roast hover:text-sand">
+              Lihat semua {menus.length} menu
+            </Link>
+          )}
         </div>
       </section>
 
       <WaveDivider from="sand" to="roast" shape="pour" flip />
-
-      {/* Ruang: foto kedai menyusul, sementara foto produk */}
-      <Section title="Ruang dan racikan" className="pt-[var(--section-space)]">
-        <div className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-4 md:grid-rows-2 md:gap-4">
-          <figure className="col-span-2 row-span-2 flex aspect-[16/9] flex-col items-center justify-center gap-4 rounded-[var(--radius-sheet)] border border-dashed border-line-strong bg-crema md:aspect-auto">
-            <HimarEmblem title="" className="w-28 text-sand/20" />
-            <figcaption className="text-husk">Foto kedai menyusul</figcaption>
-          </figure>
-          {Array.from({ length: 4 }).map((_, i) => {
-            const menu = photos[i];
-            return (
-              <figure key={menu?.id ?? `slot-${i}`} className="relative">
-                <ImageWithFallback
-                  tone="night"
-                  src={getMenuImage(menu)}
-                  alt={menu ? menu.name : ''}
-                  aspectRatio="aspect-square"
-                  rounded="rounded-[var(--radius-card)]"
-                  fallbackLabel="Foto menyusul"
-                  className="overflow-hidden rounded-[var(--radius-card)] object-cover"
-                />
-                {menu && <figcaption className="mt-2 text-sm text-husk">{menu.name}</figcaption>}
-              </figure>
-            );
-          })}
-        </div>
-      </Section>
 
       {/* Layanan */}
       <Section title="Cara menikmati Himar">
