@@ -128,7 +128,7 @@ export default function Menu() {
       </PageHeader>
 
       {/* Chip kategori menempel di bawah navbar */}
-      <div className="sticky top-16 z-30 border-b border-line bg-roast/[0.97] lg:top-[4.5rem]">
+      <div className="sticky top-[var(--nav-offset)] z-30 border-b border-line bg-roast/[0.97] transition-[top] duration-[450ms] ease-[var(--ease-out-quart)]">
         <div className="wrap py-2">
           <CategoryFilter categories={categories} selected={selectedCategory} onSelect={handleCategorySelect} />
         </div>

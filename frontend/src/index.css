@@ -60,6 +60,8 @@
   --mobile-bar-h: 4.5rem;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-out-quart: cubic-bezier(0.22, 1, 0.36, 1);
+  --nav-h: 4rem;
+  --nav-offset: var(--nav-h);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -648,4 +650,15 @@ p {
   background: linear-gradient(90deg, #33231a 0%, #3f2c21 50%, #33231a 100%);
   background-size: 200% 100%;
   animation: himar-shimmer 1.8s ease-in-out infinite;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --nav-h: 4.5rem;
+  }
+}
+
+/* Navbar sembunyi saat scroll turun: elemen sticky di bawahnya ikut naik */
+html[data-nav-hidden] {
+  --nav-offset: 0px;
 }
