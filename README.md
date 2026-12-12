@@ -221,10 +221,7 @@ web-himar/
 | `GROQ_API_KEY` | API Key dari Groq Cloud | `gsk_...` |
 | `INTERNAL_API_KEY` | Kunci internal sinkronisasi | `ganti_dengan_kunci_acak` |
 | `BACKEND_URL` | URL backend untuk fetch katalog | `http://localhost:4000` |
-| `LLM_PROVIDER` | Penyedia LLM: `groq` atau `ollama` | `groq` |
 | `GROQ_MODEL` | Model Groq | `openai/gpt-oss-120b` |
-| `OLLAMA_MODEL` | Model Ollama (bila `LLM_PROVIDER=ollama`) | `qwen2.5:1.5b` |
-| `OLLAMA_HOST` | Alamat server Ollama | `http://localhost:11434` |
 | `LLM_TIMEOUT_S` | Batas waktu panggilan LLM (detik) | `12` |
 | `BATAS_JARAK` | Jarak cosine maksimum retrieval RAG | `0.60` |
 

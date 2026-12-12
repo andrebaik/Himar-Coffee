@@ -32,7 +32,6 @@ async def test_429_fallback(monkeypatch):
     async def boom(messages):
         raise RateLimit("429")
 
-    monkeypatch.setattr(config, "LLM_PROVIDER", "groq")
     monkeypatch.setattr(llm, "_call_groq", boom)
     out = await llm.generate("q", ["[A] teks A"], "tanya_menu")
     assert out.startswith("Maaf kak, asisten AI sedang sibuk") and "teks A" in out
@@ -42,32 +41,20 @@ async def test_timeout(monkeypatch):
     async def sleeper(messages):
         await asyncio.sleep(30)
 
-    monkeypatch.setattr(config, "LLM_PROVIDER", "groq")
     monkeypatch.setattr(llm, "_call_groq", sleeper)
     monkeypatch.setattr(config, "LLM_TIMEOUT_S", 0.1)
     assert "sedang sibuk" in await llm.generate("q", ["[A] x"], "tanya_menu")
-
-
-async def test_ollama_dipilih(monkeypatch):
-    async def ret(messages):
-        return "jawab"
-
-    monkeypatch.setattr(config, "LLM_PROVIDER", "ollama")
-    monkeypatch.setattr(llm, "_call_ollama", ret)
-    assert await llm.generate("q", ["x"], "tanya_menu") == "jawab"
 
 
 async def test_jawaban_kosong_fallback(monkeypatch):
     async def ret(messages):
         return "   "
 
-    monkeypatch.setattr(config, "LLM_PROVIDER", "groq")
     monkeypatch.setattr(llm, "_call_groq", ret)
     assert "sedang sibuk" in await llm.generate("q", ["[A] x"], "tanya_menu")
 
 
 async def test_kunci_kosong_fallback(monkeypatch):
-    monkeypatch.setattr(config, "LLM_PROVIDER", "groq")
     monkeypatch.setattr(config, "GROQ_API_KEY", "")
     out = await llm.generate("q", ["[A] teks A"], "tanya_menu")
     assert "sedang sibuk" in out and "teks A" in out

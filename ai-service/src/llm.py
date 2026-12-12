@@ -75,22 +75,10 @@ async def _call_groq(messages: list[dict]) -> str:
     return await asyncio.to_thread(_call_groq_sync, messages)
 
 
-async def _call_ollama(messages: list[dict]) -> str:
-    import ollama
-
-    res = await ollama.AsyncClient(host=config.OLLAMA_HOST).chat(
-        model=config.OLLAMA_MODEL,
-        messages=messages,
-        options={"temperature": 0.3, "num_predict": 500},
-    )
-    return res["message"]["content"] or ""
-
-
 async def generate(question: str, context: list[str], intent: str) -> str:
     messages = build_messages(question, context, intent)
-    call = _call_ollama if config.LLM_PROVIDER == "ollama" else _call_groq
     try:
-        out = await asyncio.wait_for(call(messages), timeout=config.LLM_TIMEOUT_S)
+        out = await asyncio.wait_for(_call_groq(messages), timeout=config.LLM_TIMEOUT_S)
         if out and out.strip():
             return out.strip()
         logger.warning("LLM mengembalikan jawaban kosong, memakai fallback")

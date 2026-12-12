@@ -1,6 +1,6 @@
 # Himar Coffee AI Service
 
-Layanan FastAPI untuk chatbot Himar Coffee. Menggabungkan model klasifikasi intent buatan tim Data Science (TF-IDF + Logistic Regression) dengan pipeline RAG (embedding + ChromaDB) dan LLM (Groq atau Ollama).
+Layanan FastAPI untuk chatbot Himar Coffee. Menggabungkan model klasifikasi intent buatan tim Data Science (TF-IDF + Logistic Regression) dengan pipeline RAG (embedding + ChromaDB) dan LLM Groq.
 
 ## 1. Masalah yang diselesaikan
 
@@ -24,7 +24,7 @@ POST /api/v1/chat {session_id, message}
           |
    rag.py -> vectorstore.KnowledgeIndex (Chroma cosine, BATAS_JARAK 0.60)
           |   dokumen live dari backend (catalog.py + knowledge.py)
-   llm.generate             prompt template + few-shot, Groq / Ollama
+   llm.generate             prompt template + few-shot, Groq
           |                 gagal/timeout -> jawaban dari dokumen retrieval
    {intent, confidence, reply}
 ```
@@ -39,7 +39,7 @@ Modul di `src/`:
 | `catalog.py`, `knowledge.py` | Mengambil produk, kategori, bestseller, event dari backend, lalu menyusun dokumen teks bersama dokumen statis kedai (jam, lokasi, pemesanan). |
 | `vectorstore.py` | Koleksi Chroma `himar_knowledge` (cosine). Dokumen yang namanya disebut persis di pertanyaan (mis. "bakmi asin") dimasukkan lebih dulu, lalu hasil embedding dengan jarak <= `BATAS_JARAK`. |
 | `rag.py` | Konteks sesuai intent: dokumen event untuk `tanya_event`, bestseller di depan untuk `tanya_menu_favorit`, dokumen kategori di depan bila pertanyaan menyebut kategori. |
-| `llm.py` | Groq (default) atau Ollama, system prompt + 3 contoh few-shot, timeout, dan fallback jawaban dari dokumen. |
+| `llm.py` | Groq, system prompt + 3 contoh few-shot, timeout, dan fallback jawaban dari dokumen. |
 | `main.py` | `/health`, `/api/v1/chat`, `/api/v1/reindex` (header `X-Internal-Key`), Swagger `/docs`. |
 
 ### Routing intent
@@ -74,7 +74,6 @@ Backend memetakan intent ke tombol aksi di chat (menu, checkout/WhatsApp, kunjun
 | PyTorch 2.15.0 (CPU) | Backend embedding | BSD-3 | https://pytorch.org |
 | FastAPI, Uvicorn, Pydantic | API | MIT / BSD-3 / MIT | https://fastapi.tiangolo.com |
 | Groq SDK | LLM cloud (`openai/gpt-oss-120b`) | Apache-2.0 | https://console.groq.com |
-| Ollama (opsional) | LLM lokal (`qwen2.5:1.5b`) | MIT | https://ollama.com |
 
 ## 4. Keseimbangan kelas
 
@@ -177,7 +176,7 @@ Swagger: http://localhost:8000/docs. Pastikan backend jalan di `BACKEND_URL` aga
 curl -X POST http://localhost:8000/api/v1/reindex -H "X-Internal-Key: <INTERNAL_API_KEY>"
 ```
 
-Status tes: `83 passed, 1 xfailed` (xfail = kasus "kerjakan tugas kuliah saya", keterbatasan model yang diketahui).
+Status tes: `82 passed, 1 xfailed` (xfail = kasus "kerjakan tugas kuliah saya", keterbatasan model yang diketahui).
 
 ### Variabel lingkungan
 
@@ -187,19 +186,9 @@ Status tes: `83 passed, 1 xfailed` (xfail = kasus "kerjakan tugas kuliah saya", 
 | `GROQ_API_KEY` | kosong | Kunci Groq; kosong berarti selalu memakai fallback dokumen |
 | `INTERNAL_API_KEY` | wajib diisi (kunci sama dengan backend) | Kunci header `X-Internal-Key` untuk reindex |
 | `BACKEND_URL` | `http://localhost:4000` | Sumber data katalog |
-| `LLM_PROVIDER` | `groq` | `groq` atau `ollama` |
 | `GROQ_MODEL` | `openai/gpt-oss-120b` | Model Groq |
-| `OLLAMA_MODEL` | `qwen2.5:1.5b` | Model Ollama |
-| `OLLAMA_HOST` | `http://localhost:11434` | Alamat Ollama |
 | `LLM_TIMEOUT_S` | `12` | Batas waktu panggilan LLM (detik) |
 | `BATAS_JARAK` | `0.60` | Jarak cosine maksimum agar dokumen dipakai |
-
-### Ollama (opsional, tanpa internet/kunci API)
-
-```bash
-ollama pull qwen2.5:1.5b
-LLM_PROVIDER=ollama .venv/bin/uvicorn src.main:app --port 8000
-```
 
 ### Docker / Hugging Face Spaces
 
