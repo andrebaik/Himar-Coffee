@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import request from 'supertest';
+import axios from 'axios';
 
 process.env.AI_MOCK = 'true';
 
@@ -318,5 +319,55 @@ describe('Chat Endpoint & Mock AI', () => {
     expect(res.body.data.intent).toBe('di_luar_konteks');
     expect(res.body.data.actions).toEqual([]);
     expect(res.body.data.reply).toContain('Maaf');
+  });
+});
+
+describe('Chat actions for granular ai-service intents', () => {
+  const chatWithIntent = async (intent) => {
+    const { config } = await import('../src/config/env.js');
+    const prev = { m: config.AI_MOCK, u: config.AI_SERVICE_URL };
+    config.AI_MOCK = 'false';
+    config.AI_SERVICE_URL = 'http://ai.test';
+    const spy = vi
+      .spyOn(axios, 'post')
+      .mockResolvedValue({ data: { intent, confidence: 0.9, reply: 'ok' } });
+    try {
+      return await request(app)
+        .post('/api/v1/chat')
+        .send({ session_id: 'session123456', message: 'halo' });
+    } finally {
+      spy.mockRestore();
+      config.AI_MOCK = prev.m;
+      config.AI_SERVICE_URL = prev.u;
+    }
+  };
+
+  it('tanya_harga maps to menu link', async () => {
+    const res = await chatWithIntent('tanya_harga');
+    expect(res.body.data.actions[0]).toEqual({ type: 'link', label: 'Lihat menu', path: '/menu' });
+  });
+
+  it('tanya_menu_favorit maps to menu link', async () => {
+    const res = await chatWithIntent('tanya_menu_favorit');
+    expect(res.body.data.actions[0].path).toBe('/menu');
+  });
+
+  it('tanya_lokasi and tanya_jam_buka map to kunjungi link', async () => {
+    for (const intent of ['tanya_lokasi', 'tanya_jam_buka']) {
+      const res = await chatWithIntent(intent);
+      expect(res.body.data.actions).toEqual([
+        { type: 'link', label: 'Lihat lokasi & jam', path: '/kunjungi' },
+      ]);
+    }
+  });
+
+  it('tanya_pemesanan maps to whatsapp action', async () => {
+    const res = await chatWithIntent('tanya_pemesanan');
+    expect(res.body.data.actions.some((a) => a.type === 'whatsapp')).toBe(true);
+  });
+
+  it('other intents have no actions', async () => {
+    const res = await chatWithIntent('sapaan');
+    expect(res.body.data.actions).toEqual([]);
   });
 });

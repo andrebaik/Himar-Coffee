@@ -14,19 +14,24 @@ export const handleChat = async (req, res, next) => {
     const actions = [];
     const waNumber = config.WHATSAPP_NUMBER.replace(/\D/g, '');
 
-    if (aiResponse.intent === 'tanya_menu') {
+    const intent = aiResponse.intent;
+    const MENU = ['tanya_menu', 'tanya_harga', 'tanya_menu_favorit'];
+    const ORDER = ['pemesanan', 'tanya_pemesanan'];
+    const VISIT = ['tanya_lokasi', 'tanya_jam_buka'];
+
+    if (MENU.includes(intent)) {
       actions.push({
         type: 'link',
         label: 'Lihat menu',
         path: '/menu',
       });
-    } else if (aiResponse.intent === 'tanya_event') {
+    } else if (intent === 'tanya_event') {
       actions.push({
         type: 'link',
         label: 'Lihat jadwal event',
         path: '/events',
       });
-    } else if (aiResponse.intent === 'pemesanan') {
+    } else if (ORDER.includes(intent)) {
       const waText = 'Halo Himar Coffee Garut, saya ingin memesan. Nama pemesan:';
       actions.push({
         type: 'whatsapp',
@@ -38,7 +43,13 @@ export const handleChat = async (req, res, next) => {
         label: 'Buka Menu & Checkout',
         path: '/menu',
       });
-    } else if (aiResponse.intent === 'keluhan') {
+    } else if (VISIT.includes(intent)) {
+      actions.push({
+        type: 'link',
+        label: 'Lihat lokasi & jam',
+        path: '/kunjungi',
+      });
+    } else if (intent === 'keluhan') {
       const waText = 'Halo Himar Coffee Garut, saya ingin menyampaikan masukan/keluhan:';
       actions.push({
         type: 'whatsapp',
