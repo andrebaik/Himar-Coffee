@@ -314,13 +314,6 @@ p {
   }
 }
 
-/* ---------- Strip nama menu (pengganti marquee) ---------- */
-.velocity-track {
-  display: flex;
-  width: max-content;
-  animation: himar-marquee var(--velocity-duration, 48s) linear infinite;
-}
-
 /* Ruang untuk bottom bar di HP */
 @media (max-width: 1023px) {
   .site-shell main {
@@ -632,8 +625,7 @@ p {
 
   .emblem-stroke path,
   .emblem-fill,
-  .emblem-glint,
-  .velocity-track {
+  .emblem-glint {
     animation: none !important;
     stroke-dashoffset: 0 !important;
     fill-opacity: 1 !important;

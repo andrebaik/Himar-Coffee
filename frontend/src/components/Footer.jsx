@@ -4,11 +4,14 @@ import HimarWordmark from './fx/HimarWordmark.jsx';
 import HoursList from './HoursList.jsx';
 import { STORE, WHATSAPP_URL } from '../lib/store.js';
 import SocialLinks from './SocialLinks.jsx';
+import WaveDivider from './WaveDivider.jsx';
 
 
 export default function Footer() {
   return (
-    <footer className="relative overflow-hidden border-t border-line bg-roast-deep text-foam">
+    <>
+    <WaveDivider from="roast" to="deep" shape="swirl" />
+    <footer className="relative overflow-hidden bg-roast-deep text-foam">
       <div className="wrap grid gap-12 pb-10 pt-16 md:grid-cols-[1.2fr_1fr_1fr] md:pt-20">
         <div className="max-w-xs space-y-4">
           <p className="headline text-2xl">Himar Coffee</p>
@@ -48,5 +51,6 @@ export default function Footer() {
         <p>© {new Date().getFullYear()} Himar Coffee Garut</p>
       </div>
     </footer>
+    </>
   );
 }

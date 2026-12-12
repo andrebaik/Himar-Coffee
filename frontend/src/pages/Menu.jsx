@@ -7,6 +7,7 @@ import MenuDetailModal from '../features/catalog/MenuDetailModal.jsx';
 import CategoryFilter from '../features/catalog/CategoryFilter.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import { sortCategories } from '../lib/categories.js';
+import PageHeader from '../components/PageHeader.jsx';
 
 const GRID = 'grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 md:gap-x-6 xl:grid-cols-4';
 
@@ -98,17 +99,11 @@ export default function Menu() {
 
   return (
     <div>
-      <section className="wrap pb-6 pt-8 md:pt-14">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <div>
-            <h1 className="display text-[clamp(3rem,9vw,6rem)]">Menu</h1>
-            <p className="mt-4 max-w-[46ch] text-husk">
-              Ketuk menu untuk memilih varian dan jumlah. Signature Coffee dihitung dua kali untuk minimum Himar
-              Delivery.
-            </p>
-          </div>
-
-          <div className="relative w-full md:max-w-sm">
+      <PageHeader
+        title="Menu"
+        description="Ketuk menu untuk memilih varian dan jumlah. Signature Coffee dihitung dua kali untuk minimum Himar Delivery."
+      >
+        <div className="relative w-full md:max-w-sm">
             <label htmlFor="menu-search" className="sr-only">Cari menu</label>
             <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-husk" aria-hidden="true" />
             <input
@@ -117,7 +112,7 @@ export default function Menu() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari menu, misalnya latte"
-              className="min-h-12 w-full rounded-full border border-line-strong bg-crema pl-12 pr-12 text-foam placeholder:text-husk/80 focus:border-sand focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+              className="min-h-12 w-full rounded-full border border-line-strong bg-roast pl-12 pr-12 text-foam placeholder:text-husk/80 focus:border-sand focus:outline-none [&::-webkit-search-cancel-button]:hidden"
             />
             {searchQuery && (
               <button
@@ -129,9 +124,8 @@ export default function Menu() {
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             )}
-          </div>
         </div>
-      </section>
+      </PageHeader>
 
       {/* Chip kategori menempel di bawah navbar */}
       <div className="sticky top-16 z-30 border-b border-line bg-roast/[0.97] lg:top-[4.5rem]">

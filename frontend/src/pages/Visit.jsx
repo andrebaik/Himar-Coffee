@@ -4,15 +4,17 @@ import { MessageCircle, Navigation } from 'lucide-react';
 import OpenStatus from '../components/OpenStatus.jsx';
 import SocialLinks from '../components/SocialLinks.jsx';
 import HoursList from '../components/HoursList.jsx';
+import PageHeader from '../components/PageHeader.jsx';
 import { STORE, MAPS_URL, MAPS_EMBED_URL, WHATSAPP_URL } from '../lib/store.js';
 
 
 export default function Visit() {
   return (
-    <div className="wrap pb-[var(--section-space)] pt-8 md:pt-14">
-      <h1 className="display text-[clamp(3rem,9vw,6rem)]">Kunjungi</h1>
+    <>
+    <PageHeader title="Kunjungi" description="Mampir ke kedai kami di Garut Kota. Duduk, pesan di bar, dan minum pelan-pelan." shape="swirl" />
+    <div className="wrap pb-[var(--section-space)] pt-6">
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
+      <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
         <div>
           <dl className="divide-y divide-line border-y border-line">
             <div className="py-6">
@@ -75,5 +77,6 @@ export default function Visit() {
         </Link>
       </section>
     </div>
+    </>
   );
 }

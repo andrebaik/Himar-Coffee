@@ -7,6 +7,7 @@ const COLORS = {
   roast: 'var(--roast)',
   crema: 'var(--crema)',
   sand: 'var(--sand)',
+  deep: 'var(--color-roast-deep)',
 };
 
 const SHAPES = {
@@ -34,6 +35,15 @@ export default function WaveDivider({ from = 'roast', to = 'crema', shape = 'pou
       >
         <path d={path.back} fill={COLORS[to]} opacity="0.45" />
         <path d={path.front} fill={COLORS[to]} />
+        {/* Garis busa tipis di permukaan, seperti tepi crema */}
+        <path
+          d={path.front.split(' L1440,124')[0]}
+          fill="none"
+          stroke="var(--sand)"
+          strokeOpacity="0.28"
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+        />
       </svg>
     </div>
   );

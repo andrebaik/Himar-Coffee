@@ -5,6 +5,7 @@ import EventCard from '../features/events/EventCard.jsx';
 import { EventCardSkeleton } from '../components/Skeleton.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import EmptyState from '../components/EmptyState.jsx';
+import PageHeader from '../components/PageHeader.jsx';
 
 const SCOPES = [
   { key: 'upcoming', label: 'Akan datang' },
@@ -36,9 +37,9 @@ export default function Events() {
   }, [scope]);
 
   return (
-    <div className="wrap pb-[var(--section-space)] pt-8 md:pt-14">
-      <h1 className="display text-[clamp(3rem,9vw,6rem)]">Event</h1>
-      <p className="mt-4 max-w-[46ch] text-husk">Live music, nobar, dan kumpul komunitas di Himar. Datang saja, ajak kawananmu.</p>
+    <>
+    <PageHeader title="Event" description="Live music, nobar, dan kumpul komunitas di Himar. Datang saja, ajak kawananmu." />
+    <div className="wrap pb-[var(--section-space)] pt-6">
 
       <LayoutGroup id="event-scope">
         <div role="tablist" aria-label="Waktu event" className="mt-8 inline-flex rounded-full border border-line-strong p-1">
@@ -93,5 +94,6 @@ export default function Events() {
         )}
       </div>
     </div>
+    </>
   );
 }

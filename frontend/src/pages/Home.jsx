@@ -11,7 +11,7 @@ import BlurText from '../components/fx/BlurText.jsx';
 import GlareHover from '../components/fx/GlareHover.jsx';
 import HimarEmblem from '../components/fx/HimarEmblem.jsx';
 import Magnet from '../components/fx/Magnet.jsx';
-import ScrollVelocity from '../components/fx/ScrollVelocity.jsx';
+import WaveDivider from '../components/WaveDivider.jsx';
 import MenuCard from '../features/catalog/MenuCard.jsx';
 import MenuDetailModal from '../features/catalog/MenuDetailModal.jsx';
 import { formatDozenQty, formatRupiah, formatTanggal } from '../lib/format.js';
@@ -39,14 +39,6 @@ const TABS = [
   { key: 'Main Course', label: 'Makan' },
   { key: 'Sweet Bites', label: 'Manis' },
 ];
-
-function DiamondMark() {
-  return (
-    <svg viewBox="0 0 20 20" className="mx-6 h-4 w-4 shrink-0 text-facet/70 md:mx-10 md:h-5 md:w-5" aria-hidden="true">
-      <path d="M10 1 L19 10 L10 19 L1 10 Z" fill="currentColor" />
-    </svg>
-  );
-}
 
 // Artwork pengganti foto untuk menu signature yang belum difoto:
 // emblem domba besar yang terpotong, bukan ikon generik.
@@ -159,19 +151,6 @@ export default function Home() {
 
   const bestSet = useMemo(() => new Set(bestSellerNames), [bestSellerNames]);
 
-  const stripNames = useMemo(() => {
-    // Strip hanya untuk minuman: signature dulu, lalu racikan kopi/susu/teh.
-    const DRINKS = new Set(['Signature Coffee', 'Coffee Based', 'Milky Based', 'Tea Based', 'Mixed Drink', 'Mocktail Coffee']);
-    const pool = catalogMenus.length ? catalogMenus : rankedFeatured;
-    const drinks = pool.filter((m) => DRINKS.has(m.category));
-    const names = [
-      ...drinks.filter((m) => m.category === 'Signature Coffee'),
-      ...drinks.filter((m) => m.category !== 'Signature Coffee'),
-    ].map((m) => m.name);
-    const unique = [...new Set([...heroPriority, ...names])];
-    return unique.slice(0, 10);
-  }, [catalogMenus, rankedFeatured]);
-
   const openChat = () => document.getElementById('himar-chat-toggle')?.click();
   const ds = deliverySettings;
 
@@ -282,16 +261,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Strip nama menu: bergerak mengikuti kecepatan scroll */}
-      {stripNames.length > 0 && (
-        <ScrollVelocity
-          className="border-y border-line py-6 md:py-8"
-          items={stripNames}
-          itemClassName="display text-[clamp(2rem,6vw,4.5rem)] text-transparent [-webkit-text-stroke:1px_rgba(239,217,189,0.45)]"
-          separator={<DiamondMark />}
-        />
-      )}
-
       {/* MENU: tab kategori + 6 menu */}
       <section className="wrap section-space" aria-labelledby="menu-title">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
@@ -364,7 +333,8 @@ export default function Home() {
       </section>
 
       {/* CARA PESAN: tiga pilihan, mengikuti pengaturan admin */}
-      <section className="border-t border-line bg-roast-deep" aria-labelledby="order-title">
+      <WaveDivider from="roast" to="crema" shape="pour" />
+      <section className="bg-crema" aria-labelledby="order-title">
         <div className="wrap section-space grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <div>
             <h2 id="order-title" className="headline max-w-[12ch] text-[clamp(2.2rem,5vw,3.75rem)]">
@@ -410,6 +380,7 @@ export default function Home() {
           </ul>
         </div>
       </section>
+      <WaveDivider from="crema" to="roast" shape="swirl" flip />
 
       {/* EVENT + KUNJUNGI */}
       <section id="kunjungi" className="wrap section-space scroll-mt-24" aria-label="Event dan lokasi">
