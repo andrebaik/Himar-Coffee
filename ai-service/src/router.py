@@ -98,6 +98,6 @@ async def route(message: str, *, predictor=None, rag=None) -> dict:
     if use_rag:
         ctx = await rag(message, intent) if rag else None
         if ctx:
-            out = raw if is_fb and raw != "fallback" else intent
+            out = raw if is_fb and raw != "fallback" else (OOC if intent == "fallback" else intent)
             return _result(out, conf, ctx, "rag")
     return tolak()

@@ -98,3 +98,8 @@ async def test_emoji_real():
 async def test_sapaan_pendek():
     r = await route("malam min")
     assert r["intent"] == "sapaan" and "malam" in r["reply"].lower()
+
+
+async def test_rag_sukses_tidak_pernah_fallback():
+    r = await route("apa itu", predictor=fake("fallback", .3, raw="fallback", fb=True), rag=Spy("ctx"))
+    assert r["intent"] == "di_luar_konteks" and r["routing"] == "rag"
