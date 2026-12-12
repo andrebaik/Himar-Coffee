@@ -69,6 +69,47 @@ def _call_groq_sync(messages: list[dict]) -> str:
     return res.choices[0].message.content or ""
 
 
+def provider() -> str:
+    """Penyedia LLM aktif: LLM_PROVIDER bila diisi, selain itu Gemini bila kuncinya ada."""
+    if config.LLM_PROVIDER in ("gemini", "groq"):
+        return config.LLM_PROVIDER
+    return "gemini" if config.GEMINI_API_KEY else "groq"
+
+
+def to_gemini(messages: list[dict]) -> tuple[str, list[dict]]:
+    """Ubah pesan format chat (system/user/assistant) ke system_instruction + contents Gemini."""
+    system = "\n\n".join(m["content"] for m in messages if m["role"] == "system")
+    contents = [
+        {"role": "model" if m["role"] == "assistant" else "user", "parts": [{"text": m["content"]}]}
+        for m in messages
+        if m["role"] != "system"
+    ]
+    return system, contents
+
+
+async def _call_gemini(messages: list[dict]) -> str:
+    if not config.GEMINI_API_KEY:
+        raise RuntimeError("GEMINI_API_KEY kosong")
+    from google import genai
+    from google.genai import types
+
+    system, contents = to_gemini(messages)
+    client = genai.Client(
+        api_key=config.GEMINI_API_KEY,
+        http_options=types.HttpOptions(timeout=int(config.LLM_TIMEOUT_S * 1000)),
+    )
+    res = await client.aio.models.generate_content(
+        model=config.GEMINI_MODEL,
+        contents=contents,
+        config=types.GenerateContentConfig(
+            system_instruction=system,
+            temperature=0.3,
+            max_output_tokens=800,
+        ),
+    )
+    return res.text or ""
+
+
 async def _call_groq(messages: list[dict]) -> str:
     if not config.GROQ_API_KEY:
         raise RuntimeError("GROQ_API_KEY kosong")
@@ -78,7 +119,8 @@ async def _call_groq(messages: list[dict]) -> str:
 async def generate(question: str, context: list[str], intent: str) -> str:
     messages = build_messages(question, context, intent)
     try:
-        out = await asyncio.wait_for(_call_groq(messages), timeout=config.LLM_TIMEOUT_S)
+        call = _call_gemini if provider() == "gemini" else _call_groq
+        out = await asyncio.wait_for(call(messages), timeout=config.LLM_TIMEOUT_S)
         if out and out.strip():
             return out.strip()
         logger.warning("LLM mengembalikan jawaban kosong, memakai fallback")

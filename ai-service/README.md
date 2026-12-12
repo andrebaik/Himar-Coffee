@@ -1,6 +1,6 @@
 # Himar Coffee AI Service
 
-Layanan FastAPI untuk chatbot Himar Coffee. Menggabungkan model klasifikasi intent buatan tim Data Science (TF-IDF + Logistic Regression) dengan pipeline RAG (embedding + ChromaDB) dan LLM Groq.
+Layanan FastAPI untuk chatbot Himar Coffee. Menggabungkan model klasifikasi intent buatan tim Data Science (TF-IDF + Logistic Regression) dengan pipeline RAG (embedding + ChromaDB) dan LLM Google Gemini (cadangan: Groq).
 
 ## 1. Masalah yang diselesaikan
 
@@ -24,7 +24,7 @@ POST /api/v1/chat {session_id, message}
           |
    rag.py -> vectorstore.KnowledgeIndex (Chroma cosine, BATAS_JARAK 0.60)
           |   dokumen live dari backend (catalog.py + knowledge.py)
-   llm.generate             prompt template + few-shot, Groq
+   llm.generate             prompt template + few-shot, Gemini (atau Groq)
           |                 gagal/timeout -> jawaban dari dokumen retrieval
    {intent, confidence, reply}
 ```
@@ -39,7 +39,7 @@ Modul di `src/`:
 | `catalog.py`, `knowledge.py` | Mengambil produk, kategori, bestseller, event dari backend, lalu menyusun dokumen teks bersama dokumen statis kedai (jam, lokasi, pemesanan). |
 | `vectorstore.py` | Koleksi Chroma `himar_knowledge` (cosine). Dokumen yang namanya disebut persis di pertanyaan (mis. "bakmi asin") dimasukkan lebih dulu, lalu hasil embedding dengan jarak <= `BATAS_JARAK`. |
 | `rag.py` | Konteks sesuai intent: dokumen event untuk `tanya_event`, bestseller di depan untuk `tanya_menu_favorit`, dokumen kategori di depan bila pertanyaan menyebut kategori. |
-| `llm.py` | Groq, system prompt + 3 contoh few-shot, timeout, dan fallback jawaban dari dokumen. |
+| `llm.py` | Gemini API (default bila `GEMINI_API_KEY` terisi) atau Groq, system prompt + 3 contoh few-shot, timeout, dan fallback jawaban dari dokumen. |
 | `main.py` | `/health`, `/api/v1/chat`, `/api/v1/reindex` (header `X-Internal-Key`), Swagger `/docs`. |
 
 ### Routing intent
@@ -73,7 +73,8 @@ Backend memetakan intent ke tombol aksi di chat (menu, checkout/WhatsApp, kunjun
 | ChromaDB 1.5.9 | Vector store | Apache-2.0 | https://www.trychroma.com |
 | PyTorch 2.15.0 (CPU) | Backend embedding | BSD-3 | https://pytorch.org |
 | FastAPI, Uvicorn, Pydantic | API | MIT / BSD-3 / MIT | https://fastapi.tiangolo.com |
-| Groq SDK | LLM cloud (`openai/gpt-oss-120b`) | Apache-2.0 | https://console.groq.com |
+| Google Gen AI SDK | LLM proprietary Gemini (`gemini-flash-latest`) | Apache-2.0 | https://ai.google.dev |
+| Groq SDK | LLM cadangan (`openai/gpt-oss-120b`) | Apache-2.0 | https://console.groq.com |
 
 ## 4. Keseimbangan kelas
 
@@ -153,7 +154,7 @@ Kasus terakhir terklasifikasi `di_luar_konteks` dengan confidence rendah, tetapi
 |---|---|
 | Pesan hanya emoji/tanda baca | `di_luar_konteks` + balasan fallback sopan (bukan error 500) |
 | Backend mati saat startup/reindex | Service tetap jalan; index lama dipertahankan (atau dokumen statis kedai bila index kosong), startup mencoba ulang 3 kali |
-| `GROQ_API_KEY` kosong, 429, atau timeout | HTTP 200; balasan disusun dari dokumen hasil retrieval dengan pembuka "asisten AI sedang sibuk" |
+| Kunci LLM kosong, 429/kuota habis, atau timeout | HTTP 200; balasan disusun dari dokumen hasil retrieval dengan pembuka "asisten AI sedang sibuk" |
 | Retrieval tidak ada yang lolos `BATAS_JARAK` | Ditolak, LLM tidak dipanggil |
 | Pertanyaan menyebut nama menu persis | Dokumen menu itu selalu masuk konteks walau embedding meleset |
 
@@ -197,7 +198,7 @@ Backend menambahkan `actions` (tombol) berdasarkan `intent`: menu/harga/favorit 
 cd ai-service
 uv venv --python 3.11 .venv
 uv pip install -r requirements.txt --torch-backend=cpu
-cp .env.example .env        # isi GROQ_API_KEY dan INTERNAL_API_KEY
+cp .env.example .env        # isi GEMINI_API_KEY (atau GROQ_API_KEY) dan INTERNAL_API_KEY
 .venv/bin/uvicorn src.main:app --reload --port 8000
 .venv/bin/pytest -q
 ```
@@ -208,14 +209,17 @@ Swagger: http://localhost:8000/docs. Pastikan backend jalan di `BACKEND_URL` aga
 curl -X POST http://localhost:8000/api/v1/reindex -H "X-Internal-Key: <INTERNAL_API_KEY>"
 ```
 
-Status tes: `86 passed, 1 xfailed` (xfail = kasus "kerjakan tugas kuliah saya", keterbatasan model yang diketahui).
+Status tes: `91 passed, 1 xfailed` (xfail = kasus "kerjakan tugas kuliah saya", keterbatasan model yang diketahui).
 
 ### Variabel lingkungan
 
 | Variabel | Default | Keterangan |
 |---|---|---|
 | `PORT` | `8000` | Port service |
-| `GROQ_API_KEY` | kosong | Kunci Groq; kosong berarti selalu memakai fallback dokumen |
+| `GEMINI_API_KEY` | kosong | Kunci Gemini API (Google AI Studio) |
+| `GROQ_API_KEY` | kosong | Kunci Groq (cadangan). Bila kedua kunci kosong, jawaban memakai fallback dokumen |
+| `LLM_PROVIDER` | kosong (otomatis) | `gemini`, `groq`, atau kosong: Gemini bila `GEMINI_API_KEY` terisi, selain itu Groq |
+| `GEMINI_MODEL` | `gemini-flash-latest` | Model Gemini; alias `-latest` selalu menunjuk Flash terbaru |
 | `INTERNAL_API_KEY` | wajib diisi (kunci sama dengan backend) | Kunci header `X-Internal-Key` untuk `/chat` dan `/reindex` |
 | `BACKEND_URL` | `http://localhost:4000` | Sumber data katalog |
 | `GROQ_MODEL` | `openai/gpt-oss-120b` | Model Groq |
@@ -224,7 +228,7 @@ Status tes: `86 passed, 1 xfailed` (xfail = kasus "kerjakan tugas kuliah saya", 
 
 ### Docker / Hugging Face Spaces
 
-`Dockerfile` memakai `python:3.11-slim`, torch CPU, dan port 7860 (wajib di HF Spaces). Isi Space secrets: `GROQ_API_KEY`, `INTERNAL_API_KEY`, `BACKEND_URL` (URL publik backend). Build lokal:
+`Dockerfile` memakai `python:3.11-slim`, torch CPU, dan port 7860 (wajib di HF Spaces). Isi Space secrets: `GEMINI_API_KEY` (atau `GROQ_API_KEY`), `INTERNAL_API_KEY`, `BACKEND_URL` (URL publik backend). Build lokal:
 
 ```bash
 docker build -t himar-ai ai-service && docker run -p 7860:7860 --env-file ai-service/.env himar-ai
