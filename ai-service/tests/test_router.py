@@ -108,3 +108,45 @@ async def test_rag_sukses_tidak_pernah_fallback():
 async def test_semalam_bukan_sapaan():
     r = await route("skor bola semalam", predictor=fake("fallback", .9, fb=True), rag=Spy(None))
     assert r["intent"] != "sapaan" and r["routing"] == "tolak"
+
+
+@pytest.mark.parametrize("teks", [
+    "ada event malam ini?", "malam ini ada nobar?", "pagi, ada promo?",
+    "sore ada live music?", "kopi enak pagi ini"])
+async def test_pertanyaan_pendek_bukan_sapaan(teks):
+    r = await route(teks, predictor=fake("tanya_event", .9), rag=Spy("ctx"))
+    assert r["intent"] != "sapaan"
+
+
+@pytest.mark.parametrize("teks", ["malam min", "selamat pagi kak", "halo", "assalamualaikum"])
+async def test_sapaan_murni(teks):
+    r = await route(teks, predictor=fake("fallback", .1, fb=True))
+    assert r["intent"] == "sapaan" and r["routing"] == "balasan_tetap"
+
+
+async def test_bayar_online_ke_pembayaran():
+    r = await route("bisa bayar online?", predictor=fake("tanya_pemesanan", .9))
+    assert "Midtrans" in r["reply"]
+
+
+async def test_pesan_online_ke_cara_pesan():
+    r = await route("pesan online gimana caranya", predictor=fake("tanya_pemesanan", .9))
+    assert "Checkout" in r["reply"] and "30.000" not in r["reply"]
+
+
+async def test_delivery_ke_rumah():
+    r = await route("bisa delivery ke rumah?", predictor=fake("tanya_pemesanan", .9))
+    assert "30.000" in r["reply"]
+
+
+async def test_antara_bukan_delivery():
+    r = await route("bedanya antara qris dan cash apa", predictor=fake("tanya_pemesanan", .9))
+    assert "Midtrans" in r["reply"]
+
+
+@pytest.mark.parametrize("raw,out", [
+    ("keluhan", "di_luar_konteks"), ("tanya_pemesanan", "di_luar_konteks"),
+    ("tanya_menu", "tanya_menu"), ("tanya_event", "tanya_event")])
+async def test_label_confidence_rendah(raw, out):
+    r = await route("apa itu", predictor=fake("fallback", .3, raw=raw, fb=True), rag=Spy("ctx"))
+    assert r["intent"] == out and r["routing"] == "rag"

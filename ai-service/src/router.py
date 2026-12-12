@@ -4,16 +4,18 @@ import random
 import re
 from pathlib import Path
 
-from .intent import get_predictor
+from .intent import CONFIDENCE_THRESHOLD, get_predictor
 
 DATA = Path(__file__).resolve().parent.parent / "data" / "faq.json"
 _faq: dict | None = None
 
-SAPAAN_DASAR = ["halo", "hai", "pagi", "siang", "sore", "malam", "assalam", "sampurasun", "permisi"]
-KATA_LAYANAN = ["buka", "tutup", "jam", "harga", "menu", "lokasi", "alamat", "pesan", "order"]
-KATA_DELIVERY = ["ojek", "ojol", "antar", "delivery", "online", "ongkir"]
-KATA_BAYAR = ["qris", "bayar", "pembayaran", "transfer", "tunai"]
+KATA_DELIVERY = ["ojek", "ojol", "antar", "delivery", "ongkir"]
+KATA_BAYAR = ["bayar", "pembayaran", "qris", "transfer", "tunai", "cash", "debit", "kartu",
+              "ewallet", "e-wallet", "gopay", "ovo", "dana", "shopeepay"]
+KATA_SAPAAN_ISI = {"halo", "hai", "hi", "pagi", "siang", "sore", "malam", "selamat", "admin", "kak",
+                   "min", "permisi", "sampurasun", "punten", "ya", "nih", "dong", "semua"}
 INTENT_RAG = {"tanya_menu", "tanya_menu_favorit", "tanya_harga"}
+RAG_ELIGIBLE = {"tanya_menu", "tanya_menu_favorit", "tanya_harga", "tanya_event"}
 OOC = "di_luar_konteks"
 
 
@@ -68,14 +70,15 @@ async def route(message: str, *, predictor=None, rag=None) -> dict:
 
     # pengaman sapaan pendek
     toks = _tokens(text)
-    ada_sapaan = any(t in SAPAAN_DASAR or t.startswith(("assalam", "asalam"))
-                     for t in toks)
-    if len(toks) <= 4 and ada_sapaan and not any(t in KATA_LAYANAN for t in toks):
+    def _isi_sapaan(t):
+        return t in KATA_SAPAAN_ISI or t.startswith(("assalam", "asalam", "samlikum"))
+
+    if toks and len(toks) <= 4 and all(_isi_sapaan(t) for t in toks):
         return _result("sapaan", conf, _sapaan(text), "balasan_tetap")
 
     if not pred.get("clean_text", "x"):
         return tolak()
-    if raw == "fallback" and (not is_fb or conf >= 0.5):
+    if raw == "fallback" and conf >= CONFIDENCE_THRESHOLD:
         return tolak()  # model yakin di luar konteks; RAG tidak dipanggil
 
     use_rag = is_fb or intent in INTENT_RAG
@@ -89,10 +92,11 @@ async def route(message: str, *, predictor=None, rag=None) -> dict:
         if intent == "tanya_lokasi":
             return _result(intent, conf, _faq_answer("lokasi"), "faq")
         if intent == "tanya_pemesanan":
-            if any(k in text for k in KATA_DELIVERY):
-                fid = "cara-datang-dan-antar"
-            elif any(k in text for k in KATA_BAYAR):
+            kata = set(_tokens(text)) | set(re.findall(r"[\w-]+", text))
+            if kata & set(KATA_BAYAR):
                 fid = "pembayaran"
+            elif kata & set(KATA_DELIVERY):
+                fid = "cara-datang-dan-antar"
             else:
                 fid = "cara-pesan"
             return _result(intent, conf, _faq_answer(fid), "faq")
@@ -106,6 +110,9 @@ async def route(message: str, *, predictor=None, rag=None) -> dict:
     if use_rag:
         ctx = await rag(message, intent) if rag else None
         if ctx:
-            out = raw if is_fb and raw != "fallback" else (OOC if intent == "fallback" else intent)
+            if is_fb:
+                out = raw if raw in RAG_ELIGIBLE else OOC
+            else:
+                out = intent
             return _result(out, conf, ctx, "rag")
     return tolak()
