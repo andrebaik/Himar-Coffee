@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import threading
 from typing import Callable, Dict, List, Optional
 
 from . import config
@@ -29,14 +30,36 @@ class KnowledgeIndex:
         self.path = path
         self._embed = embed
         self._client = None
+        self._lock = threading.RLock()
+        self._embed_lock = threading.Lock()
         self._docs: List[Dict[str, str]] = []
         self.hash_file = os.path.join(path, "knowledge.hash")
         os.makedirs(path, exist_ok=True)
 
     def _embedder(self):
-        if self._embed is None:
-            self._embed = _default_embed()
-        return self._embed
+        with self._embed_lock:
+            if self._embed is None:
+                self._embed = _default_embed()
+            return self._embed
+
+    def warm(self) -> None:
+        """Muat model embedding sekarang (hindari beban pada chat pertama)."""
+        self._embedder()
+
+    def has_docs(self) -> bool:
+        """True bila ada dokumen di index; memuat dokumen dari Chroma bila memori kosong (setelah restart)."""
+        with self._lock:
+            if self._docs:
+                return True
+            try:
+                data = self._collection().get()
+            except Exception:
+                return False
+            for id_, doc, meta in zip(data["ids"], data["documents"], data["metadatas"]):
+                prefix = "[" + meta["judul"] + "] "
+                teks = doc[len(prefix):] if doc.startswith(prefix) else doc
+                self._docs.append({"id": id_, "jenis": meta["jenis"], "judul": meta["judul"], "teks": teks})
+            return bool(self._docs)
 
     def _chroma(self):
         if self._client is None:
@@ -54,6 +77,10 @@ class KnowledgeIndex:
         return hashlib.md5(json.dumps(docs, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
     def rebuild(self, docs: List[Dict[str, str]]) -> int:
+        with self._lock:
+            return self._rebuild(docs)
+
+    def _rebuild(self, docs: List[Dict[str, str]]) -> int:
         """Indeks ulang bila konten berubah. Mengembalikan jumlah dokumen diindeks; 0 bila hash sama."""
         self._docs = list(docs)
         h = self._hash(docs)
@@ -101,9 +128,17 @@ class KnowledgeIndex:
 
     def docs_by_jenis(self, jenis: str) -> List[str]:
         """Dokumen berjenis `jenis` dari rebuild terakhir, format "[judul] teks"."""
+        with self._lock:
+            return self._docs_by_jenis(jenis)
+
+    def _docs_by_jenis(self, jenis: str) -> List[str]:
         return ["[" + d["judul"] + "] " + d["teks"] for d in self._docs if d["jenis"] == jenis]
 
     def retrieve(self, query: str, k: int = 3) -> List[str]:
+        with self._lock:
+            return self._retrieve(query, k)
+
+    def _retrieve(self, query: str, k: int = 3) -> List[str]:
         hasil = self.cari_nama(query)
         for h in self.search(query, k):
             teks = h["teks"]

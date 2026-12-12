@@ -49,3 +49,21 @@ def test_search_bentuk(idx):
     idx.rebuild(build_documents(SAMPLE))
     r = idx.search("alamat kedai", k=2)
     assert len(r) == 2 and {"teks", "judul", "jarak"} <= set(r[0])
+
+
+def test_lazy_embedder_thread_safe(tmp_path, monkeypatch):
+    import threading
+    from src import vectorstore
+    n = []
+
+    def slow():
+        import time
+        n.append(1)
+        time.sleep(0.05)
+        return fake
+    monkeypatch.setattr(vectorstore, "_default_embed", slow)
+    idx = KnowledgeIndex(str(tmp_path / "v"))
+    ts = [threading.Thread(target=idx.warm) for _ in range(5)]
+    [t.start() for t in ts]
+    [t.join() for t in ts]
+    assert len(n) == 1
