@@ -10,6 +10,5 @@ numpy
 chromadb==1.5.9
 sentence-transformers==6.3.0
 torch==2.15.0
-ollama==0.6.3
 pytest
 anyio
