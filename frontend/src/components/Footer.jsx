@@ -36,9 +36,6 @@ export default function Footer() {
           <p>{STORE.area}</p>
           <p>{STORE.region}</p>
           <HoursList className="pt-2" />
-          <Link to="/admin/login" className="inline-flex min-h-11 items-center text-husk/70 hover:text-foam">
-            Masuk admin
-          </Link>
         </div>
       </div>
 
