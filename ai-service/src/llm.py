@@ -85,10 +85,10 @@ def fallback_from_context(context: list[str], intent: str = "") -> str:
     return out + "\n" + PENUTUP_CADANGAN.get(intent, "Menu lengkap ada di halaman Menu website Himar Coffee.")
 
 
-def _call_groq_sync(messages: list[dict]) -> str:
+def _call_groq_sync(messages: list[dict], api_key: str) -> str:
     from groq import Groq
 
-    client = Groq(api_key=config.GROQ_API_KEY, timeout=config.LLM_TIMEOUT_S, max_retries=0)
+    client = Groq(api_key=api_key, timeout=config.LLM_TIMEOUT_S, max_retries=0)
     res = client.chat.completions.create(
         model=config.GROQ_MODEL,
         messages=messages,
@@ -139,10 +139,38 @@ async def _call_gemini(messages: list[dict]) -> str:
     return res.text or ""
 
 
+def groq_keys() -> list[str]:
+    """Kunci dari GROQ_API_KEYS (dipisah koma), atau GROQ_API_KEY bila itu kosong."""
+    keys = [k.strip() for k in config.GROQ_API_KEYS.split(",") if k.strip()]
+    return keys or ([config.GROQ_API_KEY] if config.GROQ_API_KEY else [])
+
+
+_kunci_aktif = 0  # indeks kunci yang terakhir berhasil; percobaan berikutnya mulai dari sini
+
+
+def _kena_batas(e: Exception) -> bool:
+    return getattr(e, "status_code", None) == 429
+
+
 async def _call_groq(messages: list[dict]) -> str:
-    if not config.GROQ_API_KEY:
+    """Coba kunci satu per satu; pindah ke kunci berikutnya hanya bila kena batas (429)."""
+    global _kunci_aktif
+    keys = groq_keys()
+    if not keys:
         raise RuntimeError("GROQ_API_KEY kosong")
-    return await asyncio.to_thread(_call_groq_sync, messages)
+    mulai = _kunci_aktif % len(keys)
+    for i in range(len(keys)):
+        n = (mulai + i) % len(keys)
+        try:
+            out = await asyncio.to_thread(_call_groq_sync, messages, keys[n])
+        except Exception as e:
+            if _kena_batas(e) and i < len(keys) - 1:
+                logger.info("Kunci Groq ke-%d kena batas, mencoba kunci berikutnya", n + 1)
+                continue
+            raise
+        _kunci_aktif = n
+        return out
+    raise RuntimeError("tidak ada kunci Groq yang bisa dipakai")
 
 
 async def generate(question: str, context: list[str], intent: str) -> str:
