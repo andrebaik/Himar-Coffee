@@ -39,7 +39,7 @@ Modul di `src/`:
 | `catalog.py`, `knowledge.py` | Mengambil produk, kategori, bestseller, event dari backend, lalu menyusun dokumen teks bersama dokumen statis kedai (jam, lokasi, pemesanan). |
 | `vectorstore.py` | Koleksi Chroma `himar_knowledge` (cosine). Dokumen yang namanya disebut persis di pertanyaan (mis. "bakmi asin") dimasukkan lebih dulu, lalu hasil embedding dengan jarak <= `BATAS_JARAK`. |
 | `rag.py` | Konteks sesuai intent: dokumen event untuk `tanya_event`, bestseller di depan untuk `tanya_menu_favorit`, dokumen kategori di depan bila pertanyaan menyebut kategori. |
-| `llm.py` | Gemini API (default bila `GEMINI_API_KEY` terisi) atau Groq, system prompt + 3 contoh few-shot, timeout, dan fallback jawaban dari dokumen. |
+| `llm.py` | Gemini API (default bila `GEMINI_API_KEY` terisi) atau Groq, system prompt + 3 contoh few-shot, kalimat penutup per intent yang mengarahkan ke halaman dan tombol yang ditampilkan backend (Menu atau Event), timeout, dan fallback jawaban dari dokumen. |
 | `main.py` | `/health`, `/api/v1/chat`, `/api/v1/reindex` (header `X-Internal-Key`), Swagger `/docs`. |
 
 ### Routing intent
@@ -231,7 +231,7 @@ Swagger: http://localhost:8000/docs. Pastikan backend jalan di `BACKEND_URL` aga
 curl -X POST http://localhost:8000/api/v1/reindex -H "X-Internal-Key: <INTERNAL_API_KEY>"
 ```
 
-Status tes: `102 passed, 1 xfailed` (xfail = kasus "kerjakan tugas kuliah saya", keterbatasan model yang diketahui).
+Status tes: `110 passed, 1 xfailed` (xfail = kasus "kerjakan tugas kuliah saya", keterbatasan model yang diketahui).
 
 ### Variabel lingkungan
 

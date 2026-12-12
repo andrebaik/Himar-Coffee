@@ -12,48 +12,77 @@ Aturan:
 - Jawab HANYA berdasarkan bagian KONTEKS yang diberikan. Jangan mengarang menu, harga, jadwal, atau angka.
 - Jika KONTEKS tidak memuat jawabannya, katakan dengan sopan bahwa kamu belum punya informasinya dan sarankan kakak menghubungi kedai.
 - Jika pertanyaan tidak berkaitan dengan Himar Coffee (misalnya politik, coding, matematika, cuaca), tolak dengan sopan dan tawarkan bantuan seputar menu, event, atau pemesanan Himar.
-- Jawab ringkas, maksimal 4 kalimat, tanpa markdown berlebihan."""
+- Jawab ringkas, maksimal 4 kalimat, tanpa markdown berlebihan.
+- Akhiri jawaban dengan satu kalimat yang memberi tahu di mana info lengkapnya, berdasarkan fakta di PETUNJUK PENUTUP, ditulis dengan kalimatmu sendiri (jangan menyalin petunjuknya). Jangan menutup dengan basa-basi seperti "Selamat menikmati", "Yuk mampir", atau "Semoga membantu"."""
 
 FEW_SHOT = [
     {
         "role": "user",
-        "content": "KONTEKS:\n[Americano] Kopi hitam klasik. Harga Rp16.000. Varian Hot dan Cold.\n\nPertanyaan: berapa harga americano?",
+        "content": "KONTEKS:\n[Americano] Kopi hitam klasik. Harga Rp16.000. Varian Hot dan Cold.\n\nPETUNJUK PENUTUP: {menu}\n\nPertanyaan: berapa harga americano?",
     },
     {
         "role": "assistant",
-        "content": "Americano di Himar harganya Rp16.000 ya kak, tersedia varian Hot dan Cold.",
+        "content": "Americano di Himar harganya Rp16.000 ya kak, tersedia varian Hot dan Cold. Foto dan pilihan variannya bisa kakak lihat di halaman Menu lewat tombol \"Lihat menu\" di bawah.",
     },
     {
         "role": "user",
-        "content": "KONTEKS:\n[Menu terlaris] 1. Butterscotch Latte (terjual 120 cup)\n2. Americano (terjual 95 cup)\n\nPertanyaan: kopi apa yang paling favorit?",
+        "content": "KONTEKS:\n[Menu terlaris] 1. Butterscotch Latte (terjual 120 cup)\n2. Americano (terjual 95 cup)\n\nPETUNJUK PENUTUP: {menu}\n\nPertanyaan: kopi apa yang paling favorit?",
     },
     {
         "role": "assistant",
-        "content": "Yang paling favorit saat ini Butterscotch Latte kak, sudah terjual 120 cup. Kalau mau yang lebih klasik, Americano juga banyak dipesan.",
+        "content": "Yang paling favorit saat ini Butterscotch Latte kak, sudah terjual 120 cup. Kalau mau yang lebih klasik, Americano juga banyak dipesan. Keduanya bisa langsung dipesan dari halaman Menu lewat tombol \"Lihat menu\" di bawah.",
     },
     {
         "role": "user",
-        "content": "KONTEKS:\n[Event Nobar] Nobar bareng komunitas, Sabtu 20.00 WIB di Himar Coffee.\n\nPertanyaan: ada event apa minggu ini?",
+        "content": "KONTEKS:\n[Event Nobar] Nobar bareng komunitas, Sabtu 20.00 WIB di Himar Coffee.\n\nPETUNJUK PENUTUP: {event}\n\nPertanyaan: ada event apa minggu ini?",
     },
     {
         "role": "assistant",
-        "content": "Ada Nobar bareng komunitas kak, hari Sabtu jam 20.00 WIB di Himar Coffee. Yuk mampir!",
+        "content": "Ada Nobar bareng komunitas kak, hari Sabtu jam 20.00 WIB di Himar Coffee. Info lengkap, harga tiket, dan kuotanya ada di halaman Event lewat tombol \"Lihat jadwal event\" di bawah.",
     },
+]
+
+
+# Kalimat penutup per intent. Tombol yang disebut harus sama dengan tombol yang
+# ditambahkan backend (backend/src/controllers/chatController.js).
+PENUTUP_EVENT = 'info lengkap, harga tiket, dan kuota ada di halaman Event; di bawah jawabanmu ada tombol "Lihat jadwal event".'
+PENUTUP_MENU = 'foto, varian, harga lengkap, dan pemesanan ada di halaman Menu; di bawah jawabanmu ada tombol "Lihat menu".'
+PENUTUP_UMUM = ("menu lengkap ada di halaman Menu website Himar Coffee. Di bawah jawabanmu TIDAK ada tombol, "
+                "jadi jangan menyebut tombol apa pun. Bila pertanyaan di luar Himar, cukup tawarkan bantuan seputar Himar.")
+PENUTUP = {
+    "tanya_event": PENUTUP_EVENT,
+    "tanya_menu": PENUTUP_MENU,
+    "tanya_harga": PENUTUP_MENU,
+    "tanya_menu_favorit": PENUTUP_MENU,
+}
+FEW_SHOT = [
+    {**m, "content": m["content"].replace("{menu}", PENUTUP_MENU).replace("{event}", PENUTUP_EVENT)}
+    for m in FEW_SHOT
 ]
 
 
 def build_messages(question: str, context: list[str], intent: str) -> list[dict]:
     ctx = "\n".join(context) if context else "(tidak ada konteks)"
+    penutup = PENUTUP.get(intent, PENUTUP_UMUM)
     return [
         {"role": "system", "content": SYSTEM_PROMPT},
         *FEW_SHOT,
-        {"role": "user", "content": f"KONTEKS:\n{ctx}\n\nPertanyaan: {question}"},
+        {"role": "user", "content": f"KONTEKS:\n{ctx}\n\nPETUNJUK PENUTUP: {penutup}\n\nPertanyaan: {question}"},
     ]
 
 
-def fallback_from_context(context: list[str]) -> str:
+PENUTUP_CADANGAN = {
+    "tanya_event": 'Info lengkapnya ada di halaman Event lewat tombol "Lihat jadwal event" di bawah.',
+    "tanya_menu": 'Detail lengkapnya ada di halaman Menu lewat tombol "Lihat menu" di bawah.',
+    "tanya_harga": 'Detail lengkapnya ada di halaman Menu lewat tombol "Lihat menu" di bawah.',
+    "tanya_menu_favorit": 'Detail lengkapnya ada di halaman Menu lewat tombol "Lihat menu" di bawah.',
+}
+
+
+def fallback_from_context(context: list[str], intent: str = "") -> str:
     teks = [re.sub(r"^\[[^\]]*\]\s*", "", c).strip() for c in context[:2]]
-    return "Maaf kak, asisten AI sedang sibuk, jadi ini info yang kutemukan:\n" + "\n".join(teks)
+    out = "Maaf kak, asisten AI sedang sibuk, jadi ini info yang kutemukan:\n" + "\n".join(teks)
+    return out + "\n" + PENUTUP_CADANGAN.get(intent, "Menu lengkap ada di halaman Menu website Himar Coffee.")
 
 
 def _call_groq_sync(messages: list[dict]) -> str:
@@ -126,4 +155,4 @@ async def generate(question: str, context: list[str], intent: str) -> str:
         logger.warning("LLM mengembalikan jawaban kosong, memakai fallback")
     except Exception as e:
         logger.warning("Panggilan LLM gagal (%s): %s", type(e).__name__, e)
-    return fallback_from_context(context)
+    return fallback_from_context(context, intent)

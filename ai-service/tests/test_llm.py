@@ -111,3 +111,36 @@ async def test_gemini_kunci_kosong(monkeypatch):
     monkeypatch.setattr(config, "LLM_PROVIDER", "gemini")
     monkeypatch.setattr(config, "GEMINI_API_KEY", "")
     assert "sedang sibuk" in await llm.generate("q", ["[A] x"], "tanya_menu")
+
+
+@pytest.mark.parametrize("intent,kata", [
+    ("tanya_event", "Lihat jadwal event"),
+    ("tanya_menu", "Lihat menu"),
+    ("tanya_harga", "Lihat menu"),
+    ("tanya_menu_favorit", "Lihat menu"),
+])
+def test_penutup_sesuai_tombol(intent, kata):
+    m = llm.build_messages("q", ["[A] x"], intent)
+    assert "PETUNJUK PENUTUP" in m[-1]["content"] and kata in m[-1]["content"]
+
+
+def test_penutup_tanpa_tombol_untuk_intent_lain():
+    m = llm.build_messages("q", ["[A] x"], "di_luar_konteks")
+    c = m[-1]["content"]
+    assert "PETUNJUK PENUTUP" in c and "Lihat menu" not in c and "jangan menyebut tombol" in c
+
+
+def test_larangan_basa_basi_dan_contoh_konsisten():
+    assert "Selamat menikmati" in llm.SYSTEM_PROMPT  # disebut sebagai larangan
+    for x in llm.FEW_SHOT:
+        if x["role"] == "assistant":
+            low = x["content"].lower()
+            assert "selamat menikmati" not in low and "yuk mampir" not in low
+            assert "halaman" in low
+
+
+def test_fallback_pakai_penutup_tombol():
+    out = llm.fallback_from_context(["[A] teks A"], "tanya_event")
+    assert out.rstrip().endswith('tombol "Lihat jadwal event" di bawah.')
+    out = llm.fallback_from_context(["[A] teks A"], "di_luar_konteks")
+    assert "tombol" not in out
