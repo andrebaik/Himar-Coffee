@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { MessageCircle, Navigation } from 'lucide-react';
-import OpenStatus from '../components/OpenStatus.jsx';
 import SocialLinks from '../components/SocialLinks.jsx';
 import HoursList from '../components/HoursList.jsx';
 import PageHeader from '../components/PageHeader.jsx';
@@ -26,9 +25,6 @@ export default function Visit() {
               <dt className="text-sm text-husk">Jam buka</dt>
               <dd className="headline mt-2 text-xl md:text-2xl">
                 <HoursList timeClassName="text-sand" />
-              </dd>
-              <dd className="mt-2">
-                <OpenStatus />
               </dd>
             </div>
             <div className="py-6">

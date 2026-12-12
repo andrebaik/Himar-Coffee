@@ -7,7 +7,6 @@ import { getDeliverySettings } from '../api/orders.js';
 import HimarWordmark from '../components/fx/HimarWordmark.jsx';
 import HimarEmblem from '../components/fx/HimarEmblem.jsx';
 import ImageWithFallback from '../components/ImageWithFallback.jsx';
-import OpenStatus from '../components/OpenStatus.jsx';
 import SocialLinks from '../components/SocialLinks.jsx';
 import WaveDivider from '../components/WaveDivider.jsx';
 import HoursList from '../components/HoursList.jsx';
@@ -92,7 +91,6 @@ export default function Landing() {
         >
           <p className="headline max-w-[24ch] text-[clamp(1.5rem,3.2vw,2.4rem)] leading-tight">{PROFILE.tagline}</p>
           <div className="flex flex-col gap-5 md:items-end">
-            <OpenStatus />
             <div className="flex flex-wrap gap-3">
               <Link to="/beranda" className="btn-sand min-h-14 px-8 text-lg">
                 Masuk ke beranda
@@ -221,9 +219,6 @@ export default function Landing() {
                 <dt className="text-sm text-husk">Jam buka</dt>
                 <dd className="headline mt-1 text-xl">
                   <HoursList timeClassName="text-sand" />
-                </dd>
-                <dd className="mt-2">
-                  <OpenStatus />
                 </dd>
               </div>
               <div className="py-5">

@@ -6,7 +6,6 @@ import client, { normalizeError } from '../api/client.js';
 import { getDeliverySettings } from '../api/orders.js';
 import ImageWithFallback from '../components/ImageWithFallback.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
-import OpenStatus from '../components/OpenStatus.jsx';
 import BlurText from '../components/fx/BlurText.jsx';
 import GlareHover from '../components/fx/GlareHover.jsx';
 import HimarEmblem from '../components/fx/HimarEmblem.jsx';
@@ -186,7 +185,6 @@ export default function Home() {
                 </button>
               </div>
               <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-husk">
-                <OpenStatus />
                 <span>{STORE.street}, Garut</span>
               </div>
             </motion.div>
