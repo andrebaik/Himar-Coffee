@@ -2,7 +2,8 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import HimarWordmark from './fx/HimarWordmark.jsx';
 import HoursList from './HoursList.jsx';
-import { STORE, WHATSAPP_URL, SOCIALS } from '../lib/store.js';
+import { STORE, WHATSAPP_URL } from '../lib/store.js';
+import SocialLinks from './SocialLinks.jsx';
 
 
 export default function Footer() {
@@ -24,11 +25,7 @@ export default function Footer() {
           <a className="link-night w-fit no-underline hover:underline" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
             WhatsApp barista
           </a>
-          {SOCIALS.map((s) => (
-            <a key={s.name} className="link-night inline-flex w-fit items-baseline gap-1.5 no-underline hover:underline" href={s.url} target="_blank" rel="noopener noreferrer">
-              {s.name} <span className="inline-block text-sm text-husk">{s.handle}</span>
-            </a>
-          ))}
+          <SocialLinks className="pt-3" />
         </nav>
 
         <div className="space-y-2 text-sm text-husk">
