@@ -8,6 +8,7 @@ import HimarWordmark from '../components/fx/HimarWordmark.jsx';
 import HimarEmblem from '../components/fx/HimarEmblem.jsx';
 import ImageWithFallback from '../components/ImageWithFallback.jsx';
 import OpenStatus from '../components/OpenStatus.jsx';
+import WaveDivider from '../components/WaveDivider.jsx';
 import HoursList from '../components/HoursList.jsx';
 import { getMenuImage } from '../lib/media.js';
 import { PROFILE } from '../content/profile.js';
@@ -103,7 +104,10 @@ export default function Landing() {
         </motion.div>
       </section>
 
-      {/* Cerita */}
+      <WaveDivider from="roast" to="crema" shape="pour" />
+
+      {/* Cerita dan nilai di atas warna crema */}
+      <div className="bg-crema pt-[var(--section-space)]">
       <section className="wrap grid gap-10 pb-[var(--section-space)] md:grid-cols-[1.2fr_1fr] md:items-center md:gap-16">
         <div>
           <h2 className="headline text-[clamp(2rem,5vw,3.5rem)]">{PROFILE.story.title}</h2>
@@ -127,32 +131,37 @@ export default function Landing() {
           ))}
         </div>
       </Section>
+      </div>
+
+      <WaveDivider from="crema" to="sand" shape="swirl" />
 
       {/* Angka nyata dari data menu, ditulis sebagai kalimat */}
-      <section className="pb-[var(--section-space)]">
+      <section className="bg-sand pb-[calc(var(--section-space)*0.75)] pt-[calc(var(--section-space)*0.5)]">
         <div className="wrap">
-          <p className="headline max-w-[28ch] text-[clamp(1.75rem,4.4vw,3.25rem)] leading-[1.15] text-foam/80">
+          <p className="headline max-w-[28ch] text-[clamp(1.75rem,4.4vw,3.25rem)] leading-[1.15] text-roast/75">
             {menus ? (
               <>
-                Hari ini ada <span className="display text-sand">{menus.length}</span> menu di daftar kami
+                Hari ini ada <span className="display text-roast">{menus.length}</span> menu di daftar kami
                 {signatureCount > 0 && (
                   <>
-                    , <span className="display text-sand">{signatureCount}</span> di antaranya racikan Signature
+                    , <span className="display text-roast">{signatureCount}</span> di antaranya racikan Signature
                   </>
                 )}
-                , dan pintu kami terbuka sejak jam <span className="display text-sand">7</span> pagi setiap hari.
+                , dan pintu kami terbuka sejak jam <span className="display text-roast">7</span> pagi setiap hari.
               </>
             ) : (
               <>
-                Pintu kami terbuka sejak jam <span className="display text-sand">7</span> pagi setiap hari, sampai larut malam.
+                Pintu kami terbuka sejak jam <span className="display text-roast">7</span> pagi setiap hari, sampai larut malam.
               </>
             )}
           </p>
         </div>
       </section>
 
+      <WaveDivider from="sand" to="roast" shape="pour" flip />
+
       {/* Ruang: foto kedai menyusul, sementara foto produk */}
-      <Section title="Ruang dan racikan">
+      <Section title="Ruang dan racikan" className="pt-[var(--section-space)]">
         <div className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-4 md:grid-rows-2 md:gap-4">
           <figure className="col-span-2 row-span-2 flex aspect-[16/9] flex-col items-center justify-center gap-4 rounded-[var(--radius-sheet)] border border-dashed border-line-strong bg-crema md:aspect-auto">
             <HimarEmblem title="" className="w-28 text-sand/20" />
