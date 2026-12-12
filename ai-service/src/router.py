@@ -1,6 +1,7 @@
 """Router intent: balasan tetap, FAQ, keluhan, RAG, atau tolak."""
 import json
 import random
+import re
 from pathlib import Path
 
 from .intent import get_predictor
@@ -34,12 +35,17 @@ def _pick(v):
     return random.choice(v) if isinstance(v, list) else v
 
 
+def _tokens(text: str) -> list[str]:
+    return re.findall(r"\w+", text.lower())
+
+
 def _sapaan(text: str) -> str:
     cfg = _data()["balasan_tetap"]["sapaan"]
-    if any(s in text for s in ["assalam", "asalam", "samlikum"]):
+    toks = _tokens(text)
+    if any(t.startswith(("assalam", "asalam", "samlikum")) for t in toks):
         return cfg["salam"]
     for waktu in ["pagi", "siang", "sore", "malam"]:
-        if waktu in text:
+        if waktu in toks:
             return cfg["berwaktu"].format(waktu=waktu)
     return _pick(cfg["umum"])
 
@@ -61,8 +67,10 @@ async def route(message: str, *, predictor=None, rag=None) -> dict:
         return _result(OOC, conf, tetap["fallback"], "tolak")
 
     # pengaman sapaan pendek
-    if (len(text.split()) <= 4 and any(s in text for s in SAPAAN_DASAR)
-            and not any(k in text for k in KATA_LAYANAN)):
+    toks = _tokens(text)
+    ada_sapaan = any(t in SAPAAN_DASAR or t.startswith(("assalam", "asalam"))
+                     for t in toks)
+    if len(toks) <= 4 and ada_sapaan and not any(t in KATA_LAYANAN for t in toks):
         return _result("sapaan", conf, _sapaan(text), "balasan_tetap")
 
     if not pred.get("clean_text", "x"):
