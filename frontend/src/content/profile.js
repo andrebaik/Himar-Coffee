@@ -4,7 +4,7 @@
 
 export const PROFILE = {
   // DRAF
-  tagline: 'Kedai kopi dari Tarogong Kidul, Garut, untuk kawanan yang suka berlama-lama.',
+  tagline: 'Kedai kopi di jantung Garut Kota, untuk kawanan yang suka berlama-lama.',
 
   story: {
     // DRAF

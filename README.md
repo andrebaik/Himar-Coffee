@@ -1,6 +1,6 @@
 # Himar Coffee Garut — Platform Digital Full-Stack UMKM
 
-Platform etalase digital modern, asisten chatbot AI cerdas, dan dasbor analitik penjualan untuk kedai kopi lokal **Himar Coffee Garut** (Tarogong Kidul, Garut, Jawa Barat).
+Platform etalase digital modern, asisten chatbot AI cerdas, dan dasbor analitik penjualan untuk kedai kopi lokal **Himar Coffee Garut** (Jl. Ahmad Yani No. 202, Garut Kota, Kabupaten Garut, Jawa Barat).
 
 ---
 

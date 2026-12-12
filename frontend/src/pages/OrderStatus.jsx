@@ -4,6 +4,7 @@ import { Check, Copy, MapPin, RefreshCw } from 'lucide-react';
 import { getOrderStatus } from '../api/orders.js';
 import { formatRupiah } from '../lib/format.js';
 import toast from 'react-hot-toast';
+import { STORE } from '../lib/store.js';
 
 const POLL_INTERVAL_MS = 3000;
 const FULFILLMENT_POLL_MS = 6000;
@@ -260,7 +261,7 @@ export default function OrderStatus() {
                 ? 'Order luar kota'
                 : order.fulfillment_type === 'delivery'
                   ? 'Himar Delivery'
-                  : 'Ambil di kedai, Jl. Patriot No. 12'}
+                  : `Ambil di kedai, ${STORE.street}`}
             </dd>
           </div>
           {isShipping && order.delivery_address && (

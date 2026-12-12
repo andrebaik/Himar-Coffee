@@ -2,8 +2,8 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import HimarWordmark from './fx/HimarWordmark.jsx';
 import { HOURS_LABEL } from '../lib/hours.js';
+import { STORE, WHATSAPP_URL } from '../lib/store.js';
 
-const WHATSAPP_URL = 'https://wa.me/62895620019593';
 
 export default function Footer() {
   return (
@@ -12,7 +12,7 @@ export default function Footer() {
         <div className="max-w-xs space-y-4">
           <p className="headline text-2xl">Himar Coffee</p>
           <p className="text-sm leading-6 text-husk">
-            Kedai kopi di Tarogong Kidul, Garut. Racikan signature, makanan hangat, dan tempat duduk sampai malam.
+            Kedai kopi di Garut Kota. Racikan signature, makanan hangat, dan tempat duduk sampai malam.
           </p>
         </div>
 
@@ -27,8 +27,9 @@ export default function Footer() {
         </nav>
 
         <div className="space-y-2 text-sm text-husk">
-          <p className="text-foam">Jl. Patriot No. 12</p>
-          <p>Tarogong Kidul, Garut, Jawa Barat</p>
+          <p className="text-foam">{STORE.street}</p>
+          <p>{STORE.area}</p>
+          <p>{STORE.region}</p>
           <p>{HOURS_LABEL}</p>
           <Link to="/admin/login" className="inline-flex min-h-11 items-center text-husk/70 hover:text-foam">
             Masuk admin

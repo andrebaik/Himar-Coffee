@@ -17,8 +17,8 @@ import MenuDetailModal from '../features/catalog/MenuDetailModal.jsx';
 import { formatDozenQty, formatRupiah, formatTanggal } from '../lib/format.js';
 import { HOURS_LABEL } from '../lib/hours.js';
 import { getEventImage, getMenuImage } from '../lib/media.js';
+import { STORE, MAPS_URL } from '../lib/store.js';
 
-const MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=Himar+Coffee+Garut';
 
 // Dua menu signature utama yang diprioritaskan pada beranda.
 const heroPriority = ['The Lost Sheep', 'Merry Gloss'];
@@ -193,7 +193,7 @@ export default function Home() {
               transition={{ duration: 0.8, delay: 1.3, ease: [0.16, 1, 0.3, 1] }}
             >
               <p className="prose-night mt-10 max-w-[44ch] text-lg">
-                Racikan signature, makanan hangat, dan meja panjang di Tarogong Kidul, Garut. Pesan dari sini, ambil
+                Racikan signature, makanan hangat, dan meja panjang di Garut Kota. Pesan dari sini, ambil
                 di bar atau kami antar.
               </p>
               <div className="mt-9 flex flex-wrap items-center gap-3">
@@ -208,7 +208,7 @@ export default function Home() {
               </div>
               <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-husk">
                 <OpenStatus />
-                <span>Jl. Patriot No. 12, Garut</span>
+                <span>{STORE.street}, Garut</span>
               </div>
             </motion.div>
           </div>
@@ -462,7 +462,7 @@ export default function Home() {
             <dl className="mt-8 grid gap-6 text-[0.95rem]">
               <div>
                 <dt className="text-husk">Alamat</dt>
-                <dd className="mt-1 text-foam">Jl. Patriot No. 12, Tarogong Kidul, Garut</dd>
+                <dd className="mt-1 text-foam">{STORE.street}, {STORE.area}</dd>
               </div>
               <div>
                 <dt className="text-husk">Jam buka</dt>

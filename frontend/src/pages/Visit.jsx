@@ -3,10 +3,8 @@ import { Link } from 'react-router-dom';
 import { MessageCircle, Navigation } from 'lucide-react';
 import OpenStatus from '../components/OpenStatus.jsx';
 import { HOURS_LABEL } from '../lib/hours.js';
+import { STORE, MAPS_URL, MAPS_EMBED_URL, WHATSAPP_URL } from '../lib/store.js';
 
-const WHATSAPP_URL = 'https://wa.me/62895620019593';
-const MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=Himar+Coffee+Garut';
-const MAPS_EMBED_URL = 'https://www.google.com/maps?q=Himar%20Coffee%20Garut&output=embed';
 
 export default function Visit() {
   return (
@@ -18,8 +16,8 @@ export default function Visit() {
           <dl className="divide-y divide-line border-y border-line">
             <div className="py-6">
               <dt className="text-sm text-husk">Alamat</dt>
-              <dd className="headline mt-2 text-2xl">Jl. Patriot No. 12</dd>
-              <dd className="mt-1 text-foam/75">Tarogong Kidul, Kabupaten Garut, Jawa Barat</dd>
+              <dd className="headline mt-2 text-2xl">{STORE.street}</dd>
+              <dd className="mt-1 text-foam/75">{STORE.area}, {STORE.region}</dd>
             </div>
             <div className="py-6">
               <dt className="text-sm text-husk">Jam buka</dt>

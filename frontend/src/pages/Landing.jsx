@@ -11,10 +11,8 @@ import OpenStatus from '../components/OpenStatus.jsx';
 import { HOURS_LABEL, OPEN_HOUR, CLOSE_HOUR } from '../lib/hours.js';
 import { getMenuImage } from '../lib/media.js';
 import { PROFILE } from '../content/profile.js';
+import { STORE, MAPS_URL, MAPS_EMBED_URL, WHATSAPP_URL } from '../lib/store.js';
 
-const WHATSAPP_URL = 'https://wa.me/62895620019593';
-const MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=Himar+Coffee+Garut';
-const MAPS_EMBED_URL = 'https://www.google.com/maps?q=Himar%20Coffee%20Garut&output=embed';
 const EASE = [0.16, 1, 0.3, 1];
 
 // Layanan yang bergantung pada setting admin; sisanya selalu tersedia.
@@ -74,7 +72,7 @@ export default function Landing() {
     <div>
       {/* Hero: satu momen besar, wordmark terungkap sekali */}
       <section className="wrap pb-[var(--section-space)] pt-10 md:pt-16">
-        <h1 className="sr-only">Himar Coffee, kedai kopi di Tarogong Kidul, Garut</h1>
+        <h1 className="sr-only">Himar Coffee, kedai kopi di {STORE.shortArea}, Garut</h1>
         <motion.div
           initial={reduceMotion ? false : { clipPath: 'inset(100% 0 0 0)', y: 40 }}
           animate={{ clipPath: 'inset(0% 0 0 0)', y: 0 }}
@@ -207,8 +205,8 @@ export default function Landing() {
             <dl className="divide-y divide-line border-y border-line">
               <div className="py-5">
                 <dt className="text-sm text-husk">Alamat</dt>
-                <dd className="headline mt-1 text-xl">Jl. Patriot No. 12</dd>
-                <dd className="text-foam/75">Tarogong Kidul, Kabupaten Garut, Jawa Barat</dd>
+                <dd className="headline mt-1 text-xl">{STORE.street}</dd>
+                <dd className="text-foam/75">{STORE.area}, {STORE.region}</dd>
               </div>
               <div className="py-5">
                 <dt className="text-sm text-husk">Jam buka</dt>
