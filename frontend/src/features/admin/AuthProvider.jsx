@@ -83,7 +83,7 @@ export function ProtectedRoute({ children }) {
   }
 
   if (!user) {
-    return <Navigate to="/admin/login" replace />;
+    return <Navigate to="/adminhimar/login" replace />;
   }
 
   return children;

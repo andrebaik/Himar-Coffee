@@ -93,7 +93,7 @@ function App() {
           />
 
           {/* Admin Routes */}
-          <Route path="/admin/login" element={<Login />} />
+          <Route path="/adminhimar/login" element={<Login />} />
           <Route path="/admin" element={<Navigate to="/admin/orders" replace />} />
           <Route
             path="/admin/orders"

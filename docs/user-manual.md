@@ -46,7 +46,7 @@ Platform digital Himar Coffee Garut dapat diakses langsung melalui peramban (bro
 Portal Admin dirancang khusus agar tim pengelola Himar Coffee dapat memperbarui katalog menu dan jadwal acara secara mandiri kapan pun dibutuhkan.
 
 ### 2.1 Masuk ke Portal Admin
-1. Akses halaman `/admin/login` melalui peramban.
+1. Akses halaman `/adminhimar/login` melalui peramban.
 2. Masukkan alamat email admin terdaftar (contoh: `himar@admin.com`) dan kata sandi yang telah ditentukan.
 3. Klik **"Masuk ke Dasbor"**. Sistem akan memverifikasi kredensial dan mengarahkan Anda ke ruang kerja admin.
 

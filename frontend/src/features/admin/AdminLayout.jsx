@@ -27,7 +27,7 @@ export default function AdminLayout({ children, title = 'Panel admin' }) {
 
   const handleLogout = () => {
     logout();
-    navigate('/admin/login');
+    navigate('/adminhimar/login');
   };
 
   return (
