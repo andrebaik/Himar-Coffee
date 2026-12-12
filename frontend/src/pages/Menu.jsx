@@ -142,11 +142,11 @@ export default function Menu() {
   // Uji coba gaya tampilan; dipertahankan saat filter kategori berubah.
   const gaya = searchParams.get('gaya') || '';
   const isGallery = gaya === 'galeri';
-  const isSplit = gaya === 'split';
+  // Default: split (kategori menempel di kiri). Gaya lain tetap bisa dibuka, mis. ?gaya=papan.
+  const isSplit = !gaya || gaya === 'split';
   const isBold = gaya === 'berani';
   const isEtalase = gaya === 'etalase';
-  // Default: buku menu bertumpuk. Gaya lama tetap bisa dibuka, mis. ?gaya=papan.
-  const isBook = !gaya || gaya === 'buku';
+  const isBook = gaya === 'buku';
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedQuery(searchQuery.trim()), 350);
