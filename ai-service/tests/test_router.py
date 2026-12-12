@@ -1,0 +1,100 @@
+import pytest
+
+from src.router import route
+
+pytestmark = pytest.mark.anyio
+
+
+class _Fake:
+    def __init__(self, d):
+        self.d = d
+
+    def predict(self, text):
+        return dict(self.d)
+
+
+def fake(intent, conf, raw=None, fb=None):
+    raw = raw or intent
+    if fb is None:
+        fb = intent == "fallback"
+    return _Fake({"intent": intent, "raw_intent": raw, "confidence": conf,
+                  "is_fallback": fb, "clean_text": "x"})
+
+
+class Spy:
+    def __init__(self, value=None):
+        self.value = value
+        self.calls = 0
+
+    async def __call__(self, message, intent):
+        self.calls += 1
+        return self.value
+
+
+async def test_jam():
+    r = await route("buka jam berapa", predictor=fake("tanya_jam_buka", .9))
+    assert r["routing"] == "faq" and "22.00" in r["reply"]
+
+
+async def test_lokasi():
+    r = await route("alamat di mana", predictor=fake("tanya_lokasi", .9))
+    assert r["routing"] == "faq" and "Ahmad Yani" in r["reply"]
+
+
+async def test_delivery():
+    r = await route("bisa delivery?", predictor=fake("tanya_pemesanan", .9))
+    assert "8.000" in r["reply"] and "30.000" in r["reply"]
+
+
+async def test_pembayaran():
+    r = await route("bisa bayar qris?", predictor=fake("tanya_pemesanan", .9))
+    assert "Midtrans" in r["reply"] and "QRIS" in r["reply"]
+
+
+async def test_cara_pesan():
+    r = await route("cara pesan gimana", predictor=fake("tanya_pemesanan", .9))
+    assert "Checkout" in r["reply"] and "WhatsApp" in r["reply"]
+
+
+async def test_keluhan():
+    r = await route("kopinya basi", predictor=fake("keluhan", .95))
+    assert r["intent"] == "keluhan" and r["routing"] == "keluhan"
+
+
+async def test_tiket_faq_dan_event_rag():
+    spy = Spy("Ada live music")
+    r = await route("harga tiket event", predictor=fake("tanya_event", .9), rag=spy)
+    assert r["routing"] == "faq" and spy.calls == 0
+    r = await route("ada event apa", predictor=fake("tanya_event", .9), rag=spy)
+    assert r["routing"] == "rag" and spy.calls == 1
+
+
+async def test_tolak_tanpa_rag():
+    rag = Spy()
+    r = await route("siapa presiden", predictor=fake("fallback", .9, raw="fallback"), rag=rag)
+    assert r["intent"] == "di_luar_konteks" and r["routing"] == "tolak" and rag.calls == 0
+
+
+async def test_menu_ke_rag():
+    r = await route("menu kopi apa aja", predictor=fake("tanya_menu", .9), rag=Spy("Ada Americano kak"))
+    assert r["routing"] == "rag" and r["reply"] == "Ada Americano kak" and r["intent"] == "tanya_menu"
+
+
+async def test_rag_kosong_tolak():
+    r = await route("cara bikin website", predictor=fake("fallback", .3, raw="tanya_menu", fb=True), rag=Spy(None))
+    assert r["routing"] == "tolak" and r["intent"] == "di_luar_konteks"
+
+
+async def test_rag_tidak_ada_tolak():
+    r = await route("menu apa", predictor=fake("tanya_menu", .9))
+    assert r["routing"] == "tolak"
+
+
+async def test_emoji_real():
+    r = await route("🙂🙂")
+    assert r["intent"] == "di_luar_konteks" and r["reply"]
+
+
+async def test_sapaan_pendek():
+    r = await route("malam min")
+    assert r["intent"] == "sapaan" and "malam" in r["reply"].lower()
