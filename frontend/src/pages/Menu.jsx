@@ -1,26 +1,101 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Search, X } from 'lucide-react';
+import { Plus, Search, X } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import client, { normalizeError } from '../api/client.js';
-import MenuCard from '../features/catalog/MenuCard.jsx';
+import MenuRow from '../features/catalog/MenuRow.jsx';
+import { formatRupiah } from '../lib/format.js';
+import { getMenuImage } from '../lib/media.js';
 import MenuDetailModal from '../features/catalog/MenuDetailModal.jsx';
 import CategoryFilter from '../features/catalog/CategoryFilter.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import { sortCategories } from '../lib/categories.js';
 import PageHeader from '../components/PageHeader.jsx';
 
-const GRID = 'grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 md:gap-x-6 xl:grid-cols-4';
+const SIGNATURE = 'Signature Coffee';
+const LIST = 'grid lg:grid-cols-2 lg:gap-x-14';
 
-function SkeletonGrid() {
+function SkeletonList() {
   return (
-    <div className={GRID}>
+    <ul className={LIST} aria-hidden="true">
       {Array.from({ length: 8 }).map((_, i) => (
-        <div key={i}>
-          <div className="skeleton-night aspect-[4/5] rounded-[var(--radius-card)]" />
-          <div className="skeleton-night mt-4 h-4 w-2/3 rounded-full" />
-        </div>
+        <li key={i} className="flex items-center gap-4 border-b border-line py-4">
+          <div className="skeleton-night h-16 w-16 shrink-0 rounded-xl" />
+          <div className="flex-1">
+            <div className="skeleton-night h-4 w-2/3 rounded-full" />
+            <div className="skeleton-night mt-2 h-3 w-1/2 rounded-full" />
+          </div>
+        </li>
       ))}
-    </div>
+    </ul>
+  );
+}
+
+// Signature di pita pasir: foto besar dilebur ke warna pasir, seperti racikan di landing.
+function SignatureShowcase({ items, onSelect }) {
+  return (
+    <section aria-labelledby="cat-signature" className="bg-sand py-12 text-roast md:py-16">
+      <div className="wrap">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 id="cat-signature" className="headline text-[clamp(2rem,4.5vw,3.25rem)] [color:inherit]">Signature Coffee</h2>
+          <p className="max-w-[40ch] text-roast/70">Racikan dari bar kami sendiri. Dihitung dua kali untuk minimum Himar Delivery.</p>
+        </div>
+        <ul className="no-scrollbar -mx-[var(--page-gutter)] mt-10 flex snap-x snap-mandatory scroll-px-[var(--page-gutter)] gap-5 overflow-x-auto px-[var(--page-gutter)] pb-2 md:mx-0 md:grid md:grid-cols-3 md:gap-8 md:overflow-visible md:px-0 lg:grid-cols-5">
+          {items.map((menu) => {
+            const img = getMenuImage(menu);
+            const isAvailable = menu.is_available !== false;
+            return (
+              <li key={menu.id} className={`w-[68%] shrink-0 snap-start sm:w-[42%] md:w-auto ${isAvailable ? '' : 'opacity-50'}`}>
+                <button
+                  type="button"
+                  onClick={() => isAvailable && onSelect(menu)}
+                  disabled={!isAvailable}
+                  aria-label={isAvailable ? `Pilih ${menu.name}, ${formatRupiah(menu.price)}` : `${menu.name}, sedang habis`}
+                  className="group block w-full text-left disabled:cursor-default"
+                >
+                  <span className="relative block aspect-square overflow-hidden bg-sand">
+                    {img ? (
+                      <img src={img} alt="" loading="lazy" className="h-full w-full object-cover mix-blend-multiply transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none" />
+                    ) : (
+                      <span className="flex h-full items-center justify-center bg-roast/[0.06]">
+                        <span className="headline px-4 text-center text-2xl text-roast/40 [color:inherit]">{menu.name}</span>
+                      </span>
+                    )}
+                    {isAvailable && (
+                      <span aria-hidden="true" className="absolute bottom-3 right-3 inline-flex h-11 w-11 items-center justify-center rounded-full bg-roast text-sand transition-transform duration-300 group-hover:scale-110">
+                        <Plus className="h-5 w-5" />
+                      </span>
+                    )}
+                  </span>
+                  <span className="mt-4 block border-t border-roast/20 pt-3">
+                    <span className="flex items-baseline justify-between gap-3">
+                      <span className="headline text-lg leading-snug [color:inherit]">{menu.name}</span>
+                      <span className="shrink-0 tabular-nums text-roast/80">{isAvailable ? formatRupiah(menu.price) : 'Habis'}</span>
+                    </span>
+                    {menu.description && <span className="mt-1.5 line-clamp-2 text-sm leading-6 text-roast/65">{menu.description}</span>}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function CategoryList({ cat, items, onSelect }) {
+  return (
+    <section aria-labelledby={`cat-${cat}`}>
+      <div className="flex items-baseline justify-between gap-4 border-b border-line-strong pb-3">
+        <h2 id={`cat-${cat}`} className="headline text-2xl md:text-3xl">{cat}</h2>
+        <span className="text-sm text-husk">{items.length} menu</span>
+      </div>
+      <ul className={LIST}>
+        {items.map((menu) => (
+          <MenuRow key={menu.id} menu={menu} onSelect={onSelect} />
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -96,6 +171,7 @@ export default function Menu() {
   }, [menus, categories, selectedCategory, debouncedQuery]);
 
   const hasFilter = Boolean(searchQuery || selectedCategory);
+  const signature = groups?.find((g) => g.cat === SIGNATURE)?.items ?? [];
 
   return (
     <div>
@@ -134,13 +210,17 @@ export default function Menu() {
         </div>
       </div>
 
-      <section className="wrap pb-[var(--section-space)] pt-8" aria-live="polite">
+      <div aria-live="polite">
         {error ? (
-          <ErrorMessage tone="night" message={error} onRetry={fetchMenus} />
+          <div className="wrap py-12">
+            <ErrorMessage tone="night" message={error} onRetry={fetchMenus} />
+          </div>
         ) : loading ? (
-          <SkeletonGrid />
+          <div className="wrap pb-[var(--section-space)] pt-8">
+            <SkeletonList />
+          </div>
         ) : menus.length === 0 ? (
-          <div className="py-16 text-center">
+          <div className="wrap py-16 text-center">
             <p className="headline text-2xl">Menu tidak ditemukan</p>
             <p className="mt-3 text-husk">
               {debouncedQuery ? `Tidak ada menu yang cocok dengan "${debouncedQuery}".` : 'Belum ada menu di kategori ini.'}
@@ -152,32 +232,31 @@ export default function Menu() {
             )}
           </div>
         ) : groups ? (
-          <div className="grid gap-16">
-            {groups.map(({ cat, items }) => (
-              <section key={cat} aria-labelledby={`cat-${cat}`}>
-                <div className="mb-6 flex items-baseline justify-between gap-4 border-b border-line pb-3">
-                  <h2 id={`cat-${cat}`} className="headline text-2xl md:text-3xl">{cat}</h2>
-                  <span className="text-sm text-husk">{items.length} menu</span>
-                </div>
-                <div className={GRID}>
-                  {items.map((menu) => (
-                    <MenuCard key={menu.id} menu={menu} onSelect={setSelectedMenu} />
-                  ))}
-                </div>
-              </section>
-            ))}
-          </div>
-        ) : (
           <>
-            <p className="mb-6 text-sm text-husk">{menus.length} menu</p>
-            <div className={GRID}>
-              {menus.map((menu) => (
-                <MenuCard key={menu.id} menu={menu} onSelect={setSelectedMenu} />
-              ))}
+            {signature.length > 0 && <SignatureShowcase items={signature} onSelect={setSelectedMenu} />}
+            <div className="wrap grid gap-16 pb-[var(--section-space)] pt-14">
+              {groups
+                .filter((g) => g.cat !== SIGNATURE)
+                .map(({ cat, items }) => (
+                  <CategoryList key={cat} cat={cat} items={items} onSelect={setSelectedMenu} />
+                ))}
             </div>
           </>
+        ) : selectedCategory === SIGNATURE && !debouncedQuery ? (
+          <SignatureShowcase items={menus} onSelect={setSelectedMenu} />
+        ) : (
+          <div className="wrap pb-[var(--section-space)] pt-8">
+            <p className="mb-2 text-sm text-husk">
+              {menus.length} menu{debouncedQuery ? ` untuk "${debouncedQuery}"` : ''}
+            </p>
+            <ul className={LIST}>
+              {menus.map((menu) => (
+                <MenuRow key={menu.id} menu={menu} onSelect={setSelectedMenu} />
+              ))}
+            </ul>
+          </div>
         )}
-      </section>
+      </div>
 
       <MenuDetailModal menu={selectedMenu} onClose={() => setSelectedMenu(null)} />
     </div>
