@@ -231,7 +231,7 @@ Swagger: http://localhost:8000/docs. Pastikan backend jalan di `BACKEND_URL` aga
 curl -X POST http://localhost:8000/api/v1/reindex -H "X-Internal-Key: <INTERNAL_API_KEY>"
 ```
 
-Status tes: `110 passed, 1 xfailed` (xfail = kasus "kerjakan tugas kuliah saya", keterbatasan model yang diketahui).
+Status tes: `114 passed, 1 xfailed` (xfail = kasus "kerjakan tugas kuliah saya", keterbatasan model yang diketahui).
 
 ### Variabel lingkungan
 
@@ -240,6 +240,7 @@ Status tes: `110 passed, 1 xfailed` (xfail = kasus "kerjakan tugas kuliah saya",
 | `PORT` | `8000` | Port service |
 | `GEMINI_API_KEY` | kosong | Kunci Gemini API (Google AI Studio) |
 | `GROQ_API_KEY` | kosong | Kunci Groq (cadangan). Bila kedua kunci kosong, jawaban memakai fallback dokumen |
+| `GROQ_API_KEYS` | kosong | Opsional: beberapa kunci Groq dipisah koma. Bila satu kunci kena batas (429), dipakai kunci berikutnya; kunci yang terakhir berhasil dicoba lebih dulu. Bila kosong, dipakai `GROQ_API_KEY` |
 | `LLM_PROVIDER` | kosong (otomatis) | `gemini`, `groq`, atau kosong: Gemini bila `GEMINI_API_KEY` terisi, selain itu Groq |
 | `GEMINI_MODEL` | `gemini-flash-latest` | Model Gemini; alias `-latest` selalu menunjuk Flash terbaru |
 | `INTERNAL_API_KEY` | wajib diisi (kunci sama dengan backend) | Kunci header `X-Internal-Key` untuk `/chat` dan `/reindex` |

@@ -60,6 +60,7 @@ async def test_jawaban_kosong_fallback(monkeypatch):
 async def test_kunci_kosong_fallback(monkeypatch):
     monkeypatch.setattr(config, "LLM_PROVIDER", "groq")
     monkeypatch.setattr(config, "GROQ_API_KEY", "")
+    monkeypatch.setattr(config, "GROQ_API_KEYS", "")
     out = await llm.generate("q", ["[A] teks A"], "tanya_menu")
     assert "sedang sibuk" in out and "teks A" in out
 
@@ -144,3 +145,58 @@ def test_fallback_pakai_penutup_tombol():
     assert out.rstrip().endswith('tombol "Lihat jadwal event" di bawah.')
     out = llm.fallback_from_context(["[A] teks A"], "di_luar_konteks")
     assert "tombol" not in out
+
+
+class _Limit(Exception):
+    status_code = 429
+
+
+def _pasang_kunci(monkeypatch, kunci, perilaku):
+    """perilaku: dict kunci -> 'ok' | 'limit' | 'error'. Mengembalikan list kunci yang dicoba."""
+    dicoba = []
+
+    def fake_sync(messages, api_key):
+        dicoba.append(api_key)
+        aksi = perilaku[api_key]
+        if aksi == "limit":
+            raise _Limit("429")
+        if aksi == "error":
+            raise RuntimeError("500")
+        return f"jawaban dari {api_key}"
+
+    monkeypatch.setattr(config, "GROQ_API_KEYS", ",".join(kunci))
+    monkeypatch.setattr(config, "GROQ_API_KEY", "")
+    monkeypatch.setattr(llm, "_call_groq_sync", fake_sync)
+    monkeypatch.setattr(llm, "_kunci_aktif", 0)
+    return dicoba
+
+
+def test_daftar_kunci(monkeypatch):
+    monkeypatch.setattr(config, "GROQ_API_KEYS", " k1, k2 ,,k3 ")
+    monkeypatch.setattr(config, "GROQ_API_KEY", "k1")
+    assert llm.groq_keys() == ["k1", "k2", "k3"]
+    monkeypatch.setattr(config, "GROQ_API_KEYS", "")
+    assert llm.groq_keys() == ["k1"]
+
+
+async def test_pindah_kunci_saat_429_dan_ingat_yang_berhasil(monkeypatch):
+    dicoba = _pasang_kunci(monkeypatch, ["k1", "k2", "k3"], {"k1": "limit", "k2": "ok", "k3": "ok"})
+    assert await llm._call_groq([]) == "jawaban dari k2"
+    assert dicoba == ["k1", "k2"]
+    dicoba.clear()
+    assert await llm._call_groq([]) == "jawaban dari k2"  # mulai dari kunci yang terakhir berhasil
+    assert dicoba == ["k2"]
+
+
+async def test_semua_kunci_limit_raise(monkeypatch):
+    dicoba = _pasang_kunci(monkeypatch, ["k1", "k2"], {"k1": "limit", "k2": "limit"})
+    with pytest.raises(_Limit):
+        await llm._call_groq([])
+    assert dicoba == ["k1", "k2"]
+
+
+async def test_error_bukan_429_tidak_pindah_kunci(monkeypatch):
+    dicoba = _pasang_kunci(monkeypatch, ["k1", "k2"], {"k1": "error", "k2": "ok"})
+    with pytest.raises(RuntimeError):
+        await llm._call_groq([])
+    assert dicoba == ["k1"]
