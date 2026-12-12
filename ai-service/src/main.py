@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from .config import INTERNAL_API_KEY
 from .catalog import fetch_catalog
-from .llm import generate_chat_response
+from .router import route
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("main")
@@ -48,7 +48,7 @@ async def health_check():
 @app.post("/api/v1/chat", response_model=ChatResponse)
 async def chat_endpoint(req: ChatRequest):
     try:
-        result = await generate_chat_response(req.message)
+        result = await route(req.message)
         return ChatResponse(
             intent=result["intent"],
             confidence=result["confidence"],
