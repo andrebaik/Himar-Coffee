@@ -5,7 +5,6 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useCart } from '../features/cart/CartContext.jsx';
 import HimarWordmark from './fx/HimarWordmark.jsx';
 import HimarEmblem from './fx/HimarEmblem.jsx';
-import OpenStatus from './OpenStatus.jsx';
 
 const navLinks = [
   { name: 'Beranda', path: '/beranda' },
@@ -65,9 +64,6 @@ export default function Navbar() {
         </nav>
 
         <div className="flex items-center gap-3">
-          <OpenStatus compact className="inline-flex lg:hidden" />
-          <OpenStatus className="hidden lg:inline-flex" />
-
           <button
             type="button"
             onClick={() => setIsOpen(true)}
