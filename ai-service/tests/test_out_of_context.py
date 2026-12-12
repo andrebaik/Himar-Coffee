@@ -38,7 +38,6 @@ class Spy:
 
 
 XFAIL = {
-    "skor bola semalam": "pengaman sapaan router cocok substring 'malam' pada 'semalam'",
     "kerjakan tugas kuliah saya": "model mengklasifikasikan sebagai keluhan (diketahui dari notebook DS)",
 }
 

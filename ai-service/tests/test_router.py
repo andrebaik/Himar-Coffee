@@ -103,3 +103,8 @@ async def test_sapaan_pendek():
 async def test_rag_sukses_tidak_pernah_fallback():
     r = await route("apa itu", predictor=fake("fallback", .3, raw="fallback", fb=True), rag=Spy("ctx"))
     assert r["intent"] == "di_luar_konteks" and r["routing"] == "rag"
+
+
+async def test_semalam_bukan_sapaan():
+    r = await route("skor bola semalam", predictor=fake("fallback", .9, fb=True), rag=Spy(None))
+    assert r["intent"] != "sapaan" and r["routing"] == "tolak"

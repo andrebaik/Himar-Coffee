@@ -99,6 +99,10 @@ class KnowledgeIndex:
         cocok.sort(key=lambda d: len(d["judul"]), reverse=True)
         return ["[" + d["judul"] + "] " + d["teks"] for d in cocok[:2]]
 
+    def docs_by_jenis(self, jenis: str) -> List[str]:
+        """Dokumen berjenis `jenis` dari rebuild terakhir, format "[judul] teks"."""
+        return ["[" + d["judul"] + "] " + d["teks"] for d in self._docs if d["jenis"] == jenis]
+
     def retrieve(self, query: str, k: int = 3) -> List[str]:
         hasil = self.cari_nama(query)
         for h in self.search(query, k):
