@@ -6,6 +6,7 @@ import MenuRow from '../features/catalog/MenuRow.jsx';
 import MenuTile from '../features/catalog/MenuTile.jsx';
 import SplitMenu from '../features/catalog/SplitMenu.jsx';
 import BoldMenu from '../features/catalog/BoldMenu.jsx';
+import Etalase from '../features/catalog/Etalase.jsx';
 import { formatRupiah } from '../lib/format.js';
 import { getMenuImage } from '../lib/media.js';
 import MenuDetailModal from '../features/catalog/MenuDetailModal.jsx';
@@ -142,6 +143,7 @@ export default function Menu() {
   const isGallery = gaya === 'galeri';
   const isSplit = gaya === 'split';
   const isBold = gaya === 'berani';
+  const isEtalase = gaya === 'etalase';
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedQuery(searchQuery.trim()), 350);
@@ -237,7 +239,7 @@ export default function Menu() {
       </PageHeader>
 
       {/* Chip kategori menempel di bawah navbar */}
-      <div className={`sticky top-[var(--nav-offset)] z-30 ${isSplit && !hasFilter ? 'lg:hidden' : ''} border-b border-line bg-roast/[0.97] transition-[top] duration-[450ms] ease-[var(--ease-out-quart)]`}>
+      <div className={`sticky top-[var(--nav-offset)] z-30 ${isSplit && !hasFilter ? 'lg:hidden' : ''} ${isEtalase && !hasFilter ? 'hidden' : ''} border-b border-line bg-roast/[0.97] transition-[top] duration-[450ms] ease-[var(--ease-out-quart)]`}>
         <div className="wrap py-2">
           <CategoryFilter categories={categories} selected={selectedCategory} onSelect={handleCategorySelect} />
         </div>
@@ -265,7 +267,9 @@ export default function Menu() {
             )}
           </div>
         ) : groups ? (
-          isBold ? (
+          isEtalase ? (
+            <Etalase groups={groups} />
+          ) : isBold ? (
             <BoldMenu groups={groups} onSelect={setSelectedMenu} />
           ) : isSplit ? (
             <SplitMenu groups={groups} onSelect={setSelectedMenu} />
