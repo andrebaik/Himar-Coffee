@@ -134,7 +134,7 @@ export default function MenuFormModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#281a13]/65 p-0 md:items-center md:p-6" role="presentation">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-roast-deep/65 p-0 md:items-center md:p-6" role="presentation">
       {/* Backdrop */}
       <div
         className="fixed inset-0"
@@ -142,16 +142,16 @@ export default function MenuFormModal({
       />
 
       {/* Modal */}
-      <div className="relative z-10 flex max-h-[94dvh] w-full max-w-3xl flex-col overflow-hidden border border-[#ded2c1] bg-[#fffdf8] shadow-[0_24px_70px_rgba(40,26,19,0.22)]" role="dialog" aria-modal="true" aria-labelledby="menu-form-title">
+      <div className="relative z-10 flex max-h-[94dvh] w-full max-w-3xl flex-col overflow-hidden border border-line-strong bg-crema shadow-[0_24px_60px_-20px_rgba(0,0,0,0.6)]" role="dialog" aria-modal="true" aria-labelledby="menu-form-title">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#ded2c1] bg-[#eee5d8] p-5">
-          <h2 id="menu-form-title" className="text-3xl leading-none text-[#281a13]">
+        <div className="flex items-center justify-between border-b border-line-strong bg-crema-high p-5">
+          <h2 id="menu-form-title" className="text-3xl leading-none text-foam">
             {isEditing ? 'Ubah Menu' : 'Tambah Menu Baru'}
           </h2>
           <button
             onClick={onClose}
             type="button"
-            className="inline-flex min-h-11 min-w-11 items-center justify-center text-[#6b625b] transition hover:bg-[#fffdf8] hover:text-[#281a13]"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center text-husk transition hover:bg-crema hover:text-foam"
             aria-label="Tutup formulir menu"
           >
             <X className="w-5 h-5" />
@@ -161,35 +161,35 @@ export default function MenuFormModal({
         {/* Scrollable Form */}
         <form onSubmit={handleSubmit} className="flex-1 space-y-5 overflow-y-auto p-5 md:p-7">
           {generalError && (
-            <div className="border-l-2 border-[#b5532c] bg-[#fff8f3] p-3 text-sm text-[#6b625b]" role="alert">
+            <div className="border-l-2 border-sand bg-crema-high p-3 text-sm text-husk" role="alert">
               {generalError}
             </div>
           )}
 
           {/* Nama Menu */}
           <div>
-            <label className="block text-xs font-semibold text-[#2B1B12] mb-1">
-              Nama Menu <span className="text-red-500">*</span>
+            <label className="block text-xs font-semibold text-foam mb-1">
+              Nama Menu <span className="text-red-300">*</span>
             </label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Contoh: Klepon Milky Coffee"
-              className={`w-full p-2.5 bg-[#FAF4EA]/40 border rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-[#B5532C] ${
-                fieldErrors.name ? 'border-red-500 bg-red-50/20' : 'border-[#E7DCCB]'
+              className={`w-full p-2.5 bg-roast/40 border rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-sand ${
+                fieldErrors.name ? 'border-red-400 bg-red-500/10' : 'border-line-strong'
               }`}
             />
             {fieldErrors.name && (
-              <p className="text-[11px] text-red-600 mt-1">{fieldErrors.name}</p>
+              <p className="text-xs text-red-300 mt-1">{fieldErrors.name}</p>
             )}
           </div>
 
           {/* Kategori & Harga Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-[#2B1B12] mb-1">
-                Kategori <span className="text-red-500">*</span>
+              <label className="block text-xs font-semibold text-foam mb-1">
+                Kategori <span className="text-red-300">*</span>
               </label>
               <input
                 type="text"
@@ -197,8 +197,8 @@ export default function MenuFormModal({
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
                 placeholder="Kopi, Non-Kopi, Makanan..."
-                className={`w-full p-2.5 bg-[#FAF4EA]/40 border rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-[#B5532C] ${
-                  fieldErrors.category ? 'border-red-500 bg-red-50/20' : 'border-[#E7DCCB]'
+                className={`w-full p-2.5 bg-roast/40 border rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-sand ${
+                  fieldErrors.category ? 'border-red-400 bg-red-500/10' : 'border-line-strong'
                 }`}
               />
               <datalist id="category-suggestions">
@@ -207,13 +207,13 @@ export default function MenuFormModal({
                 ))}
               </datalist>
               {fieldErrors.category && (
-                <p className="text-[11px] text-red-600 mt-1">{fieldErrors.category}</p>
+                <p className="text-xs text-red-300 mt-1">{fieldErrors.category}</p>
               )}
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#2B1B12] mb-1">
-                Harga Dasar (Rupiah) <span className="text-red-500">*</span>
+              <label className="block text-xs font-semibold text-foam mb-1">
+                Harga Dasar (Rupiah) <span className="text-red-300">*</span>
               </label>
               <input
                 type="number"
@@ -222,19 +222,19 @@ export default function MenuFormModal({
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
                 placeholder="25000"
-                className={`w-full p-2.5 bg-[#FAF4EA]/40 border rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-[#B5532C] ${
-                  fieldErrors.price ? 'border-red-500 bg-red-50/20' : 'border-[#E7DCCB]'
+                className={`w-full p-2.5 bg-roast/40 border rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-sand ${
+                  fieldErrors.price ? 'border-red-400 bg-red-500/10' : 'border-line-strong'
                 }`}
               />
               {fieldErrors.price && (
-                <p className="text-[11px] text-red-600 mt-1">{fieldErrors.price}</p>
+                <p className="text-xs text-red-300 mt-1">{fieldErrors.price}</p>
               )}
             </div>
           </div>
 
           {/* Deskripsi */}
           <div>
-            <label className="block text-xs font-semibold text-[#2B1B12] mb-1">
+            <label className="block text-xs font-semibold text-foam mb-1">
               Deskripsi Menu (opsional)
             </label>
             <textarea
@@ -243,23 +243,23 @@ export default function MenuFormModal({
               placeholder="Ceritakan rasa, bahan, atau keunikan menu ini..."
               rows={3}
               maxLength={1000}
-              className={`w-full p-2.5 bg-[#FAF4EA]/40 border rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-[#B5532C] resize-none ${
-                fieldErrors.description ? 'border-red-500' : 'border-[#E7DCCB]'
+              className={`w-full p-2.5 bg-roast/40 border rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-sand resize-none ${
+                fieldErrors.description ? 'border-red-500' : 'border-line-strong'
               }`}
             />
             {fieldErrors.description && (
-              <p className="text-[11px] text-red-600 mt-1">{fieldErrors.description}</p>
+              <p className="text-xs text-red-300 mt-1">{fieldErrors.description}</p>
             )}
           </div>
 
           {/* Upload Foto */}
           <div>
-            <label className="block text-xs font-semibold text-[#2B1B12] mb-1">
+            <label className="block text-xs font-semibold text-foam mb-1">
               Foto menu (JPEG, PNG, WebP, maksimal 2 MB)
             </label>
             <div className="flex items-center gap-4">
               {imageUrl ? (
-                <div className="relative w-24 h-24 rounded-xl border border-[#E7DCCB] overflow-hidden bg-[#FAF4EA] shrink-0">
+                <div className="relative w-24 h-24 rounded-xl border border-line-strong overflow-hidden bg-roast shrink-0">
                   <img
                     src={imageUrl}
                     alt="Preview"
@@ -274,7 +274,7 @@ export default function MenuFormModal({
                   </button>
                 </div>
               ) : (
-                <div className="w-24 h-24 rounded-xl border border-dashed border-[#E7DCCB] bg-[#FAF4EA]/50 flex items-center justify-center text-[#2B1B12]/40 shrink-0">
+                <div className="w-24 h-24 rounded-xl border border-dashed border-line-strong bg-roast/50 flex items-center justify-center text-foam/40 shrink-0">
                   <Coffee className="w-8 h-8" />
                 </div>
               )}
@@ -290,12 +290,12 @@ export default function MenuFormModal({
                 />
                 <label
                   htmlFor="menu-photo"
-                  className="inline-flex items-center gap-2 px-3 py-2 bg-white hover:bg-[#FAF4EA] border border-[#E7DCCB] rounded-xl text-xs font-medium text-[#2B1B12] transition cursor-pointer shadow-2xs"
+                  className="inline-flex items-center gap-2 px-3 py-2 bg-crema-high hover:bg-roast border border-line-strong rounded-xl text-xs font-medium text-foam transition cursor-pointer shadow-2xs"
                 >
-                  <Upload className="w-3.5 h-3.5 text-[#B5532C]" />
+                  <Upload className="w-3.5 h-3.5 text-sand" />
                   {isUploading ? 'Mengunggah...' : 'Pilih Foto'}
                 </label>
-                <p className="text-[10px] text-[#2B1B12]/60">
+                <p className="text-[10px] text-foam/60">
                   Foto akan disimpan otomatis di Supabase Storage.
                 </p>
               </div>
@@ -303,22 +303,22 @@ export default function MenuFormModal({
           </div>
 
           {/* Varian Repeater */}
-          <div className="pt-2 border-t border-[#E7DCCB]">
+          <div className="pt-2 border-t border-line-strong">
             <div className="flex items-center justify-between mb-2">
-              <label className="text-xs font-semibold text-[#2B1B12]">
+              <label className="text-xs font-semibold text-foam">
                 Pilihan Varian (opsional)
               </label>
               <button
                 type="button"
                 onClick={handleAddVariant}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#B5532C] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-sand hover:underline cursor-pointer"
               >
                 <Plus className="w-3 h-3" /> Tambah Varian
               </button>
             </div>
 
             {variants.length === 0 ? (
-              <p className="text-[11px] text-[#2B1B12]/50 italic">
+              <p className="text-[11px] text-foam/50 italic">
                 Menu ini belum memiliki varian (misal: Panas, Dingin, Ekstra Shot).
               </p>
             ) : (
@@ -330,23 +330,23 @@ export default function MenuFormModal({
                       value={v.name}
                       onChange={(e) => handleUpdateVariant(idx, 'name', e.target.value)}
                       placeholder="Nama Varian (contoh: Iced)"
-                      className="flex-1 p-2 bg-[#FAF4EA]/40 border border-[#E7DCCB] rounded-xl text-xs focus:outline-none"
+                      className="flex-1 p-2 bg-roast/40 border border-line-strong rounded-xl text-xs focus:outline-none"
                     />
                     <div className="w-36 flex items-center gap-1">
-                      <span className="text-[10px] text-[#2B1B12]/60">+Rp</span>
+                      <span className="text-[10px] text-foam/60">+Rp</span>
                       <input
                         type="number"
                         min="0"
                         value={v.extra_price}
                         onChange={(e) => handleUpdateVariant(idx, 'extra_price', e.target.value)}
                         placeholder="3000"
-                        className="w-full p-2 bg-[#FAF4EA]/40 border border-[#E7DCCB] rounded-xl text-xs focus:outline-none"
+                        className="w-full p-2 bg-roast/40 border border-line-strong rounded-xl text-xs focus:outline-none"
                       />
                     </div>
                     <button
                       type="button"
                       onClick={() => handleRemoveVariant(idx)}
-                      className="p-2 text-red-500 hover:text-red-700 cursor-pointer"
+                      className="p-2 text-red-300 hover:text-red-200 cursor-pointer"
                       aria-label="Hapus varian"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -358,41 +358,41 @@ export default function MenuFormModal({
           </div>
 
           {/* Switches (Unggulan & Tersedia) */}
-          <div className="pt-2 border-t border-[#E7DCCB] flex flex-wrap gap-6">
-            <label className="flex items-center gap-2 text-xs font-semibold text-[#2B1B12] cursor-pointer">
+          <div className="pt-2 border-t border-line-strong flex flex-wrap gap-6">
+            <label className="flex items-center gap-2 text-xs font-semibold text-foam cursor-pointer">
               <input
                 type="checkbox"
                 checked={isFeatured}
                 onChange={(e) => setIsFeatured(e.target.checked)}
-                className="w-4 h-4 text-[#B5532C] rounded border-[#E7DCCB] focus:ring-[#B5532C]"
+                className="w-4 h-4 text-sand rounded border-line-strong focus:ring-sand"
               />
               <span>Tandai sebagai Menu Unggulan (Tampil di Beranda)</span>
             </label>
 
-            <label className="flex items-center gap-2 text-xs font-semibold text-[#2B1B12] cursor-pointer">
+            <label className="flex items-center gap-2 text-xs font-semibold text-foam cursor-pointer">
               <input
                 type="checkbox"
                 checked={isAvailable}
                 onChange={(e) => setIsAvailable(e.target.checked)}
-                className="w-4 h-4 text-[#B5532C] rounded border-[#E7DCCB] focus:ring-[#B5532C]"
+                className="w-4 h-4 text-sand rounded border-line-strong focus:ring-sand"
               />
               <span>Menu Tersedia untuk Dipesan</span>
             </label>
           </div>
 
           {/* Footer Submit */}
-          <div className="pt-4 border-t border-[#E7DCCB] flex justify-end gap-3">
+          <div className="pt-4 border-t border-line-strong flex justify-end gap-3">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl border border-[#E7DCCB] text-xs font-medium text-[#2B1B12] hover:bg-[#FAF4EA] transition cursor-pointer"
+              className="px-4 py-2.5 rounded-xl border border-line-strong text-xs font-medium text-foam hover:bg-roast transition cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isSubmitting || isUploading}
-              className="px-5 py-2.5 rounded-xl bg-[#B5532C] hover:bg-[#a04622] disabled:bg-gray-400 text-white text-xs font-medium transition cursor-pointer flex items-center gap-2"
+              className="px-5 py-2.5 rounded-xl bg-sand hover:bg-foam disabled:opacity-50 text-roast text-xs font-medium transition cursor-pointer flex items-center gap-2"
             >
               {isSubmitting ? (
                 <>

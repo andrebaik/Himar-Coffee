@@ -76,8 +76,8 @@ export function ProtectedRoute({ children }) {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#FAF4EA] flex items-center justify-center">
-        <div className="w-8 h-8 border-3 border-[#B5532C] border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen bg-roast flex items-center justify-center">
+        <div className="w-8 h-8 border-3 border-sand border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }

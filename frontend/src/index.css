@@ -69,6 +69,7 @@
 }
 
 html {
+  color-scheme: dark;
   min-width: 320px;
   scroll-behavior: smooth;
   background: var(--roast);

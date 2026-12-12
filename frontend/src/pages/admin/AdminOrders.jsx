@@ -31,27 +31,27 @@ import toast from 'react-hot-toast';
 const PAYMENT_STATUS_META = {
   paid: {
     label: 'Dibayar',
-    className: 'border-[#6f8f72]/60 bg-[#f2f6f2] text-[#3f5c42]',
+    className: 'border-facet/60 bg-crema-high text-facet',
     icon: CheckCircle2,
   },
   pending: {
     label: 'Menunggu bayar',
-    className: 'border-[#d9a441]/60 bg-[#fdf6e7] text-[#8a6414]',
+    className: 'border-sand/60 bg-crema-high text-sand',
     icon: Clock,
   },
   failed: {
     label: 'Gagal',
-    className: 'border-[#b5532c]/50 bg-[#fff8f3] text-[#8c3f25]',
+    className: 'border-sand/50 bg-crema-high text-sand',
     icon: XCircle,
   },
   expired: {
     label: 'Kedaluwarsa',
-    className: 'border-[#ded2c1] bg-[#eee5d8] text-[#6b625b]',
+    className: 'border-line-strong bg-crema-high text-husk',
     icon: XCircle,
   },
   cancelled: {
     label: 'Dibatalkan',
-    className: 'border-[#ded2c1] bg-[#eee5d8] text-[#6b625b]',
+    className: 'border-line-strong bg-crema-high text-husk',
     icon: XCircle,
   },
 };
@@ -221,15 +221,15 @@ export default function AdminOrders() {
   return (
     <AdminLayout title="Pesanan masuk">
       <div className="space-y-8">
-        <div className="flex flex-col gap-5 border-b border-[#ded2c1] pb-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-col gap-5 border-b border-line-strong pb-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="max-w-2xl text-sm leading-7 text-[#6b625b]">
+            <p className="max-w-2xl text-sm leading-7 text-husk">
               Pantau pesanan online Midtrans yang masuk ke barista, buka titik lokasi Himar Delivery, dan perbarui progres pesanan pelanggan.
             </p>
-            <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-[#6b625b]">
+            <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-husk">
               <span>{total} pesanan sesuai filter</span>
               {activePaidCount > 0 && (
-                <span className="inline-flex items-center gap-1.5 font-bold text-[#b5532c]">
+                <span className="inline-flex items-center gap-1.5 font-bold text-sand">
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                   {activePaidCount} pesanan aktif di halaman ini perlu diproses
                 </span>
@@ -241,7 +241,7 @@ export default function AdminOrders() {
             type="button"
             onClick={() => fetchOrders()}
             disabled={loading}
-            className="inline-flex min-h-11 items-center justify-center gap-2 border border-[#281a13] bg-[#fffdf8] px-4 text-xs font-bold uppercase tracking-[0.1em] text-[#281a13] transition hover:bg-[#281a13] hover:text-white disabled:opacity-50"
+            className="inline-flex min-h-11 items-center justify-center gap-2 border border-sand bg-crema px-4 text-xs font-bold text-foam transition hover:bg-roast-deep hover:text-sand disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
             Segarkan
@@ -255,12 +255,12 @@ export default function AdminOrders() {
           <div className="relative">
             <label
               htmlFor="admin-order-search"
-              className="mb-2 block text-[0.65rem] font-bold uppercase tracking-[0.12em] text-[#281a13]"
+              className="mb-2 block text-xs font-bold text-foam"
             >
               Cari kode / pemesan
             </label>
             <Search
-              className="pointer-events-none absolute bottom-3.5 left-0 h-4 w-4 text-[#b5532c]"
+              className="pointer-events-none absolute bottom-3.5 left-0 h-4 w-4 text-sand"
               aria-hidden="true"
             />
             <input
@@ -269,14 +269,14 @@ export default function AdminOrders() {
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="HIMAR-... atau nama pemesan"
-              className="min-h-11 w-full border-b border-[#281a13] bg-transparent pl-7 text-sm placeholder:text-[#6b625b]/70 focus:border-[#b5532c] focus:outline-none"
+              className="min-h-11 w-full border-b border-sand bg-transparent pl-7 text-sm placeholder:text-husk/70 focus:border-sand focus:outline-none"
             />
           </div>
 
           <div>
             <label
               htmlFor="filter-payment-status"
-              className="mb-2 block text-[0.65rem] font-bold uppercase tracking-[0.12em] text-[#281a13]"
+              className="mb-2 block text-xs font-bold text-foam"
             >
               Status pembayaran
             </label>
@@ -287,7 +287,7 @@ export default function AdminOrders() {
                 setStatusFilter(e.target.value);
                 setPage(1);
               }}
-              className="min-h-11 w-full border border-[#281a13] bg-[#fffdf8] px-3 text-sm focus:border-[#b5532c] focus:outline-none"
+              className="min-h-11 w-full border border-sand bg-crema px-3 text-sm focus:border-sand focus:outline-none"
             >
               <option value="">Semua pembayaran</option>
               <option value="paid">Sudah dibayar (Paid)</option>
@@ -301,7 +301,7 @@ export default function AdminOrders() {
           <div>
             <label
               htmlFor="filter-fulfillment-type"
-              className="mb-2 block text-[0.65rem] font-bold uppercase tracking-[0.12em] text-[#281a13]"
+              className="mb-2 block text-xs font-bold text-foam"
             >
               Metode pemenuhan
             </label>
@@ -312,7 +312,7 @@ export default function AdminOrders() {
                 setTypeFilter(e.target.value);
                 setPage(1);
               }}
-              className="min-h-11 w-full border border-[#281a13] bg-[#fffdf8] px-3 text-sm focus:border-[#b5532c] focus:outline-none"
+              className="min-h-11 w-full border border-sand bg-crema px-3 text-sm focus:border-sand focus:outline-none"
             >
               <option value="">Semua metode</option>
               <option value="pickup">Ambil di kedai (Pickup)</option>
@@ -324,7 +324,7 @@ export default function AdminOrders() {
           <div>
             <label
               htmlFor="filter-fulfillment-progress"
-              className="mb-2 block text-[0.65rem] font-bold uppercase tracking-[0.12em] text-[#281a13]"
+              className="mb-2 block text-xs font-bold text-foam"
             >
               Progres dapur
             </label>
@@ -335,7 +335,7 @@ export default function AdminOrders() {
                 setFulfillmentFilter(e.target.value);
                 setPage(1);
               }}
-              className="min-h-11 w-full border border-[#281a13] bg-[#fffdf8] px-3 text-sm focus:border-[#b5532c] focus:outline-none"
+              className="min-h-11 w-full border border-sand bg-crema px-3 text-sm focus:border-sand focus:outline-none"
             >
               <option value="">Semua progres</option>
               <option value="waiting">Antrean dapur</option>
@@ -351,13 +351,13 @@ export default function AdminOrders() {
         {error && !loading && (
           <div
             role="alert"
-            className="border border-[#b5532c] bg-[#fff8f3] p-6 text-sm text-[#8c3f25]"
+            className="border border-sand bg-crema-high p-6 text-sm text-sand"
           >
             <p className="font-semibold">{error}</p>
             <button
               type="button"
               onClick={() => fetchOrders()}
-              className="mt-4 inline-flex min-h-10 items-center justify-center bg-[#b5532c] px-4 text-xs font-bold uppercase tracking-[0.1em] text-white transition hover:bg-[#8c3f25]"
+              className="mt-4 inline-flex min-h-10 items-center justify-center bg-sand px-4 text-xs font-bold text-roast transition hover:bg-foam"
             >
               Coba lagi
             </button>
@@ -370,15 +370,15 @@ export default function AdminOrders() {
             {[1, 2, 3].map((idx) => (
               <div
                 key={idx}
-                className="h-44 animate-pulse border border-[#ded2c1] bg-[#eee5d8]/70"
+                className="h-44 animate-pulse border border-line-strong bg-crema-high/70"
               />
             ))}
           </div>
         ) : !error && orders.length === 0 ? (
-          <div className="border border-[#ded2c1] bg-[#fffdf8] px-6 py-16 text-center">
-            <Coffee className="mx-auto h-10 w-10 text-[#b5532c]/70" aria-hidden="true" />
-            <h2 className="mt-4 font-serif text-2xl text-[#281a13]">Belum ada pesanan masuk</h2>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#6b625b]">
+          <div className="border border-line-strong bg-crema px-6 py-16 text-center">
+            <Coffee className="mx-auto h-10 w-10 text-sand/70" aria-hidden="true" />
+            <h2 className="mt-4 font-semibold [font-stretch:110%] text-2xl text-foam">Belum ada pesanan masuk</h2>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-husk">
               Pesanan online yang dibuat pelanggan lewat website akan langsung muncul di sini.
             </p>
           </div>
@@ -398,26 +398,26 @@ export default function AdminOrders() {
                 return (
                   <article
                     key={order.id}
-                    className={`border bg-[#fffdf8] transition ${
+                    className={`border bg-crema transition ${
                       isPaid && currentFulfillment !== 'completed'
-                        ? 'border-l-4 border-[#ded2c1] border-l-[#b5532c]'
-                        : 'border-[#ded2c1]'
+                        ? 'border-l-4 border-line-strong border-l-sand'
+                        : 'border-line-strong'
                     }`}
                   >
                     {/* Header Kartu Pesanan */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#ded2c1] bg-[#eee5d8]/55 px-5 py-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-strong bg-crema-high/55 px-5 py-4">
                       <div className="flex flex-wrap items-center gap-3">
-                        <span className="font-mono text-sm font-bold tracking-wide text-[#281a13]">
+                        <span className="font-mono text-sm font-bold tracking-wide text-foam">
                           {order.order_code}
                         </span>
                         <span
-                          className={`inline-flex items-center gap-1.5 border px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-[0.08em] ${payMeta.className}`}
+                          className={`inline-flex items-center gap-1.5 border px-2.5 py-1 text-xs font-bold ${payMeta.className}`}
                         >
                           <PayIcon className="h-3.5 w-3.5" aria-hidden="true" />
                           {payMeta.label}
                           {order.midtrans_payment_type ? ` · ${order.midtrans_payment_type}` : ''}
                         </span>
-                        <span className="inline-flex items-center gap-1.5 border border-[#4f6d52]/40 bg-[#fffdf8] px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-[0.08em] text-[#4f6d52]">
+                        <span className="inline-flex items-center gap-1.5 border border-facet/40 bg-crema px-2.5 py-1 text-xs font-bold text-facet">
                           {order.fulfillment_type === 'out_of_town' ? (
                             <>
                               <Globe className="h-3.5 w-3.5" aria-hidden="true" />
@@ -436,7 +436,7 @@ export default function AdminOrders() {
                           )}
                         </span>
                       </div>
-                      <span className="text-xs text-[#6b625b]">
+                      <span className="text-xs text-husk">
                         {formatTanggal(order.created_at)}
                       </span>
                     </div>
@@ -445,18 +445,18 @@ export default function AdminOrders() {
                     <div className="grid gap-6 p-5 lg:grid-cols-12">
                       {/* Kolom Pelanggan & Alamat */}
                       <div className="space-y-3 lg:col-span-4">
-                        <p className="text-[0.65rem] font-bold uppercase tracking-[0.12em] text-[#6b625b]">
+                        <p className="text-xs font-bold text-husk">
                           Pelanggan
                         </p>
-                        <p className="font-serif text-xl text-[#281a13]">{order.customer_name}</p>
-                        <div className="flex flex-wrap items-center gap-3 text-xs text-[#6b625b]">
+                        <p className="font-semibold [font-stretch:110%] text-xl text-foam">{order.customer_name}</p>
+                        <div className="flex flex-wrap items-center gap-3 text-xs text-husk">
                           <span>{order.customer_phone}</span>
                           {waUrl && (
                             <a
                               href={waUrl}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center gap-1 font-bold text-[#4f6d52] underline hover:text-[#281a13]"
+                              className="inline-flex items-center gap-1 font-bold text-facet underline hover:text-foam"
                             >
                               <Phone className="h-3.5 w-3.5" aria-hidden="true" />
                               Hubungi WA
@@ -465,8 +465,8 @@ export default function AdminOrders() {
                         </div>
 
                         {isShippingType(order.fulfillment_type) && (
-                          <div className="border-t border-[#ded2c1] pt-3 text-xs leading-6 text-[#281a13]">
-                            <p className="text-[0.65rem] font-bold uppercase tracking-[0.12em] text-[#6b625b]">
+                          <div className="border-t border-line-strong pt-3 text-xs leading-6 text-foam">
+                            <p className="text-xs font-bold text-husk">
                               Alamat pengiriman
                             </p>
                             <p className="mt-1">{order.delivery_address || '—'}</p>
@@ -475,7 +475,7 @@ export default function AdminOrders() {
                                 href={order.delivery_map_url}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="mt-2 inline-flex items-center gap-1.5 border border-[#b5532c] bg-[#fff8f3] px-3 py-1.5 text-[0.68rem] font-bold uppercase tracking-[0.08em] text-[#b5532c] transition hover:bg-[#b5532c] hover:text-white"
+                                className="mt-2 inline-flex items-center gap-1.5 border border-sand bg-crema-high px-3 py-1.5 text-xs font-bold text-sand transition hover:bg-sand hover:text-roast"
                               >
                                 <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
                                 Buka Titik Google Maps
@@ -485,65 +485,65 @@ export default function AdminOrders() {
                         )}
 
                         {order.note && (
-                          <div className="border-t border-[#ded2c1] pt-3 text-xs leading-6">
-                            <span className="font-bold uppercase tracking-[0.08em] text-[#6b625b]">
+                          <div className="border-t border-line-strong pt-3 text-xs leading-6">
+                            <span className="font-bold text-husk">
                               Catatan:{' '}
                             </span>
-                            <span className="text-[#281a13]">{order.note}</span>
+                            <span className="text-foam">{order.note}</span>
                           </div>
                         )}
                       </div>
 
                       {/* Kolom Item & Ringkasan Biaya */}
                       <div className="lg:col-span-5">
-                        <p className="text-[0.65rem] font-bold uppercase tracking-[0.12em] text-[#6b625b]">
+                        <p className="text-xs font-bold text-husk">
                           Rincian menu ({Array.isArray(order.items) ? order.items.length : 0} item)
                         </p>
-                        <ul className="mt-2 divide-y divide-[#ded2c1] border-y border-[#ded2c1] text-sm">
+                        <ul className="mt-2 divide-y divide-line-strong border-y border-line-strong text-sm">
                           {(order.items || []).map((item, idx) => (
                             <li
                               key={`${order.id}-item-${idx}`}
                               className="flex items-start justify-between gap-3 py-2.5"
                             >
                               <div className="min-w-0">
-                                <p className="font-semibold text-[#281a13]">
+                                <p className="font-semibold text-foam">
                                   {item.quantity}× {item.name}
                                   {item.variant ? ` (${item.variant})` : ''}
                                   {item.is_signature && (
-                                    <span className="ml-2 inline-block border border-[#b5532c]/50 px-1.5 py-0.5 text-[0.6rem] font-bold uppercase tracking-[0.08em] text-[#b5532c]">
+                                    <span className="ml-2 inline-block border border-sand/50 px-1.5 py-0.5 text-[0.6rem] font-bold text-sand">
                                       Signature
                                     </span>
                                   )}
                                 </p>
                               </div>
-                              <span className="shrink-0 text-xs font-semibold text-[#6b625b]">
+                              <span className="shrink-0 text-xs font-semibold text-husk">
                                 {formatRupiah(item.unit_price * item.quantity)}
                               </span>
                             </li>
                           ))}
                         </ul>
 
-                        <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2 text-xs text-[#6b625b]">
+                        <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2 text-xs text-husk">
                           <span>
                             Subtotal {formatRupiah(order.subtotal)}
                             {order.delivery_fee > 0
                               ? ` + Ongkir ${formatRupiah(order.delivery_fee)}`
                               : ''}
                           </span>
-                          <span className="font-serif text-lg font-bold text-[#b5532c]">
+                          <span className="font-semibold [font-stretch:110%] text-lg font-bold text-sand">
                             Total {formatRupiah(order.total)}
                           </span>
                         </div>
                       </div>
 
                       {/* Kolom Kontrol Progres / Aksi Barista */}
-                      <div className="flex flex-col justify-between gap-4 border-t border-[#ded2c1] pt-4 lg:col-span-3 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
+                      <div className="flex flex-col justify-between gap-4 border-t border-line-strong pt-4 lg:col-span-3 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
                         {isPaid ? (
                           <div className="space-y-3">
                             <div>
                               <label
                                 htmlFor={`fulfillment-select-${order.id}`}
-                                className="block text-[0.65rem] font-bold uppercase tracking-[0.12em] text-[#6b625b]"
+                                className="block text-xs font-bold text-husk"
                               >
                                 Progres pemenuhan
                               </label>
@@ -554,7 +554,7 @@ export default function AdminOrders() {
                                 onChange={(e) =>
                                   handleAdvanceFulfillment(order, e.target.value)
                                 }
-                                className="mt-2 min-h-11 w-full border border-[#281a13] bg-[#f7f2e9] px-3 text-xs font-bold uppercase tracking-[0.06em] text-[#281a13] focus:border-[#b5532c] focus:outline-none disabled:opacity-50"
+                                className="mt-2 min-h-11 w-full border border-sand bg-roast px-3 text-xs font-bold text-foam focus:border-sand focus:outline-none disabled:opacity-50"
                               >
                                 {getAllowedFulfillmentOptions(order.fulfillment_type).map(
                                   (opt) => (
@@ -573,13 +573,13 @@ export default function AdminOrders() {
                                 onClick={() =>
                                   handleAdvanceFulfillment(order, nextAction.next)
                                 }
-                                className="inline-flex min-h-11 w-full items-center justify-center gap-2 bg-[#b5532c] px-4 text-xs font-bold uppercase tracking-[0.1em] text-white transition hover:bg-[#8c3f25] disabled:opacity-50"
+                                className="inline-flex min-h-11 w-full items-center justify-center gap-2 bg-sand px-4 text-xs font-bold text-roast transition hover:bg-foam disabled:opacity-50"
                               >
                                 {NextIcon && <NextIcon className="h-4 w-4" aria-hidden="true" />}
                                 {isBusy ? 'Menyimpan…' : nextAction.label}
                               </button>
                             ) : (
-                              <div className="inline-flex min-h-11 w-full items-center justify-center gap-2 border border-[#6f8f72]/60 bg-[#f2f6f2] px-4 text-xs font-bold uppercase tracking-[0.1em] text-[#3f5c42]">
+                              <div className="inline-flex min-h-11 w-full items-center justify-center gap-2 border border-facet/60 bg-crema-high px-4 text-xs font-bold text-facet">
                                 <PackageCheck className="h-4 w-4" aria-hidden="true" />
                                 Pesanan Selesai
                               </div>
@@ -587,19 +587,19 @@ export default function AdminOrders() {
                           </div>
                         ) : order.status === 'pending' ? (
                           <div className="space-y-3">
-                            <p className="text-xs leading-5 text-[#6b625b]">
+                            <p className="text-xs leading-5 text-husk">
                               Pelanggan belum menyelesaikan pembayaran Midtrans. Jangan siapkan pesanan sebelum status berubah menjadi <strong>Dibayar</strong>.
                             </p>
                             <button
                               type="button"
                               onClick={() => setCancellingOrder(order)}
-                              className="inline-flex min-h-11 w-full items-center justify-center border border-[#b5532c]/60 px-4 text-xs font-bold uppercase tracking-[0.1em] text-[#8c3f25] transition hover:bg-[#b5532c] hover:text-white"
+                              className="inline-flex min-h-11 w-full items-center justify-center border border-sand/60 px-4 text-xs font-bold text-sand transition hover:bg-sand hover:text-roast"
                             >
                               Batalkan Pesanan
                             </button>
                           </div>
                         ) : (
-                          <p className="text-xs leading-5 text-[#6b625b]">
+                          <p className="text-xs leading-5 text-husk">
                             Pesanan ini sudah berakhir ({payMeta.label.toLowerCase()}) dan tidak memerlukan tindakan barista.
                           </p>
                         )}
@@ -610,8 +610,8 @@ export default function AdminOrders() {
               })}
 
               {totalPages > 1 && (
-                <div className="flex items-center justify-between border border-[#ded2c1] bg-[#eee5d8] px-5 py-4">
-                  <span className="text-xs text-[#6b625b]">
+                <div className="flex items-center justify-between border border-line-strong bg-crema-high px-5 py-4">
+                  <span className="text-xs text-husk">
                     Halaman {page} dari {totalPages}
                   </span>
                   <div className="flex gap-2">
@@ -619,7 +619,7 @@ export default function AdminOrders() {
                       type="button"
                       onClick={() => setPage((value) => Math.max(1, value - 1))}
                       disabled={page <= 1}
-                      className="inline-flex min-h-11 min-w-11 items-center justify-center border border-[#ded2c1] bg-[#fffdf8] disabled:opacity-40"
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center border border-line-strong bg-crema disabled:opacity-40"
                       aria-label="Halaman sebelumnya"
                     >
                       <ChevronLeft className="h-4 w-4" aria-hidden="true" />
@@ -628,7 +628,7 @@ export default function AdminOrders() {
                       type="button"
                       onClick={() => setPage((value) => Math.min(totalPages, value + 1))}
                       disabled={page >= totalPages}
-                      className="inline-flex min-h-11 min-w-11 items-center justify-center border border-[#ded2c1] bg-[#fffdf8] disabled:opacity-40"
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center border border-line-strong bg-crema disabled:opacity-40"
                       aria-label="Halaman berikutnya"
                     >
                       <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -644,28 +644,28 @@ export default function AdminOrders() {
       {/* Modal Konfirmasi Pembatalan Pesanan Pending */}
       {cancellingOrder && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#281a13]/60 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-roast-deep/60 p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="cancel-order-title"
         >
-          <div className="w-full max-w-md border border-[#ded2c1] bg-[#fffdf8] p-6 md:p-8">
-            <div className="flex items-center gap-3 text-[#b5532c]">
+          <div className="w-full max-w-md border border-line-strong bg-crema p-6 md:p-8">
+            <div className="flex items-center gap-3 text-sand">
               <AlertTriangle className="h-6 w-6 shrink-0" aria-hidden="true" />
-              <h2 id="cancel-order-title" className="font-serif text-2xl text-[#281a13]">
+              <h2 id="cancel-order-title" className="font-semibold [font-stretch:110%] text-2xl text-foam">
                 Batalkan pesanan?
               </h2>
             </div>
-            <p className="mt-4 text-sm leading-6 text-[#6b625b]">
-              Pesanan <strong className="text-[#281a13]">{cancellingOrder.order_code}</strong> atas nama{' '}
-              <strong className="text-[#281a13]">{cancellingOrder.customer_name}</strong> yang masih menunggu pembayaran akan ditandai sebagai dibatalkan.
+            <p className="mt-4 text-sm leading-6 text-husk">
+              Pesanan <strong className="text-foam">{cancellingOrder.order_code}</strong> atas nama{' '}
+              <strong className="text-foam">{cancellingOrder.customer_name}</strong> yang masih menunggu pembayaran akan ditandai sebagai dibatalkan.
             </p>
             <div className="mt-6 flex justify-end gap-3">
               <button
                 type="button"
                 disabled={isCancelling}
                 onClick={() => setCancellingOrder(null)}
-                className="inline-flex min-h-11 items-center justify-center border border-[#ded2c1] px-4 text-xs font-bold uppercase tracking-[0.1em] text-[#281a13] transition hover:border-[#281a13]"
+                className="inline-flex min-h-11 items-center justify-center border border-line-strong px-4 text-xs font-bold text-foam transition hover:border-sand"
               >
                 Kembali
               </button>
@@ -673,7 +673,7 @@ export default function AdminOrders() {
                 type="button"
                 disabled={isCancelling}
                 onClick={handleConfirmCancel}
-                className="inline-flex min-h-11 items-center justify-center bg-[#b5532c] px-5 text-xs font-bold uppercase tracking-[0.1em] text-white transition hover:bg-[#8c3f25] disabled:opacity-50"
+                className="inline-flex min-h-11 items-center justify-center bg-sand px-5 text-xs font-bold text-roast transition hover:bg-foam disabled:opacity-50"
               >
                 {isCancelling ? 'Membatalkan…' : 'Ya, Batalkan'}
               </button>

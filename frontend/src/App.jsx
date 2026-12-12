@@ -1,26 +1,37 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { CartProvider } from './features/cart/CartContext.jsx';
 import { AuthProvider, ProtectedRoute } from './features/admin/AuthProvider.jsx';
 import Layout from './components/Layout.jsx';
 import Home from './pages/Home.jsx';
-import Menu from './pages/Menu.jsx';
-import Events from './pages/Events.jsx';
-import Visit from './pages/Visit.jsx';
-import Checkout from './pages/Checkout.jsx';
-import OrderStatus from './pages/OrderStatus.jsx';
-import NotFound from './pages/NotFound.jsx';
-import Login from './pages/admin/Login.jsx';
-import AdminOrders from './pages/admin/AdminOrders.jsx';
-import AdminMenus from './pages/admin/AdminMenus.jsx';
-import AdminEvents from './pages/admin/AdminEvents.jsx';
-import AdminDashboard from './pages/admin/AdminDashboard.jsx';
-import AdminChatLogs from './pages/admin/AdminChatLogs.jsx';
+const Menu = lazy(() => import('./pages/Menu.jsx'));
+const Events = lazy(() => import('./pages/Events.jsx'));
+const Visit = lazy(() => import('./pages/Visit.jsx'));
+const Checkout = lazy(() => import('./pages/Checkout.jsx'));
+const OrderStatus = lazy(() => import('./pages/OrderStatus.jsx'));
+const NotFound = lazy(() => import('./pages/NotFound.jsx'));
+// Halaman admin dimuat terpisah supaya pengunjung publik tidak ikut mengunduhnya.
+const Login = lazy(() => import('./pages/admin/Login.jsx'));
+const AdminOrders = lazy(() => import('./pages/admin/AdminOrders.jsx'));
+const AdminMenus = lazy(() => import('./pages/admin/AdminMenus.jsx'));
+const AdminEvents = lazy(() => import('./pages/admin/AdminEvents.jsx'));
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard.jsx'));
+const AdminChatLogs = lazy(() => import('./pages/admin/AdminChatLogs.jsx'));
+
+function RouteFallback() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-roast" aria-busy="true">
+      <span className="h-8 w-8 animate-spin rounded-full border-2 border-sand border-t-transparent" />
+      <span className="sr-only">Memuat halaman</span>
+    </div>
+  );
+}
 
 function App() {
   return (
     <AuthProvider>
       <CartProvider>
+        <Suspense fallback={<RouteFallback />}>
         <Routes>
           {/* Public Routes with Layout (Navbar, Footer, CartDrawer, ChatWidget) */}
           <Route
@@ -119,6 +130,7 @@ function App() {
           {/* 404 Fallback */}
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </Suspense>
       </CartProvider>
     </AuthProvider>
   );

@@ -120,7 +120,7 @@ export default function EventFormModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#281a13]/65 p-0 md:items-center md:p-6" role="presentation">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-roast-deep/65 p-0 md:items-center md:p-6" role="presentation">
       {/* Backdrop */}
       <div
         className="fixed inset-0"
@@ -128,16 +128,16 @@ export default function EventFormModal({
       />
 
       {/* Modal */}
-      <div className="relative z-10 flex max-h-[94dvh] w-full max-w-2xl flex-col overflow-hidden border border-[#ded2c1] bg-[#fffdf8] shadow-[0_24px_70px_rgba(40,26,19,0.22)]" role="dialog" aria-modal="true" aria-labelledby="event-form-title">
+      <div className="relative z-10 flex max-h-[94dvh] w-full max-w-2xl flex-col overflow-hidden border border-line-strong bg-crema shadow-[0_24px_60px_-20px_rgba(0,0,0,0.6)]" role="dialog" aria-modal="true" aria-labelledby="event-form-title">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#ded2c1] bg-[#eee5d8] p-5">
-          <h2 id="event-form-title" className="text-3xl leading-none text-[#281a13]">
+        <div className="flex items-center justify-between border-b border-line-strong bg-crema-high p-5">
+          <h2 id="event-form-title" className="text-3xl leading-none text-foam">
             {isEditing ? 'Ubah Event' : 'Tambah Event Baru'}
           </h2>
           <button
             onClick={onClose}
             type="button"
-            className="inline-flex min-h-11 min-w-11 items-center justify-center text-[#6b625b] transition hover:bg-[#fffdf8] hover:text-[#281a13]"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center text-husk transition hover:bg-crema hover:text-foam"
             aria-label="Tutup formulir event"
           >
             <X className="w-5 h-5" />
@@ -147,51 +147,51 @@ export default function EventFormModal({
         {/* Scrollable Form */}
         <form onSubmit={handleSubmit} className="flex-1 space-y-5 overflow-y-auto p-5 md:p-7">
           {generalError && (
-            <div className="border-l-2 border-[#b5532c] bg-[#fff8f3] p-3 text-sm text-[#6b625b]" role="alert">
+            <div className="border-l-2 border-sand bg-crema-high p-3 text-sm text-husk" role="alert">
               {generalError}
             </div>
           )}
 
           {/* Judul Event */}
           <div>
-            <label className="block text-xs font-semibold text-[#2B1B12] mb-1">
-              Judul Event <span className="text-red-500">*</span>
+            <label className="block text-xs font-semibold text-foam mb-1">
+              Judul Event <span className="text-red-300">*</span>
             </label>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Contoh: Live Acoustic Night"
-              className={`w-full p-2.5 bg-[#FAF4EA]/40 border rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-[#B5532C] ${
-                fieldErrors.title ? 'border-red-500' : 'border-[#E7DCCB]'
+              className={`w-full p-2.5 bg-roast/40 border rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-sand ${
+                fieldErrors.title ? 'border-red-500' : 'border-line-strong'
               }`}
             />
             {fieldErrors.title && (
-              <p className="text-[11px] text-red-600 mt-1">{fieldErrors.title}</p>
+              <p className="text-xs text-red-300 mt-1">{fieldErrors.title}</p>
             )}
           </div>
 
           {/* Tanggal & Jam Event */}
           <div>
-            <label className="block text-xs font-semibold text-[#2B1B12] mb-1">
-              Tanggal & Waktu (WIB) <span className="text-red-500">*</span>
+            <label className="block text-xs font-semibold text-foam mb-1">
+              Tanggal & Waktu (WIB) <span className="text-red-300">*</span>
             </label>
             <input
               type="datetime-local"
               value={eventDate}
               onChange={(e) => setEventDate(e.target.value)}
-              className={`w-full p-2.5 bg-[#FAF4EA]/40 border rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-[#B5532C] ${
-                fieldErrors.event_date ? 'border-red-500' : 'border-[#E7DCCB]'
+              className={`w-full p-2.5 bg-roast/40 border rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-sand ${
+                fieldErrors.event_date ? 'border-red-500' : 'border-line-strong'
               }`}
             />
             {fieldErrors.event_date && (
-              <p className="text-[11px] text-red-600 mt-1">{fieldErrors.event_date}</p>
+              <p className="text-xs text-red-300 mt-1">{fieldErrors.event_date}</p>
             )}
           </div>
 
           {/* Lokasi */}
           <div>
-            <label className="block text-xs font-semibold text-[#2B1B12] mb-1">
+            <label className="block text-xs font-semibold text-foam mb-1">
               Lokasi / Panggung (opsional)
             </label>
             <input
@@ -199,13 +199,13 @@ export default function EventFormModal({
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               placeholder="Contoh: Panggung Indoor, Himar Coffee"
-              className="w-full p-2.5 bg-[#FAF4EA]/40 border border-[#E7DCCB] rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-[#B5532C]"
+              className="w-full p-2.5 bg-roast/40 border border-line-strong rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-sand"
             />
           </div>
 
           {/* Deskripsi */}
           <div>
-            <label className="block text-xs font-semibold text-[#2B1B12] mb-1">
+            <label className="block text-xs font-semibold text-foam mb-1">
               Deskripsi Event
             </label>
             <textarea
@@ -214,18 +214,18 @@ export default function EventFormModal({
               placeholder="Jelaskan detail acara, pengisi acara, atau ketentuan peserta..."
               rows={3}
               maxLength={2000}
-              className="w-full p-2.5 bg-[#FAF4EA]/40 border border-[#E7DCCB] rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-[#B5532C] resize-none"
+              className="w-full p-2.5 bg-roast/40 border border-line-strong rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-sand resize-none"
             />
           </div>
 
           {/* Upload Poster Event */}
           <div>
-            <label className="block text-xs font-semibold text-[#2B1B12] mb-1">
+            <label className="block text-xs font-semibold text-foam mb-1">
               Poster / Foto Event
             </label>
             <div className="flex items-center gap-4">
               {imageUrl ? (
-                <div className="relative w-28 h-20 rounded-xl border border-[#E7DCCB] overflow-hidden bg-[#FAF4EA] shrink-0">
+                <div className="relative w-28 h-20 rounded-xl border border-line-strong overflow-hidden bg-roast shrink-0">
                   <img
                     src={imageUrl}
                     alt="Preview"
@@ -240,7 +240,7 @@ export default function EventFormModal({
                   </button>
                 </div>
               ) : (
-                <div className="w-28 h-20 rounded-xl border border-dashed border-[#E7DCCB] bg-[#FAF4EA]/50 flex items-center justify-center text-[#2B1B12]/40 shrink-0">
+                <div className="w-28 h-20 rounded-xl border border-dashed border-line-strong bg-roast/50 flex items-center justify-center text-foam/40 shrink-0">
                   <Calendar className="w-6 h-6" />
                 </div>
               )}
@@ -256,9 +256,9 @@ export default function EventFormModal({
                 />
                 <label
                   htmlFor="event-photo"
-                  className="inline-flex items-center gap-2 px-3 py-2 bg-white hover:bg-[#FAF4EA] border border-[#E7DCCB] rounded-xl text-xs font-medium text-[#2B1B12] transition cursor-pointer shadow-2xs"
+                  className="inline-flex items-center gap-2 px-3 py-2 bg-crema-high hover:bg-roast border border-line-strong rounded-xl text-xs font-medium text-foam transition cursor-pointer shadow-2xs"
                 >
-                  <Upload className="w-3.5 h-3.5 text-[#B5532C]" />
+                  <Upload className="w-3.5 h-3.5 text-sand" />
                   {isUploading ? 'Mengunggah...' : 'Pilih Poster'}
                 </label>
               </div>
@@ -266,31 +266,31 @@ export default function EventFormModal({
           </div>
 
           {/* Switch Status Publikasi */}
-          <div className="pt-2 border-t border-[#E7DCCB]">
-            <label className="flex items-center gap-2 text-xs font-semibold text-[#2B1B12] cursor-pointer">
+          <div className="pt-2 border-t border-line-strong">
+            <label className="flex items-center gap-2 text-xs font-semibold text-foam cursor-pointer">
               <input
                 type="checkbox"
                 checked={isPublished}
                 onChange={(e) => setIsPublished(e.target.checked)}
-                className="w-4 h-4 text-[#B5532C] rounded border-[#E7DCCB] focus:ring-[#B5532C]"
+                className="w-4 h-4 text-sand rounded border-line-strong focus:ring-sand"
               />
               <span>Terbitkan Event (Tampilkan ke Publik)</span>
             </label>
           </div>
 
           {/* Submit buttons */}
-          <div className="pt-4 border-t border-[#E7DCCB] flex justify-end gap-3">
+          <div className="pt-4 border-t border-line-strong flex justify-end gap-3">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl border border-[#E7DCCB] text-xs font-medium text-[#2B1B12] hover:bg-[#FAF4EA] transition cursor-pointer"
+              className="px-4 py-2.5 rounded-xl border border-line-strong text-xs font-medium text-foam hover:bg-roast transition cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isSubmitting || isUploading}
-              className="px-5 py-2.5 rounded-xl bg-[#B5532C] hover:bg-[#a04622] disabled:bg-gray-400 text-white text-xs font-medium transition cursor-pointer flex items-center gap-2"
+              className="px-5 py-2.5 rounded-xl bg-sand hover:bg-foam disabled:opacity-50 text-roast text-xs font-medium transition cursor-pointer flex items-center gap-2"
             >
               {isSubmitting ? (
                 <>
