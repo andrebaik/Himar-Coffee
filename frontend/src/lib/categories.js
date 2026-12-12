@@ -20,3 +20,18 @@ export function sortCategories(list) {
   };
   return [...list].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 }
+
+// Nama pendek untuk tab dan chip; nilai filter tetap nama kategori asli.
+export const CATEGORY_SHORT = {
+  'Signature Coffee': 'Signature',
+  'Coffee Based': 'Kopi',
+  'Milky Based': 'Susu',
+  'Tea Based': 'Teh',
+  'Mixed Drink': 'Mix',
+  'Mocktail Coffee': 'Mocktail',
+  'Main Course': 'Makan berat',
+  Appetizer: 'Pembuka',
+  'Light Bites': 'Camilan',
+  'Sweet Bites': 'Manis',
+  Additional: 'Tambahan',
+};

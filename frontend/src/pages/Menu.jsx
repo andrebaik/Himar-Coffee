@@ -7,6 +7,7 @@ import MenuTile from '../features/catalog/MenuTile.jsx';
 import SplitMenu from '../features/catalog/SplitMenu.jsx';
 import BoldMenu from '../features/catalog/BoldMenu.jsx';
 import Etalase from '../features/catalog/Etalase.jsx';
+import MenuBook from '../features/catalog/MenuBook.jsx';
 import { formatRupiah } from '../lib/format.js';
 import { getMenuImage } from '../lib/media.js';
 import MenuDetailModal from '../features/catalog/MenuDetailModal.jsx';
@@ -144,6 +145,8 @@ export default function Menu() {
   const isSplit = gaya === 'split';
   const isBold = gaya === 'berani';
   const isEtalase = gaya === 'etalase';
+  // Default: buku menu bertumpuk. Gaya lama tetap bisa dibuka, mis. ?gaya=papan.
+  const isBook = !gaya || gaya === 'buku';
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedQuery(searchQuery.trim()), 350);
@@ -168,7 +171,8 @@ export default function Menu() {
     setError(null);
     try {
       const params = {};
-      if (selectedCategory) params.category = selectedCategory;
+      // Buku menu memuat semua kategori; kategori di URL dipakai untuk melompat.
+      if (selectedCategory && !isBook) params.category = selectedCategory;
       if (debouncedQuery) params.q = debouncedQuery;
       const res = await client.get('/menus', { params });
       setMenus(res.data.data || []);
@@ -198,12 +202,12 @@ export default function Menu() {
 
   // Tanpa filter: kelompokkan per kategori supaya katalog panjang mudah dipindai.
   const groups = useMemo(() => {
-    if (selectedCategory || debouncedQuery) return null;
+    if (debouncedQuery || (selectedCategory && !isBook)) return null;
     const order = categories.length ? categories : sortCategories([...new Set(menus.map((m) => m.category))]);
     return order
       .map((cat) => ({ cat, items: menus.filter((m) => m.category === cat) }))
       .filter((g) => g.items.length > 0);
-  }, [menus, categories, selectedCategory, debouncedQuery]);
+  }, [menus, categories, selectedCategory, debouncedQuery, isBook]);
 
   const hasFilter = Boolean(searchQuery || selectedCategory);
   const signature = groups?.find((g) => g.cat === SIGNATURE)?.items ?? [];
@@ -212,7 +216,11 @@ export default function Menu() {
     <div>
       <PageHeader
         title="Menu"
-        description="Ketuk menu untuk memilih varian dan jumlah. Signature Coffee dihitung dua kali untuk minimum Himar Delivery."
+        description={
+          isBook
+            ? 'Ketuk harga untuk langsung menambah ke keranjang. Ketuk nama menu untuk melihat detail dan mengatur jumlah.'
+            : 'Ketuk menu untuk memilih varian dan jumlah. Signature Coffee dihitung dua kali untuk minimum Himar Delivery.'
+        }
       >
         <div className="relative w-full md:max-w-sm">
             <label htmlFor="menu-search" className="sr-only">Cari menu</label>
@@ -239,7 +247,7 @@ export default function Menu() {
       </PageHeader>
 
       {/* Chip kategori menempel di bawah navbar */}
-      <div className={`sticky top-[var(--nav-offset)] z-30 ${isSplit && !hasFilter ? 'lg:hidden' : ''} ${isEtalase && !hasFilter ? 'hidden' : ''} border-b border-line bg-roast/[0.97] transition-[top] duration-[450ms] ease-[var(--ease-out-quart)]`}>
+      <div className={`sticky top-[var(--nav-offset)] z-30 ${isSplit && !hasFilter ? 'lg:hidden' : ''} ${(isEtalase && !hasFilter) || isBook ? 'hidden' : ''} border-b border-line bg-roast/[0.97] transition-[top] duration-[450ms] ease-[var(--ease-out-quart)]`}>
         <div className="wrap py-2">
           <CategoryFilter categories={categories} selected={selectedCategory} onSelect={handleCategorySelect} />
         </div>
@@ -267,7 +275,9 @@ export default function Menu() {
             )}
           </div>
         ) : groups ? (
-          isEtalase ? (
+          isBook ? (
+            <MenuBook groups={groups} onSelect={setSelectedMenu} initialCategory={selectedCategory} />
+          ) : isEtalase ? (
             <Etalase groups={groups} />
           ) : isBold ? (
             <BoldMenu groups={groups} onSelect={setSelectedMenu} />
