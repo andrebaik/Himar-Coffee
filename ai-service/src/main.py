@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from .config import INTERNAL_API_KEY
 from . import rag
-from .rag import refresh_index
+from .rag import refresh_index, refresh_with_retry
 from .router import route
 
 logging.basicConfig(level=logging.INFO)
@@ -18,7 +18,7 @@ _background: set = set()
 async def lifespan(app: FastAPI):
     task = None
     if os.environ.get("AI_SKIP_STARTUP_INDEX") != "1":
-        task = asyncio.create_task(refresh_index())
+        task = asyncio.create_task(refresh_with_retry())
     yield
     if task and not task.done():
         task.cancel()
@@ -84,4 +84,4 @@ async def reindex_endpoint(x_internal_key: str = Header(None)):
 if __name__ == "__main__":
     import uvicorn
     from .config import PORT
-    uvicorn.run("main:app", host="0.0.0.0", port=PORT, reload=True)
+    uvicorn.run("src.main:app", host="0.0.0.0", port=PORT, reload=True)
