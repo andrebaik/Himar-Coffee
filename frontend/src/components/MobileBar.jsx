@@ -26,7 +26,7 @@ export default function MobileBar() {
         <NavLink
           to="/menu"
           className={({ isActive }) =>
-            `flex h-12 w-14 flex-col items-center justify-center gap-0.5 rounded-2xl text-[0.7rem] font-medium ${isActive ? 'bg-crema text-sand' : 'text-foam/70'}`
+            `flex h-12 w-12 shrink-0 min-[360px]:w-14 flex-col items-center justify-center gap-0.5 rounded-2xl text-[0.7rem] font-medium ${isActive ? 'bg-crema text-sand' : 'text-foam/70'}`
           }
         >
           <Coffee className="h-5 w-5" aria-hidden="true" />
@@ -36,26 +36,34 @@ export default function MobileBar() {
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className={`flex h-12 flex-1 items-center justify-between gap-3 rounded-full px-5 font-semibold transition-colors duration-300 active:scale-[0.98] ${
+          className={`flex h-12 min-w-0 flex-1 items-center justify-between gap-3 whitespace-nowrap rounded-full pl-3 pr-5 font-semibold transition-colors duration-300 active:scale-[0.98] ${
             hasItems ? 'bg-sand text-roast' : 'bg-crema text-sand'
           }`}
-          aria-label={hasItems ? `Buka keranjang, ${totalQuantity} item` : 'Buka keranjang'}
+          aria-label={hasItems ? `Buka keranjang, ${totalQuantity} item, total ${formatRupiah(estimatedTotal)}` : 'Buka keranjang'}
         >
-          <span className="inline-flex items-center gap-2">
-            <ShoppingBag className="h-5 w-5" aria-hidden="true" />
-            {hasItems ? (
-              <span key={totalQuantity} className="animate-badge-pop">{totalQuantity} item</span>
-            ) : (
-              'Keranjang'
-            )}
+          <span className="inline-flex items-center gap-2.5">
+            {/* Jumlah item jadi lencana di ikon supaya tombol tetap satu baris */}
+            <span className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center">
+              <ShoppingBag className="h-5 w-5" aria-hidden="true" />
+              {hasItems && (
+                <span
+                  key={totalQuantity}
+                  aria-hidden="true"
+                  className="animate-badge-pop absolute -right-0.5 -top-0.5 inline-flex h-[1.15rem] min-w-[1.15rem] items-center justify-center rounded-full bg-roast px-1 text-[0.65rem] font-bold leading-none tabular-nums text-sand"
+                >
+                  {totalQuantity > 99 ? '99+' : totalQuantity}
+                </span>
+              )}
+            </span>
+            {!hasItems && <span>Keranjang</span>}
           </span>
-          {hasItems && <span className="tabular-nums">{formatRupiah(estimatedTotal)}</span>}
+          {hasItems && <span className="text-[0.95rem] tabular-nums">{formatRupiah(estimatedTotal)}</span>}
         </button>
 
         <button
           type="button"
           onClick={openChat}
-          className="flex h-12 w-14 flex-col items-center justify-center gap-0.5 rounded-2xl text-[0.7rem] font-medium text-foam/70"
+          className="flex h-12 w-12 shrink-0 min-[360px]:w-14 flex-col items-center justify-center gap-0.5 rounded-2xl text-[0.7rem] font-medium text-foam/70"
         >
           <MessageCircle className="h-5 w-5" aria-hidden="true" />
           Tanya

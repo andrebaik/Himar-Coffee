@@ -180,11 +180,11 @@ export default function Home() {
       {/* HERO: emblem domba digambar, berlian berkilau sekali */}
       <section className="relative overflow-hidden">
         <div className="wrap relative grid items-center gap-8 pb-16 pt-6 lg:min-h-[min(calc(100svh-4.5rem),54rem)] lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:py-16">
-          <div className="order-2 lg:order-1">
+          <div className="order-2 min-w-0 lg:order-1">
             <BlurText
               as="h1"
               text="Kopi untuk kawanan."
-              className="display max-w-[9ch] text-[clamp(3.4rem,11vw,8.5rem)]"
+              className="display max-w-[9ch] text-[clamp(2.6rem,11vw,8.5rem)]"
               delay={0.6}
             />
             <motion.div

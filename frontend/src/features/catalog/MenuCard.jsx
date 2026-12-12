@@ -49,8 +49,8 @@ export default function MenuCard({ menu, onSelect, badge }) {
         )}
       </div>
 
-      <div className="mt-4 flex items-start justify-between gap-3">
-        <h3 className="text-[1.05rem] font-semibold leading-snug text-foam [font-stretch:108%]">
+      <div className="mt-4 flex flex-col gap-1 min-[400px]:flex-row min-[400px]:items-start min-[400px]:justify-between min-[400px]:gap-3">
+        <h3 className="min-w-0 break-words text-[1.05rem] font-semibold leading-snug text-foam [font-stretch:108%]">
           {/* Seluruh kartu bisa diklik lewat pseudo-element tombol ini */}
           <button
             type="button"
@@ -62,7 +62,7 @@ export default function MenuCard({ menu, onSelect, badge }) {
             {menu.name}
           </button>
         </h3>
-        <span className="shrink-0 pt-0.5 text-sm tabular-nums text-sand">{formatRupiah(menu.price)}</span>
+        <span className="shrink-0 text-sm tabular-nums text-sand min-[400px]:pt-0.5">{formatRupiah(menu.price)}</span>
       </div>
       {menu.description && <p className="mt-1.5 line-clamp-2 text-sm leading-6 text-husk">{menu.description}</p>}
     </article>
