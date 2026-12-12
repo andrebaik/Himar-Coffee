@@ -24,6 +24,7 @@ export const SUGGESTIONS = [
   'Menu unggulan apa saja?',
   'Ada event apa minggu ini?',
   'Gimana cara pesan?',
+  'Jam buka dan lokasinya di mana?',
 ];
 
 export function useChat() {

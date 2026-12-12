@@ -1,23 +1,59 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useLocation } from 'react-router-dom';
-import { ArrowUp, MessageCircle, X } from 'lucide-react';
+import { ArrowUp, X } from 'lucide-react';
 import { useChat, SUGGESTIONS } from './useChat.js';
-import MessageBubble from './MessageBubble.jsx';
+import { useMenuIndex } from './useMenuIndex.js';
+import MessageBubble, { Stamp } from './MessageBubble.jsx';
+import MenuDetailModal from '../catalog/MenuDetailModal.jsx';
 import HimarEmblem from '../../components/fx/HimarEmblem.jsx';
+
+const EASE = [0.16, 1, 0.3, 1];
+// Panel tumbuh dari pojok kanan bawah, tempat tombol pembukanya berada (desktop dan bottom bar HP).
+const CLOSED = 'circle(0% at 88% 100%)';
+const OPEN = 'circle(150% at 88% 100%)';
+
+function Typing({ cold }) {
+  return (
+    <div className="bubble-enter flex items-start gap-3">
+      <Stamp />
+      <p className="flex min-h-6 items-center gap-3 text-sm text-husk">
+        <span className="inline-flex items-center gap-1.5" aria-label="Barista sedang mengetik">
+          <span className="chat-dot h-1.5 w-1.5 rotate-45 bg-sand" />
+          <span className="chat-dot chat-dot-2 h-1.5 w-1.5 rotate-45 bg-sand" />
+          <span className="chat-dot chat-dot-3 h-1.5 w-1.5 rotate-45 bg-sand" />
+        </span>
+        {cold ? 'Asisten sedang bersiap, sebentar ya.' : 'Sedang meracik jawaban'}
+      </p>
+    </div>
+  );
+}
 
 export default function ChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
+  const [picked, setPicked] = useState(null);
+  const [compact, setCompact] = useState(false);
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
+  const pickedRef = useRef(null);
+  pickedRef.current = picked;
   const reduce = useReducedMotion();
   // Di checkout tombol mengambang menutupi ringkasan & tombol bayar.
   const hideToggle = useLocation().pathname === '/checkout';
   const { messages, isLoading, isColdStart, sendMessage, retryLast } = useChat();
+  const menus = useMenuIndex(isOpen);
+
+  // Setelah halaman di-scroll, tombol mengecil jadi lingkaran supaya tidak menutupi konten.
+  useEffect(() => {
+    const onScroll = () => setCompact(window.scrollY > 480);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
-    if (isOpen) messagesEndRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    if (isOpen) messagesEndRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'end' });
   }, [messages, isLoading, isOpen, reduce]);
 
   useEffect(() => {
@@ -25,10 +61,12 @@ export default function ChatWidget() {
     inputRef.current?.focus();
     const lockOnMobile = window.matchMedia('(max-width: 767px)').matches;
     if (lockOnMobile) document.body.classList.add('overlay-open');
-    const onKey = (e) => e.key === 'Escape' && setIsOpen(false);
-    document.addEventListener('keydown', onKey);
+    // Esc di detail menu cukup menutup detailnya, bukan seluruh panel. Didengar di fase capture
+    // window supaya berjalan sebelum sheet detail menutup dirinya sendiri.
+    const onKey = (e) => e.key === 'Escape' && !pickedRef.current && setIsOpen(false);
+    window.addEventListener('keydown', onKey, true);
     return () => {
-      document.removeEventListener('keydown', onKey);
+      window.removeEventListener('keydown', onKey, true);
       document.body.classList.remove('overlay-open');
     };
   }, [isOpen]);
@@ -47,6 +85,8 @@ export default function ChatWidget() {
     }
   };
 
+  const showLabel = isOpen || !compact;
+
   return (
     <>
       {/* Di HP tombol ini disembunyikan via CSS; dibuka dari tombol "Tanya" di bottom bar */}
@@ -54,13 +94,22 @@ export default function ChatWidget() {
         id="himar-chat-toggle"
         type="button"
         onClick={() => setIsOpen((open) => !open)}
-        className={`fixed bottom-7 right-7 z-40 ${hideToggle && !isOpen ? 'hidden' : 'inline-flex'} h-14 items-center gap-2 rounded-full bg-sand pl-5 pr-6 font-semibold text-roast shadow-[0_18px_40px_-12px_rgba(0,0,0,0.6)] transition-transform duration-300 hover:-translate-y-0.5 active:scale-[0.97]`}
+        className={`group fixed bottom-7 right-7 z-40 ${hideToggle && !isOpen ? 'hidden' : 'inline-flex'} h-14 items-center rounded-full bg-sand p-2 font-semibold text-roast shadow-[0_18px_40px_-12px_rgba(0,0,0,0.6)] transition-transform duration-300 hover:-translate-y-0.5 active:scale-[0.97]`}
         aria-label={isOpen ? 'Tutup tanya barista' : 'Buka tanya barista'}
         aria-expanded={isOpen}
         aria-controls="barista-panel"
       >
-        {isOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <MessageCircle className="h-5 w-5" aria-hidden="true" />}
-        {isOpen ? 'Tutup' : 'Tanya barista'}
+        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-roast text-sand">
+          {isOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <HimarEmblem title="" className="h-6 w-6" />}
+        </span>
+        <span
+          aria-hidden="true"
+          className={`overflow-hidden whitespace-nowrap transition-[max-width,opacity,padding] duration-300 ease-[var(--ease-out-quart)] group-hover:max-w-[10rem] group-hover:px-3 group-hover:opacity-100 group-focus-visible:max-w-[10rem] group-focus-visible:px-3 group-focus-visible:opacity-100 ${
+            showLabel ? 'max-w-[10rem] px-3 opacity-100' : 'max-w-0 px-0 opacity-0'
+          }`}
+        >
+          {isOpen ? 'Tutup' : 'Tanya barista'}
+        </span>
       </button>
 
       <AnimatePresence>
@@ -70,68 +119,83 @@ export default function ChatWidget() {
             role="dialog"
             aria-modal="false"
             aria-labelledby="barista-title"
-            initial={reduce ? false : { opacity: 0, y: 24, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={reduce ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.98 }}
-            transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-0 z-50 flex flex-col bg-crema md:inset-auto md:bottom-24 md:right-7 md:h-[min(40rem,calc(100dvh-8rem))] md:w-[24rem] md:origin-bottom-right md:overflow-hidden md:rounded-[var(--radius-sheet)] md:border md:border-line md:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)]"
+            initial={reduce ? { opacity: 0 } : { clipPath: CLOSED }}
+            animate={reduce ? { opacity: 1 } : { clipPath: OPEN }}
+            exit={reduce ? { opacity: 0 } : { clipPath: CLOSED, transition: { duration: 0.32, ease: [0.7, 0, 0.84, 0] } }}
+            transition={{ duration: 0.55, ease: EASE }}
+            className="fixed inset-0 z-50 flex flex-col bg-crema md:inset-auto md:bottom-24 md:right-7 md:h-[min(40rem,calc(100dvh-8rem))] md:w-[24rem] md:overflow-hidden md:rounded-[var(--radius-sheet)] md:border md:border-line md:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)]"
           >
-            <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-4" style={{ paddingTop: 'max(1rem, env(safe-area-inset-top))' }}>
+            <header className="flex items-center justify-between gap-3 bg-sand px-5 pb-4 text-roast" style={{ paddingTop: 'max(1rem, env(safe-area-inset-top))' }}>
               <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-roast text-sand">
-                  <HimarEmblem title="" className="h-6 w-auto" />
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-roast text-sand">
+                  <HimarEmblem title="" className="h-7 w-7" />
                 </span>
                 <div>
-                  <h2 id="barista-title" className="font-semibold text-foam">Tanya barista</h2>
-                  <p className="text-sm text-husk">Menu, event, atau cara pesan</p>
+                  <h2 id="barista-title" className="display text-[1.35rem] leading-none [color:inherit]">
+                    Tanya barista
+                  </h2>
+                  <p className="mt-1.5 text-sm text-roast/65">Dijawab asisten AI Himar</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line-strong text-sand hover:bg-sand/10"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-roast/25 transition-colors hover:bg-roast hover:text-sand"
                 aria-label="Tutup tanya barista"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </header>
 
-            <div aria-live="polite" className="flex-1 overflow-y-auto overscroll-contain px-4 py-5">
+            <div aria-live="polite" className="flex flex-1 flex-col gap-6 overflow-y-auto overscroll-contain px-5 pb-2 pt-6">
+              {/* Pengisi: pesan menempel di bawah, dekat kolom ketik. Saat belum ada percakapan,
+                  ruang kosongnya diisi emblem domba samar. */}
+              <div aria-hidden="true" className="relative min-h-0 grow">
+                {messages.length === 1 && (
+                  <HimarEmblem title="" className="absolute inset-0 m-auto h-[72%] max-h-44 w-auto text-sand/[0.07] md:hidden" />
+                )}
+              </div>
+
               {messages.map((message) => (
-                <MessageBubble key={message.id} message={message} onRetry={retryLast} onClosePanel={() => setIsOpen(false)} />
+                <MessageBubble
+                  key={message.id}
+                  message={message}
+                  menus={menus}
+                  onPickMenu={setPicked}
+                  onRetry={retryLast}
+                  onClosePanel={() => setIsOpen(false)}
+                />
               ))}
 
               {messages.length === 1 && !isLoading && (
-                <div className="mt-2 flex flex-wrap gap-2">
+                <ul aria-label="Contoh pertanyaan" className="border-t border-line">
                   {SUGGESTIONS.map((suggestion) => (
-                    <button
-                      key={suggestion}
-                      type="button"
-                      onClick={() => sendMessage(suggestion)}
-                      className="min-h-11 rounded-full border border-line-strong px-4 text-left text-sm text-foam hover:border-sand"
-                    >
-                      {suggestion}
-                    </button>
+                    <li key={suggestion} className="border-b border-line">
+                      <button
+                        type="button"
+                        onClick={() => sendMessage(suggestion)}
+                        className="group flex min-h-12 w-full items-center gap-4 py-3 text-left text-[0.95rem] text-foam transition-colors hover:text-sand"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="ml-2 h-1.5 w-1.5 shrink-0 rotate-45 bg-facet transition-transform duration-300 ease-[var(--ease-out-quart)] group-hover:rotate-[225deg] group-hover:scale-150"
+                        />
+                        {suggestion}
+                      </button>
+                    </li>
                   ))}
-                </div>
+                </ul>
               )}
 
-              {isLoading && (
-                <div className="bubble-enter mt-2 inline-flex items-center gap-3 rounded-2xl rounded-tl-md bg-roast px-4 py-3 text-sm text-husk">
-                  <span className="inline-flex items-center gap-1.5" aria-label="Barista sedang mengetik">
-                    <span className="chat-dot h-1.5 w-1.5 rounded-full bg-sand" />
-                    <span className="chat-dot chat-dot-2 h-1.5 w-1.5 rounded-full bg-sand" />
-                    <span className="chat-dot chat-dot-3 h-1.5 w-1.5 rounded-full bg-sand" />
-                  </span>
-                  {isColdStart && <span>Asisten sedang bersiap, sebentar ya.</span>}
-                </div>
-              )}
+              {isLoading && <Typing cold={isColdStart} />}
               <div ref={messagesEndRef} />
             </div>
 
-            <form onSubmit={handleSend} className="border-t border-line p-3" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
-              <label htmlFor="barista-message" className="sr-only">Pesan untuk barista</label>
-              <div className="flex items-end gap-2 rounded-3xl border border-line-strong bg-roast p-1.5 pl-4 focus-within:border-sand">
+            <form onSubmit={handleSend} className="p-3" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
+              <label htmlFor="barista-message" className="sr-only">
+                Pesan untuk barista
+              </label>
+              <div className="flex items-end gap-2 rounded-[1.4rem] border border-line-strong bg-roast p-1.5 pl-4 transition-colors focus-within:border-sand">
                 <textarea
                   ref={inputRef}
                   id="barista-message"
@@ -156,6 +220,8 @@ export default function ChatWidget() {
           </motion.section>
         )}
       </AnimatePresence>
+
+      <MenuDetailModal menu={picked} onClose={() => setPicked(null)} />
     </>
   );
 }
