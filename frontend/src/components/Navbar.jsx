@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu as MenuIcon, MessageCircle, ShoppingBag, X } from 'lucide-react';
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react';
@@ -17,16 +17,26 @@ const navLinks = [
 
 const EASE = [0.16, 1, 0.3, 1];
 
-// Penanda halaman aktif: berlian kecil dari logo Himar, meluncur antar tautan.
-function Diamond({ layoutId }) {
-  return (
-    <motion.span
-      layoutId={layoutId}
-      aria-hidden="true"
-      className="absolute -bottom-0.5 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rotate-45 bg-facet"
-      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-    />
-  );
+// Penanda halaman aktif: satu berlian (dari logo Himar) yang meluncur ke tautan aktif.
+// Satu elemen tetap, posisinya diukur dari tautan aktif, agar tidak berkedip atau meleset
+// saat lebar navbar sedang beranimasi.
+function useActiveIndicator(navRef, pathname) {
+  const [pos, setPos] = useState(null);
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return undefined;
+    const measure = () => {
+      const active = nav.querySelector('a[aria-current="page"]');
+      if (!active) return setPos(null);
+      setPos(active.offsetLeft + active.offsetWidth / 2);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(nav);
+    nav.querySelectorAll('a').forEach((a) => ro.observe(a));
+    return () => ro.disconnect();
+  }, [navRef, pathname]);
+  return pos;
 }
 
 export default function Navbar() {
@@ -37,6 +47,8 @@ export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isHidden, setIsHidden] = useState(false);
   const { scrollY } = useScroll();
+  const navRef = useRef(null);
+  const indicatorX = useActiveIndicator(navRef, pathname);
 
   // Bar menyusut jadi kapsul setelah scroll; sembunyi saat turun, muncul saat naik.
   useMotionValueEvent(scrollY, 'change', (y) => {
@@ -93,7 +105,7 @@ export default function Navbar() {
           <HimarWordmark className="h-[1.1rem] w-auto" title="" />
         </Link>
 
-        <nav className="hidden items-center gap-2 lg:flex" aria-label="Navigasi utama">
+        <nav ref={navRef} className="relative hidden items-center gap-2 lg:flex" aria-label="Navigasi utama">
           {navLinks.map((link) => (
             <NavLink
               key={link.path}
@@ -104,14 +116,18 @@ export default function Navbar() {
                 }`
               }
             >
-              {({ isActive }) => (
-                <>
-                  {link.name}
-                  {isActive && <Diamond layoutId="nav-diamond" />}
-                </>
-              )}
+              {link.name}
             </NavLink>
           ))}
+          {indicatorX !== null && (
+            <motion.span
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-0.5 left-0 h-1.5 w-1.5 bg-facet"
+              initial={false}
+              animate={{ x: indicatorX - 3, rotate: 45 }}
+              transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 30 }}
+            />
+          )}
         </nav>
 
         <div className="flex items-center gap-2">
