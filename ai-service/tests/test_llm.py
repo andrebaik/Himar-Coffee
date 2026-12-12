@@ -32,6 +32,7 @@ async def test_429_fallback(monkeypatch):
     async def boom(messages):
         raise RateLimit("429")
 
+    monkeypatch.setattr(config, "LLM_PROVIDER", "groq")
     monkeypatch.setattr(llm, "_call_groq", boom)
     out = await llm.generate("q", ["[A] teks A"], "tanya_menu")
     assert out.startswith("Maaf kak, asisten AI sedang sibuk") and "teks A" in out
@@ -41,6 +42,7 @@ async def test_timeout(monkeypatch):
     async def sleeper(messages):
         await asyncio.sleep(30)
 
+    monkeypatch.setattr(config, "LLM_PROVIDER", "groq")
     monkeypatch.setattr(llm, "_call_groq", sleeper)
     monkeypatch.setattr(config, "LLM_TIMEOUT_S", 0.1)
     assert "sedang sibuk" in await llm.generate("q", ["[A] x"], "tanya_menu")
@@ -50,11 +52,62 @@ async def test_jawaban_kosong_fallback(monkeypatch):
     async def ret(messages):
         return "   "
 
+    monkeypatch.setattr(config, "LLM_PROVIDER", "groq")
     monkeypatch.setattr(llm, "_call_groq", ret)
     assert "sedang sibuk" in await llm.generate("q", ["[A] x"], "tanya_menu")
 
 
 async def test_kunci_kosong_fallback(monkeypatch):
+    monkeypatch.setattr(config, "LLM_PROVIDER", "groq")
     monkeypatch.setattr(config, "GROQ_API_KEY", "")
     out = await llm.generate("q", ["[A] teks A"], "tanya_menu")
     assert "sedang sibuk" in out and "teks A" in out
+
+
+def test_provider_otomatis(monkeypatch):
+    monkeypatch.setattr(config, "LLM_PROVIDER", "")
+    monkeypatch.setattr(config, "GEMINI_API_KEY", "g-key")
+    assert llm.provider() == "gemini"
+    monkeypatch.setattr(config, "GEMINI_API_KEY", "")
+    assert llm.provider() == "groq"
+    monkeypatch.setattr(config, "LLM_PROVIDER", "groq")
+    monkeypatch.setattr(config, "GEMINI_API_KEY", "g-key")
+    assert llm.provider() == "groq"
+
+
+def test_format_gemini():
+    m = llm.build_messages("harga americano?", ["[Americano] Rp16.000"], "tanya_harga")
+    system, contents = llm.to_gemini(m)
+    assert system == llm.SYSTEM_PROMPT
+    assert [c["role"] for c in contents][:2] == ["user", "model"]
+    assert contents[-1]["role"] == "user" and "harga americano?" in contents[-1]["parts"][0]["text"]
+    assert all(c["role"] in ("user", "model") for c in contents)
+
+
+async def test_gemini_dipakai(monkeypatch):
+    async def ret(messages):
+        return "jawaban gemini"
+
+    async def jangan(messages):
+        raise AssertionError("groq tidak boleh dipanggil")
+
+    monkeypatch.setattr(config, "LLM_PROVIDER", "gemini")
+    monkeypatch.setattr(llm, "_call_gemini", ret)
+    monkeypatch.setattr(llm, "_call_groq", jangan)
+    assert await llm.generate("q", ["[A] x"], "tanya_menu") == "jawaban gemini"
+
+
+async def test_gemini_gagal_fallback(monkeypatch):
+    async def boom(messages):
+        raise RuntimeError("429 RESOURCE_EXHAUSTED")
+
+    monkeypatch.setattr(config, "LLM_PROVIDER", "gemini")
+    monkeypatch.setattr(llm, "_call_gemini", boom)
+    out = await llm.generate("q", ["[A] teks A"], "tanya_menu")
+    assert "sedang sibuk" in out and "teks A" in out
+
+
+async def test_gemini_kunci_kosong(monkeypatch):
+    monkeypatch.setattr(config, "LLM_PROVIDER", "gemini")
+    monkeypatch.setattr(config, "GEMINI_API_KEY", "")
+    assert "sedang sibuk" in await llm.generate("q", ["[A] x"], "tanya_menu")
