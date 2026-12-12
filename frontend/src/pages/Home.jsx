@@ -160,7 +160,14 @@ export default function Home() {
   const bestSet = useMemo(() => new Set(bestSellerNames), [bestSellerNames]);
 
   const stripNames = useMemo(() => {
-    const names = (catalogMenus.length ? catalogMenus : rankedFeatured).map((m) => m.name);
+    // Strip hanya untuk minuman: signature dulu, lalu racikan kopi/susu/teh.
+    const DRINKS = new Set(['Signature Coffee', 'Coffee Based', 'Milky Based', 'Tea Based', 'Mixed Drink', 'Mocktail Coffee']);
+    const pool = catalogMenus.length ? catalogMenus : rankedFeatured;
+    const drinks = pool.filter((m) => DRINKS.has(m.category));
+    const names = [
+      ...drinks.filter((m) => m.category === 'Signature Coffee'),
+      ...drinks.filter((m) => m.category !== 'Signature Coffee'),
+    ].map((m) => m.name);
     const unique = [...new Set([...heroPriority, ...names])];
     return unique.slice(0, 10);
   }, [catalogMenus, rankedFeatured]);

@@ -37,7 +37,7 @@ export default function Navbar() {
     <header
       className={`sticky top-0 z-40 transition-[background-color,border-color] duration-500 ${
         isScrolled || isMenuOpen
-          ? 'border-b border-line bg-roast/90 backdrop-blur-lg'
+          ? 'border-b border-line bg-roast/[0.97]'
           : 'border-b border-transparent bg-roast'
       }`}
     >
