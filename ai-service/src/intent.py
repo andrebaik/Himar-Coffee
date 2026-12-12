@@ -11,7 +11,7 @@ CONFIDENCE_THRESHOLD = 0.50
 
 
 class IntentPredictor:
-    def __init__(self, model_path: str = MODELS / "tfidf_logreg.pkl", threshold: float = CONFIDENCE_THRESHOLD):
+    def __init__(self, model_path: str | Path = MODELS / "tfidf_logreg.pkl", threshold: float = CONFIDENCE_THRESHOLD):
         self.model_path = str(model_path)
         self.threshold = threshold
         if not Path(self.model_path).exists():

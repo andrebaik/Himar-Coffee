@@ -39,3 +39,15 @@ def test_reindex_kunci_benar(c, monkeypatch):
     monkeypatch.setattr(main, "refresh_index", fake_refresh)
     r = c.post("/api/v1/reindex", headers={"X-Internal-Key": main.INTERNAL_API_KEY})
     assert r.status_code == 202
+
+
+def test_konfigurasi_dan_balasan():
+    import pathlib
+    from src import config
+    from src.router import _data
+    assert "himar_internal_2024" not in pathlib.Path(config.__file__).read_text()
+    assert "diteruskan" not in _data()["balasan_tetap"]["keluhan"]
+    assert "WhatsApp" in _data()["balasan_tetap"]["keluhan"]
+    root = pathlib.Path(__file__).resolve().parent.parent
+    assert "src.main:app" in (root / "src" / "main.py").read_text()
+    assert "chown" in (root / "Dockerfile").read_text()
