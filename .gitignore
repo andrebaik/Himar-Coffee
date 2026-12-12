@@ -15,6 +15,8 @@ build/
 .env.test.local
 .env.production.local
 *.env
+.env.*
+!.env.example
 
 # Logs
 npm-debug.log*
@@ -22,6 +24,8 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
+*.log
+nohup.out
 
 # Editor & OS files
 .DS_Store
@@ -48,3 +52,43 @@ __pycache__/
 .venv/
 venv/
 ENV/
+
+# Rahasia & kredensial
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+id_rsa*
+credentials*.json
+service-account*.json
+*-service-account.json
+.npmrc
+.netrc
+.mcp.json
+
+# File & folder agent AI (Claude, Gemini, Codex, Cursor, dsb.)
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+GEMINI.md
+.gemini/
+.codex/
+.cursor/
+.cursorrules
+.windsurf/
+.windsurfrules
+.aider*
+.continue/
+.agent/
+.agents/
+.superpowers/
+.playwright-mcp/
+docs/superpowers/
+himar_build_spec.md
+
+# Cache & file sementara
+.cache/
+*.tmp
+.eslintcache
