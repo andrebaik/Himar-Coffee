@@ -326,17 +326,22 @@ describe('Chat actions for granular ai-service intents', () => {
   const chatWithIntent = async (intent) => {
     const { config } = await import('../src/config/env.js');
     const prev = { m: config.AI_MOCK, u: config.AI_SERVICE_URL };
-    config.AI_MOCK = 'false';
-    config.AI_SERVICE_URL = 'http://ai.test';
-    const spy = vi
-      .spyOn(axios, 'post')
-      .mockResolvedValue({ data: { intent, confidence: 0.9, reply: 'ok' } });
+    let spy;
     try {
-      return await request(app)
+      config.AI_MOCK = 'false';
+      config.AI_SERVICE_URL = 'http://ai.test';
+      spy = vi
+        .spyOn(axios, 'post')
+        .mockResolvedValue({ data: { intent, confidence: 0.9, reply: 'ok' } });
+      const res = await request(app)
         .post('/api/v1/chat')
         .send({ session_id: 'session123456', message: 'halo' });
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(res.body.data.reply).toBe('ok');
+      expect(res.body.data.intent).toBe(intent);
+      return res;
     } finally {
-      spy.mockRestore();
+      spy?.mockRestore();
       config.AI_MOCK = prev.m;
       config.AI_SERVICE_URL = prev.u;
     }
