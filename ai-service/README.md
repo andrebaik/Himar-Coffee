@@ -152,14 +152,46 @@ Kasus terakhir terklasifikasi `di_luar_konteks` dengan confidence rendah, tetapi
 | Kondisi | Perilaku |
 |---|---|
 | Pesan hanya emoji/tanda baca | `di_luar_konteks` + balasan fallback sopan (bukan error 500) |
-| Backend mati saat startup/reindex | Service tetap jalan; index hanya berisi dokumen statis kedai, FAQ tetap dijawab |
+| Backend mati saat startup/reindex | Service tetap jalan; index lama dipertahankan (atau dokumen statis kedai bila index kosong), startup mencoba ulang 3 kali |
 | `GROQ_API_KEY` kosong, 429, atau timeout | HTTP 200; balasan disusun dari dokumen hasil retrieval dengan pembuka "asisten AI sedang sibuk" |
 | Retrieval tidak ada yang lolos `BATAS_JARAK` | Ditolak, LLM tidak dipanggil |
 | Pertanyaan menyebut nama menu persis | Dokumen menu itu selalu masuk konteks walau embedding meleset |
 
 `GET /health` tidak memuat model, jadi aman untuk health check platform.
 
-## 8. Menjalankan
+## 8. Kontrak API (disepakati dengan tim Full-stack)
+
+ai-service hanya dipanggil oleh backend (server ke server). Browser tidak pernah memanggilnya langsung, jadi CORS dimatikan.
+
+**Autentikasi:** `/api/v1/chat` dan `/api/v1/reindex` wajib membawa header `X-Internal-Key` yang sama dengan `INTERNAL_API_KEY` di backend. Tanpa kunci yang benar, atau bila kunci server kosong, permintaan ditolak 401. Ini mencegah orang lain memanggil Space secara langsung dan menghabiskan kuota Groq.
+
+| Endpoint | Request | Response sukses |
+|---|---|---|
+| `GET /health` | - | `200 {"status": "ok"}` |
+| `POST /api/v1/chat` | `{"session_id": string 8–64, "message": string 1–500}` | `200 {"intent": string, "confidence": float, "reply": string}` |
+| `POST /api/v1/reindex` | body kosong | `202 {"message": "Reindexing triggered"}` |
+
+Nilai `intent`: `sapaan`, `pamitan`, `tanya_menu`, `tanya_menu_favorit`, `tanya_harga`, `tanya_event`, `tanya_jam_buka`, `tanya_lokasi`, `tanya_pemesanan`, `keluhan`, `di_luar_konteks`. `reply` selalu terisi; kegagalan LLM tidak pernah menjadi error.
+
+**Kode error ai-service** (format FastAPI `{"detail": ...}`):
+
+| Status | Kode | Kapan |
+|---|---|---|
+| 401 | `UNAUTHORIZED` | Header `X-Internal-Key` tidak ada atau salah |
+| 422 | - | Body tidak sesuai skema (panjang `session_id`/`message`) |
+| 500 | `INTERNAL_ERROR` | Error tak terduga di pipeline |
+
+**Yang diteruskan backend ke frontend** (format `{"success": false, "error": {"code", "message"}}`):
+
+| Status | Kode | Kapan |
+|---|---|---|
+| 400 | `VALIDATION_ERROR` | Input chat tidak valid (divalidasi Joi sebelum memanggil ai-service) |
+| 429 | `RATE_LIMITED` | Terlalu banyak pesan dari satu klien |
+| 503 | `AI_UNAVAILABLE` | ai-service mati, timeout (`AI_TIMEOUT_MS`, default 20 detik), atau balasan tidak sesuai kontrak |
+
+Backend menambahkan `actions` (tombol) berdasarkan `intent`: menu/harga/favorit → "Lihat menu", event → "Lihat jadwal event", lokasi/jam → "Lihat lokasi & jam", pemesanan → checkout + WhatsApp, keluhan → "Hubungi pemilik" (WhatsApp).
+
+## 9. Menjalankan
 
 ```bash
 cd ai-service
@@ -176,7 +208,7 @@ Swagger: http://localhost:8000/docs. Pastikan backend jalan di `BACKEND_URL` aga
 curl -X POST http://localhost:8000/api/v1/reindex -H "X-Internal-Key: <INTERNAL_API_KEY>"
 ```
 
-Status tes: `82 passed, 1 xfailed` (xfail = kasus "kerjakan tugas kuliah saya", keterbatasan model yang diketahui).
+Status tes: `86 passed, 1 xfailed` (xfail = kasus "kerjakan tugas kuliah saya", keterbatasan model yang diketahui).
 
 ### Variabel lingkungan
 
@@ -184,7 +216,7 @@ Status tes: `82 passed, 1 xfailed` (xfail = kasus "kerjakan tugas kuliah saya", 
 |---|---|---|
 | `PORT` | `8000` | Port service |
 | `GROQ_API_KEY` | kosong | Kunci Groq; kosong berarti selalu memakai fallback dokumen |
-| `INTERNAL_API_KEY` | wajib diisi (kunci sama dengan backend) | Kunci header `X-Internal-Key` untuk reindex |
+| `INTERNAL_API_KEY` | wajib diisi (kunci sama dengan backend) | Kunci header `X-Internal-Key` untuk `/chat` dan `/reindex` |
 | `BACKEND_URL` | `http://localhost:4000` | Sumber data katalog |
 | `GROQ_MODEL` | `openai/gpt-oss-120b` | Model Groq |
 | `LLM_TIMEOUT_S` | `12` | Batas waktu panggilan LLM (detik) |
@@ -200,7 +232,7 @@ docker build -t himar-ai ai-service && docker run -p 7860:7860 --env-file ai-ser
 
 Status: belum diuji (Docker tidak tersedia saat pengembangan). Model embedding diunduh dari Hugging Face saat pertama kali dipakai, sehingga request pertama setelah deploy lebih lambat.
 
-## 9. Keterbatasan
+## 10. Keterbatasan
 
 - Model intent dilatih pada 535 kalimat; kalimat di luar konteks yang mirip pola keluhan atau pertanyaan menu bisa salah rute (contoh "kerjakan tugas kuliah saya" menjadi keluhan, "harga iPhone" masuk RAG). Perbaikan: tambah contoh kelas `fallback` (tugas, belanja barang lain, rekomendasi tempat) lalu latih ulang.
 - Untuk kasus yang lolos ke RAG, penolakan bergantung pada system prompt LLM, bukan aturan deterministik.
