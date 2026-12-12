@@ -172,31 +172,38 @@ def _pasang_kunci(monkeypatch, kunci, perilaku):
 
 
 def test_daftar_kunci(monkeypatch):
-    monkeypatch.setattr(config, "GROQ_API_KEYS", " k1, k2 ,,k3 ")
-    monkeypatch.setattr(config, "GROQ_API_KEY", "k1")
-    assert llm.groq_keys() == ["k1", "k2", "k3"]
+    monkeypatch.setattr(config, "GROQ_API_KEYS", " gsk_k1, gsk_k2 ,,gsk_k3 ")
+    monkeypatch.setattr(config, "GROQ_API_KEY", "gsk_k1")
+    assert llm.groq_keys() == ["gsk_k1", "gsk_k2", "gsk_k3"]
     monkeypatch.setattr(config, "GROQ_API_KEYS", "")
-    assert llm.groq_keys() == ["k1"]
+    assert llm.groq_keys() == ["gsk_k1"]
 
 
 async def test_pindah_kunci_saat_429_dan_ingat_yang_berhasil(monkeypatch):
-    dicoba = _pasang_kunci(monkeypatch, ["k1", "k2", "k3"], {"k1": "limit", "k2": "ok", "k3": "ok"})
-    assert await llm._call_groq([]) == "jawaban dari k2"
-    assert dicoba == ["k1", "k2"]
+    dicoba = _pasang_kunci(monkeypatch, ["gsk_k1", "gsk_k2", "gsk_k3"], {"gsk_k1": "limit", "gsk_k2": "ok", "gsk_k3": "ok"})
+    assert await llm._call_groq([]) == "jawaban dari gsk_k2"
+    assert dicoba == ["gsk_k1", "gsk_k2"]
     dicoba.clear()
-    assert await llm._call_groq([]) == "jawaban dari k2"  # mulai dari kunci yang terakhir berhasil
-    assert dicoba == ["k2"]
+    assert await llm._call_groq([]) == "jawaban dari gsk_k2"  # mulai dari kunci yang terakhir berhasil
+    assert dicoba == ["gsk_k2"]
 
 
 async def test_semua_kunci_limit_raise(monkeypatch):
-    dicoba = _pasang_kunci(monkeypatch, ["k1", "k2"], {"k1": "limit", "k2": "limit"})
+    dicoba = _pasang_kunci(monkeypatch, ["gsk_k1", "gsk_k2"], {"gsk_k1": "limit", "gsk_k2": "limit"})
     with pytest.raises(_Limit):
         await llm._call_groq([])
-    assert dicoba == ["k1", "k2"]
+    assert dicoba == ["gsk_k1", "gsk_k2"]
 
 
 async def test_error_bukan_429_tidak_pindah_kunci(monkeypatch):
-    dicoba = _pasang_kunci(monkeypatch, ["k1", "k2"], {"k1": "error", "k2": "ok"})
+    dicoba = _pasang_kunci(monkeypatch, ["gsk_k1", "gsk_k2"], {"gsk_k1": "error", "gsk_k2": "ok"})
     with pytest.raises(RuntimeError):
         await llm._call_groq([])
-    assert dicoba == ["k1"]
+    assert dicoba == ["gsk_k1"]
+
+
+def test_daftar_kunci_toleran_format(monkeypatch):
+    # beberapa kunci di GROQ_API_KEY, dipisah koma+spasi, plus potongan rusak yang diabaikan
+    monkeypatch.setattr(config, "GROQ_API_KEYS", "")
+    monkeypatch.setattr(config, "GROQ_API_KEY", "gsk_a1, gsk_b2,k_rusak  gsk_c3,gsk_a1")
+    assert llm.groq_keys() == ["gsk_a1", "gsk_b2", "gsk_c3"]
