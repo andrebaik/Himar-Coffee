@@ -27,3 +27,8 @@ def test_dokumen():
 def test_tanpa_backend():
     docs = build_documents({"menus": [], "bestsellers": [], "events": []})
     assert {d["jenis"] for d in docs} == {"kedai"}
+
+
+def test_unggulan_bukan_signature():
+    teks = [d["teks"] for d in build_documents(SAMPLE) if d["id"] == "produk-m1"][0]
+    assert "unggulan Himar Coffee" in teks and "Signature" not in teks

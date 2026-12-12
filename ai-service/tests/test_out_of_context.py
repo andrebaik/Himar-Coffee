@@ -1,3 +1,9 @@
+"""Tes ini membuktikan klasifikasi + penolakan saat retrieval kosong (rag=Spy(None)).
+
+Secara live, "harga iPhone" (tanya_harga) dan "rekomendasi hotel" (tanya_menu_favorit) masuk
+ke RAG dan bergantung pada LLM yang menolak. Angka end-to-end datang dari skrip eval
+(scripts/eval_out_of_context.py): 9/12 ditolak oleh routing, 2 ditolak LLM, 1 salah rute ke keluhan.
+"""
 import json
 from pathlib import Path
 

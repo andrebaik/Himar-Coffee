@@ -12,6 +12,7 @@ from .router import route
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("main")
+_background: set = set()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -75,7 +76,9 @@ async def reindex_endpoint(x_internal_key: str = Header(None)):
         )
 
     # Trigger reindexing asynchronously in background
-    asyncio.create_task(refresh_index())
+    t = asyncio.create_task(refresh_index())
+    _background.add(t)
+    t.add_done_callback(_background.discard)
     return {"message": "Reindexing triggered"}
 
 if __name__ == "__main__":

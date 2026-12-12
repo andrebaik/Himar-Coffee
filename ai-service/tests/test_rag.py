@@ -48,3 +48,14 @@ async def test_favorit(capture):
     await rag.answer("rekomendasi kopi", "tanya_menu_favorit")
     assert got["ctx"][0] == idx.docs_by_jenis("bestseller")[0]
     assert len(got["ctx"]) <= 3 and len(set(got["ctx"])) == len(got["ctx"])
+
+
+async def test_kategori_signature(capture):
+    idx, got = capture
+    docs = build_documents(SAMPLE) + [
+        {"id": "kategori-signature-coffee", "jenis": "kategori", "judul": "Kategori Signature Coffee",
+         "teks": "Kategori Signature Coffee berisi: Americano."}]
+    idx.rebuild(docs)
+    await rag.answer("menu signature apa saja", "tanya_menu")
+    assert got["ctx"][0].startswith("[Kategori Signature Coffee]")
+    assert len(got["ctx"]) <= 3
