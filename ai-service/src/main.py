@@ -1,11 +1,13 @@
 import asyncio
 import logging
+import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Header, status
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from .config import INTERNAL_API_KEY
-from .catalog import fetch_catalog
+from . import rag
+from .rag import refresh_index
 from .router import route
 
 logging.basicConfig(level=logging.INFO)
@@ -13,13 +15,16 @@ logger = logging.getLogger("main")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Fetch initial catalog asynchronously at startup
-    asyncio.create_task(fetch_catalog())
+    task = None
+    if os.environ.get("AI_SKIP_STARTUP_INDEX") != "1":
+        task = asyncio.create_task(refresh_index())
     yield
+    if task and not task.done():
+        task.cancel()
 
 app = FastAPI(
     title="Himar Coffee Garut AI Service",
-    description="FastAPI service for intent classification & RAG chatbot powered by Groq LLM",
+    description="Chatbot Himar Coffee Garut: klasifikasi intent, FAQ, dan RAG (ChromaDB + LLM). Swagger di /docs.",
     version="1.0.0",
     lifespan=lifespan
 )
@@ -48,7 +53,7 @@ async def health_check():
 @app.post("/api/v1/chat", response_model=ChatResponse)
 async def chat_endpoint(req: ChatRequest):
     try:
-        result = await route(req.message)
+        result = await route(req.message, rag=rag.answer)
         return ChatResponse(
             intent=result["intent"],
             confidence=result["confidence"],
@@ -70,7 +75,7 @@ async def reindex_endpoint(x_internal_key: str = Header(None)):
         )
 
     # Trigger reindexing asynchronously in background
-    asyncio.create_task(fetch_catalog())
+    asyncio.create_task(refresh_index())
     return {"message": "Reindexing triggered"}
 
 if __name__ == "__main__":
