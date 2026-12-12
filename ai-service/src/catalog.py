@@ -94,6 +94,6 @@ def get_catalog_context() -> str:
     lines.append("- Fallback: jika pelanggan ingin bertanya manual atau tidak ingin bayar online, tersedia juga opsi 'Pesan via WhatsApp' di keranjang.")
 
     lines.append("\n[Lokasi & Jam Buka]")
-    lines.append("- Himar Coffee Garut berlokasi di Tarogong Kidul, Garut, Jawa Barat. Buka setiap hari pukul 08.00 - 22.00 WIB.")
+    lines.append("- Himar Coffee Garut berlokasi di Jl. Ahmad Yani No. 202, Kota Wetan, Kec. Garut Kota, Kabupaten Garut, Jawa Barat 44111. Buka setiap hari pukul 08.00 - 22.00 WIB.")
 
     return "\n".join(lines)
