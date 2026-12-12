@@ -59,3 +59,75 @@ async def test_kategori_signature(capture):
     await rag.answer("menu signature apa saja", "tanya_menu")
     assert got["ctx"][0].startswith("[Kategori Signature Coffee]")
     assert len(got["ctx"]) <= 3
+
+
+def _backend(monkeypatch, catalog):
+    async def fc():
+        return catalog
+    monkeypatch.setattr(rag, "fetch_catalog", fc)
+
+
+async def test_backend_mati_index_lama_dipertahankan(capture, monkeypatch):
+    idx, _ = capture
+    idx.rebuild(build_documents(SAMPLE))
+    before = idx.docs_by_jenis("event")
+    assert before
+    _backend(monkeypatch, {"menus": [], "bestsellers": [], "events": [],
+                           "ok": {"menus": False, "bestsellers": False, "events": False}})
+    assert await rag.refresh_index() == 0
+    assert idx.docs_by_jenis("event") == before
+    assert idx.docs_by_jenis("produk")
+
+
+async def test_backend_mati_setelah_restart_memuat_index_persisten(capture, monkeypatch, tmp_path):
+    idx, _ = capture
+    idx.rebuild(build_documents(SAMPLE))
+    baru = KnowledgeIndex(str(tmp_path / "vs"), embed=fake)  # proses baru, _docs kosong
+    monkeypatch.setattr(rag, "get_index", lambda: baru)
+    _backend(monkeypatch, {"menus": [], "bestsellers": [], "events": [],
+                           "ok": {"menus": False, "bestsellers": False, "events": False}})
+    await rag.refresh_index()
+    assert baru.docs_by_jenis("event") == idx.docs_by_jenis("event")
+    assert baru.docs_by_jenis("produk") == idx.docs_by_jenis("produk")
+
+
+async def test_index_kosong_backend_mati_tetap_bangun_dokumen_statis(capture, monkeypatch):
+    idx, _ = capture
+    _backend(monkeypatch, {"menus": [], "bestsellers": [], "events": [],
+                           "ok": {"menus": False, "bestsellers": False, "events": False}})
+    assert await rag.refresh_index() > 0
+    assert idx.has_docs()
+
+
+async def test_event_gagal_menu_ok_index_ada_tidak_ditimpa(capture, monkeypatch):
+    idx, _ = capture
+    idx.rebuild(build_documents(SAMPLE))
+    before = idx.docs_by_jenis("event")
+    cat = dict(SAMPLE, events=[], ok={"menus": True, "bestsellers": True, "events": False})
+    _backend(monkeypatch, cat)
+    await rag.refresh_index()
+    assert idx.docs_by_jenis("event") == before
+
+
+async def test_refresh_ulang_selama_menu_gagal(monkeypatch):
+    calls = []
+
+    async def fc():
+        calls.append(1)
+        return {"ok": {"menus": len(calls) >= 3}}
+    monkeypatch.setattr(rag, "fetch_catalog", fc)
+    monkeypatch.setattr(rag, "build_documents", lambda c: [])
+    monkeypatch.setattr(rag, "_rebuild_sync", lambda d: 0)
+    monkeypatch.setattr(rag, "_siap_sync", lambda: False)
+    await rag.refresh_with_retry(jeda=(0, 0, 0))
+    assert len(calls) == 3
+
+
+async def test_warm_walau_hash_sama(capture, monkeypatch):
+    idx, _ = capture
+    _backend(monkeypatch, dict(SAMPLE, ok={"menus": True, "bestsellers": True, "events": True}))
+    warmed = []
+    monkeypatch.setattr(idx, "warm", lambda: warmed.append(1))
+    await rag.refresh_index()
+    await rag.refresh_index()  # hash sama -> rebuild 0
+    assert len(warmed) == 2
