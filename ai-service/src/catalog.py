@@ -10,29 +10,35 @@ _bestsellers_cache: List[Dict[str, Any]] = []
 _events_cache: List[Dict[str, Any]] = []
 
 
-async def fetch_catalog():
+async def fetch_catalog() -> Dict[str, List[Dict[str, Any]]]:
+    """Ambil menu, bestseller, dan event dari backend.
+
+    Mengembalikan {menus, bestsellers, events}; list kosong untuk sumber yang gagal.
+    Tidak pernah raise. Cache modul ikut diisi untuk get_catalog_context (dihapus Task 4).
+    """
     global _menus_cache, _bestsellers_cache, _events_cache
+    urls = {
+        "menus": f"{BACKEND_URL}/api/v1/menus",
+        "bestsellers": f"{BACKEND_URL}/api/v1/menus/bestsellers?limit=10",
+        "events": f"{BACKEND_URL}/api/v1/events?scope=upcoming",
+    }
+    hasil: Dict[str, List[Dict[str, Any]]] = {k: [] for k in urls}
     try:
         async with httpx.AsyncClient(timeout=8.0) as client:
-            # Fetch menus
-            menu_res = await client.get(f"{BACKEND_URL}/api/v1/menus")
-            if menu_res.status_code == 200:
-                _menus_cache = menu_res.json().get("data", [])
-                logger.info(f"Loaded {len(_menus_cache)} menus into cache.")
-
-            # Fetch best sellers (sales + paid online orders)
-            bs_res = await client.get(f"{BACKEND_URL}/api/v1/menus/bestsellers?limit=10")
-            if bs_res.status_code == 200:
-                _bestsellers_cache = bs_res.json().get("data", [])
-                logger.info(f"Loaded {len(_bestsellers_cache)} bestsellers into cache.")
-
-            # Fetch upcoming events
-            event_res = await client.get(f"{BACKEND_URL}/api/v1/events?scope=upcoming")
-            if event_res.status_code == 200:
-                _events_cache = event_res.json().get("data", [])
-                logger.info(f"Loaded {len(_events_cache)} events into cache.")
+            for key, url in urls.items():
+                try:
+                    res = await client.get(url)
+                    if res.status_code == 200:
+                        data = res.json().get("data", [])
+                        hasil[key] = data if isinstance(data, list) else []
+                except Exception as e:
+                    logger.warning(f"Gagal mengambil {key} dari backend: {e}")
     except Exception as e:
-        logger.warning(f"Could not fetch catalog from backend: {e}. Using fallback defaults.")
+        logger.warning(f"Could not fetch catalog from backend: {e}.")
+    _menus_cache = hasil["menus"]
+    _bestsellers_cache = hasil["bestsellers"]
+    _events_cache = hasil["events"]
+    return hasil
 
 
 async def ensure_catalog_loaded():

@@ -1,0 +1,119 @@
+"""Index ChromaDB (cosine) untuk dokumen pengetahuan Himar."""
+import hashlib
+import json
+import os
+from typing import Callable, Dict, List, Optional
+
+from . import config
+
+COLLECTION_NAME = "himar_knowledge"
+MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+
+
+def _default_embed() -> Callable[[List[str]], List[List[float]]]:
+    from sentence_transformers import SentenceTransformer  # lazy: berat
+
+    model = SentenceTransformer(MODEL_NAME)
+    return lambda texts: model.encode(list(texts), normalize_embeddings=True).tolist()
+
+
+class KnowledgeIndex:
+    """Index vektor dokumen pengetahuan.
+
+    path: direktori index; chroma disimpan di <path>/chroma_db, hash konten di <path>/knowledge.hash.
+    embed: callable `embed(list[str]) -> list[list[float]]` (satu vektor per teks).
+           Default None = SentenceTransformer multilingual MiniLM, dimuat lazy saat pertama dipakai.
+    """
+
+    def __init__(self, path: str, embed: Optional[Callable[[List[str]], List[List[float]]]] = None):
+        self.path = path
+        self._embed = embed
+        self._client = None
+        self._docs: List[Dict[str, str]] = []
+        self.hash_file = os.path.join(path, "knowledge.hash")
+        os.makedirs(path, exist_ok=True)
+
+    def _embedder(self):
+        if self._embed is None:
+            self._embed = _default_embed()
+        return self._embed
+
+    def _chroma(self):
+        if self._client is None:
+            import chromadb
+
+            self._client = chromadb.PersistentClient(path=os.path.join(self.path, "chroma_db"))
+        return self._client
+
+    def _collection(self):
+        return self._chroma().get_or_create_collection(
+            name=COLLECTION_NAME, metadata={"hnsw:space": "cosine"})
+
+    @staticmethod
+    def _hash(docs) -> str:
+        return hashlib.md5(json.dumps(docs, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+    def rebuild(self, docs: List[Dict[str, str]]) -> int:
+        """Indeks ulang bila konten berubah. Mengembalikan jumlah dokumen diindeks; 0 bila hash sama."""
+        self._docs = list(docs)
+        h = self._hash(docs)
+        lama = ""
+        if os.path.exists(self.hash_file):
+            with open(self.hash_file, encoding="utf-8") as f:
+                lama = f.read().strip()
+        if h == lama and self._collection().count() == len(docs):
+            return 0
+        try:
+            self._chroma().delete_collection(COLLECTION_NAME)
+        except Exception:
+            pass
+        col = self._collection()
+        if docs:
+            teks = ["[" + d["judul"] + "] " + d["teks"] for d in docs]
+            col.add(
+                ids=[d["id"] for d in docs],
+                documents=teks,
+                embeddings=self._embedder()(teks),
+                metadatas=[{"judul": d["judul"], "jenis": d["jenis"]} for d in docs],
+            )
+        with open(self.hash_file, "w", encoding="utf-8") as f:
+            f.write(h)
+        return len(docs)
+
+    def search(self, query: str, k: int = 3) -> List[Dict]:
+        col = self._collection()
+        n = min(k, col.count())
+        if n == 0:
+            return []
+        hasil = col.query(query_embeddings=self._embedder()([query]), n_results=n)
+        return [
+            {"teks": t, "judul": m["judul"], "jarak": j}
+            for t, m, j in zip(hasil["documents"][0], hasil["metadatas"][0], hasil["distances"][0])
+        ]
+
+    def cari_nama(self, query: str) -> List[str]:
+        """Produk/event yang namanya (>=5 huruf) disebut persis; yang terpanjang dulu, maks 2."""
+        q = query.lower()
+        cocok = [d for d in self._docs
+                 if d["jenis"] in ("produk", "event") and len(d["judul"]) >= 5 and d["judul"].lower() in q]
+        cocok.sort(key=lambda d: len(d["judul"]), reverse=True)
+        return ["[" + d["judul"] + "] " + d["teks"] for d in cocok[:2]]
+
+    def retrieve(self, query: str, k: int = 3) -> List[str]:
+        hasil = self.cari_nama(query)
+        for h in self.search(query, k):
+            teks = h["teks"]
+            if h["jarak"] <= config.BATAS_JARAK and teks not in hasil:
+                hasil.append(teks)
+        return hasil[:k]
+
+
+_index: Optional[KnowledgeIndex] = None
+
+
+def get_index() -> KnowledgeIndex:
+    global _index
+    if _index is None:
+        base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        _index = KnowledgeIndex(os.path.join(base, "vectorstore"))
+    return _index
