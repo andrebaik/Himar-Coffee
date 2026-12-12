@@ -150,3 +150,20 @@ async def test_antara_bukan_delivery():
 async def test_label_confidence_rendah(raw, out):
     r = await route("apa itu", predictor=fake("fallback", .3, raw=raw, fb=True), rag=Spy("ctx"))
     assert r["intent"] == out and r["routing"] == "rag"
+
+
+class SpyIntent(Spy):
+    async def __call__(self, message, intent):
+        self.intent = intent
+        return await super().__call__(message, intent)
+
+
+async def test_rag_menerima_intent_yang_sama_dengan_keluaran():
+    # confidence rendah: intent keluaran (yang menentukan tombol backend) = raw bila eligible,
+    # jadi RAG/LLM harus menerima intent yang sama agar kalimat penutup cocok dengan tombol.
+    spy = SpyIntent("jawaban")
+    r = await route("kopi susu yang manis", predictor=fake("fallback", .35, raw="tanya_menu"), rag=spy)
+    assert r["intent"] == "tanya_menu" and spy.intent == "tanya_menu"
+    spy = SpyIntent("jawaban")
+    r = await route("sesuatu", predictor=fake("fallback", .35, raw="keluhan"), rag=spy)
+    assert r["intent"] == "di_luar_konteks" and spy.intent == "di_luar_konteks"

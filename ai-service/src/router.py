@@ -108,11 +108,9 @@ async def route(message: str, *, predictor=None, rag=None) -> dict:
             use_rag = True
 
     if use_rag:
-        ctx = await rag(message, intent) if rag else None
+        # intent keluaran menentukan tombol di backend; RAG/LLM memakai intent yang sama
+        out = (raw if raw in RAG_ELIGIBLE else OOC) if is_fb else intent
+        ctx = await rag(message, out) if rag else None
         if ctx:
-            if is_fb:
-                out = raw if raw in RAG_ELIGIBLE else OOC
-            else:
-                out = intent
             return _result(out, conf, ctx, "rag")
     return tolak()
