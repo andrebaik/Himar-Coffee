@@ -44,7 +44,7 @@ const TABS = [
 // emblem domba besar yang terpotong, bukan ikon generik.
 function SignatureArt() {
   return (
-    <div className="relative aspect-[5/6] overflow-hidden md:aspect-[5/6]" aria-hidden="true">
+    <div className="relative aspect-square overflow-hidden" aria-hidden="true">
       <HimarEmblem
         title=""
         className="absolute left-1/2 top-[8%] w-[115%] -translate-x-1/2 text-sand/[0.09] transition-transform duration-[1.2s] ease-[var(--ease-out-expo)] group-hover:scale-[1.03]"
@@ -218,32 +218,33 @@ export default function Home() {
               <ErrorMessage tone="night" message={menuError} onRetry={fetchMenusData} />
             </div>
           ) : loadingMenus ? (
-            [0, 1].map((i) => <div key={i} className="skeleton-night aspect-[4/5] rounded-[var(--radius-sheet)] md:aspect-[5/6]" />)
+            [0, 1].map((i) => <div key={i} className="skeleton-night aspect-[4/5] rounded-[var(--radius-sheet)]" />)
           ) : (
             signaturePair.map((menu) => (
               <GlareHover
                 key={menu.id}
                 as="article"
-                className="group rounded-[var(--radius-sheet)] bg-crema"
+                className="group flex flex-col overflow-hidden rounded-[var(--radius-sheet)] bg-crema"
               >
                 {getMenuImage(menu) ? (
                   <ImageWithFallback
                     tone="night"
                     src={getMenuImage(menu)}
                     alt={`Foto ${menu.name}`}
-                    aspectRatio="aspect-[4/5] md:aspect-[5/6]"
+                    aspectRatio="aspect-square"
                     fallbackLabel={menu.name}
                     className="transition-transform duration-[1.2s] ease-[var(--ease-out-expo)] group-hover:scale-[1.03]"
                   />
                 ) : (
                   <SignatureArt />
                 )}
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-roast via-roast/70 to-transparent p-5 pt-24 md:p-8 md:pt-32">
+                {/* Foto produk utuh di atas, keterangan di bawah agar label botol tidak tertutup */}
+                <div className="flex flex-1 flex-col p-5 md:p-8">
                   <h3 className="display text-[clamp(2rem,4.4vw,3.5rem)]">{menu.name}</h3>
                   {menu.description && (
                     <p className="mt-3 line-clamp-2 max-w-[40ch] text-sm leading-6 text-foam/75">{menu.description}</p>
                   )}
-                  <div className="mt-5 flex items-center justify-between gap-4">
+                  <div className="mt-auto flex items-center justify-between gap-4 pt-5">
                     <span className="text-lg tabular-nums text-sand">{formatRupiah(menu.price)}</span>
                     <button
                       type="button"
