@@ -3,6 +3,7 @@ import { Plus, Search, X } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import client, { normalizeError } from '../api/client.js';
 import MenuRow from '../features/catalog/MenuRow.jsx';
+import MenuTile from '../features/catalog/MenuTile.jsx';
 import { formatRupiah } from '../lib/format.js';
 import { getMenuImage } from '../lib/media.js';
 import MenuDetailModal from '../features/catalog/MenuDetailModal.jsx';
@@ -83,6 +84,31 @@ function SignatureShowcase({ items, onSelect }) {
   );
 }
 
+// Gaya galeri (?gaya=galeri): masonry ubin foto dan ubin tipografi.
+const MASONRY = 'columns-2 gap-4 md:columns-3 md:gap-6 xl:columns-4';
+
+function GalleryList({ items, onSelect }) {
+  return (
+    <ul className={MASONRY}>
+      {items.map((menu) => (
+        <MenuTile key={menu.id} menu={menu} onSelect={onSelect} />
+      ))}
+    </ul>
+  );
+}
+
+function CategoryGallery({ cat, items, onSelect }) {
+  return (
+    <section aria-labelledby={`cat-${cat}`}>
+      <div className="mb-6 flex items-baseline justify-between gap-4">
+        <h2 id={`cat-${cat}`} className="headline text-[clamp(2rem,4.5vw,3.25rem)]">{cat}</h2>
+        <span className="text-sm text-husk">{items.length} menu</span>
+      </div>
+      <GalleryList items={items} onSelect={onSelect} />
+    </section>
+  );
+}
+
 function CategoryList({ cat, items, onSelect }) {
   return (
     <section aria-labelledby={`cat-${cat}`}>
@@ -109,6 +135,9 @@ export default function Menu() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedMenu, setSelectedMenu] = useState(null);
+  // Uji coba gaya tampilan; dipertahankan saat filter kategori berubah.
+  const gaya = searchParams.get('gaya') || '';
+  const isGallery = gaya === 'galeri';
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedQuery(searchQuery.trim()), 350);
@@ -151,14 +180,14 @@ export default function Menu() {
 
   const handleCategorySelect = (category) => {
     setSelectedCategory(category);
-    setSearchParams(category ? { category } : {});
+    setSearchParams({ ...(category ? { category } : {}), ...(gaya ? { gaya } : {}) });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const resetFilters = () => {
     setSearchQuery('');
     setSelectedCategory('');
-    setSearchParams({});
+    setSearchParams(gaya ? { gaya } : {});
   };
 
   // Tanpa filter: kelompokkan per kategori supaya katalog panjang mudah dipindai.
@@ -232,6 +261,13 @@ export default function Menu() {
             )}
           </div>
         ) : groups ? (
+          isGallery ? (
+            <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-20 pb-[var(--section-space)] pt-12">
+              {groups.map(({ cat, items }) => (
+                <CategoryGallery key={cat} cat={cat} items={items} onSelect={setSelectedMenu} />
+              ))}
+            </div>
+          ) : (
           <>
             {signature.length > 0 && <SignatureShowcase items={signature} onSelect={setSelectedMenu} />}
             <div className="wrap grid gap-16 pb-[var(--section-space)] pt-14">
@@ -242,6 +278,14 @@ export default function Menu() {
                 ))}
             </div>
           </>
+          )
+        ) : isGallery ? (
+          <div className="wrap pb-[var(--section-space)] pt-8">
+            <p className="mb-6 text-sm text-husk">
+              {menus.length} menu{debouncedQuery ? ` untuk "${debouncedQuery}"` : ''}
+            </p>
+            <GalleryList items={menus} onSelect={setSelectedMenu} />
+          </div>
         ) : selectedCategory === SIGNATURE && !debouncedQuery ? (
           <SignatureShowcase items={menus} onSelect={setSelectedMenu} />
         ) : (
