@@ -8,6 +8,7 @@ import toast from 'react-hot-toast';
 const intentLabels = {
   tanya_menu: 'Tanya menu',
   tanya_event: 'Tanya event',
+  tanya_promo: 'Tanya promo',
   pemesanan: 'Pemesanan',
   keluhan: 'Keluhan',
   di_luar_konteks: 'Di luar konteks',

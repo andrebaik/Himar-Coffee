@@ -327,6 +327,10 @@ describe('Chat actions for granular ai-service intents', () => {
     const { config } = await import('../src/config/env.js');
     const prev = { m: config.AI_MOCK, u: config.AI_SERVICE_URL };
     let spy;
+    // chat log dicegat agar tes tidak menulis baris ke tabel chat_logs asli
+    const logSpy = vi
+      .spyOn(supabaseAdmin, 'from')
+      .mockReturnValue({ insert: vi.fn().mockResolvedValue({ error: null }) });
     try {
       config.AI_MOCK = 'false';
       config.AI_SERVICE_URL = 'http://ai.test';
@@ -343,6 +347,7 @@ describe('Chat actions for granular ai-service intents', () => {
       return res;
     } finally {
       spy?.mockRestore();
+      logSpy.mockRestore();
       config.AI_MOCK = prev.m;
       config.AI_SERVICE_URL = prev.u;
     }
@@ -370,6 +375,13 @@ describe('Chat actions for granular ai-service intents', () => {
   it('tanya_pemesanan maps to whatsapp action', async () => {
     const res = await chatWithIntent('tanya_pemesanan');
     expect(res.body.data.actions.some((a) => a.type === 'whatsapp')).toBe(true);
+  });
+
+  it('tanya_promo maps to whatsapp action', async () => {
+    const res = await chatWithIntent('tanya_promo');
+    const wa = res.body.data.actions.find((a) => a.type === 'whatsapp');
+    expect(wa.label).toBe('Tanya promo via WhatsApp');
+    expect(decodeURIComponent(wa.url)).toContain('promo');
   });
 
   it('other intents have no actions', async () => {

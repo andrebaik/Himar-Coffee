@@ -105,6 +105,17 @@
       ],
       "jawaban": "Pilih menu di halaman Menu, masukkan ke keranjang, lalu Checkout dan bayar lewat Midtrans (QRIS, e-wallet, Virtual Account, atau kartu). Kakak juga bisa pesan lewat tombol Pesan via WhatsApp di keranjang.",
       "status": "siap"
+    },
+    {
+      "id": "promo",
+      "intent": "tanya_promo",
+      "pertanyaan_contoh": [
+        "ada promo?",
+        "lagi ada diskon gak?",
+        "ada potongan harga?"
+      ],
+      "jawaban": "Untuk info promo dan diskon terbaru, kakak bisa tanya langsung ke staf di kedai atau lewat WhatsApp ya.",
+      "status": "siap"
     }
   ],
   "balasan_tetap": {

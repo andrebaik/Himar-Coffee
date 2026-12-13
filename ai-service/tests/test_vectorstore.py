@@ -67,3 +67,18 @@ def test_lazy_embedder_thread_safe(tmp_path, monkeypatch):
     [t.start() for t in ts]
     [t.join() for t in ts]
     assert len(n) == 1
+
+
+# ---------- nama menu salah ketik (dari retrieval.py tim DS) ----------
+from src.vectorstore import mirip_nama  # noqa: E402
+
+
+def test_mirip_nama_salah_ketik():
+    assert mirip_nama("cappuccino", "berapa harga capucino?")
+    assert mirip_nama("americano", "americanoo ada?")
+    assert mirip_nama("the lost sheep", "thelostsheep masih ada?")
+
+
+def test_mirip_nama_tidak_asal_cocok():
+    assert not mirip_nama("cappuccino", "ada croissant?")
+    assert not mirip_nama("americano", "jam buka berapa")

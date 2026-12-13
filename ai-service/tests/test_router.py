@@ -167,3 +167,56 @@ async def test_rag_menerima_intent_yang_sama_dengan_keluaran():
     spy = SpyIntent("jawaban")
     r = await route("sesuatu", predictor=fake("fallback", .35, raw="keluhan"), rag=spy)
     assert r["intent"] == "di_luar_konteks" and spy.intent == "di_luar_konteks"
+
+
+# ---------- aturan yang dibawa dari versi tim DS (chatbot.py, 13 Des) ----------
+
+async def test_promo_ke_faq():
+    r = await route("lagi ada promo gak", predictor=fake("tanya_promo", .9))
+    assert r["intent"] == "tanya_promo" and r["routing"] == "faq" and "promo" in r["reply"].lower()
+
+
+async def test_menu_yang_menyebut_qris_ke_pembayaran():
+    rag = Spy("tidak boleh dipanggil")
+    r = await route("harga kopi bisa dibayar qris?", predictor=fake("tanya_harga", .8), rag=rag)
+    assert r["intent"] == "tanya_pemesanan" and "Midtrans" in r["reply"] and rag.calls == 0
+
+
+async def test_kata_keluhan_jelas_jadi_keluhan():
+    r = await route("toiletnya kotor banget", predictor=fake("tanya_menu", .7), rag=Spy("ctx"))
+    assert r["intent"] == "keluhan" and r["routing"] == "keluhan"
+
+
+async def test_pertanyaan_ya_tidak_bukan_keluhan():
+    r = await route("ada colokan nggak?", predictor=fake("keluhan", .8), rag=Spy(None))
+    assert r["intent"] != "keluhan"
+
+
+async def test_keluhan_kuat_tetap_keluhan_walau_bertanya():
+    r = await route("kok kopinya pahit banget, gak bisa diganti?", predictor=fake("keluhan", .8))
+    assert r["intent"] == "keluhan"
+
+
+async def test_nama_menu_mengalahkan_model_ragu():
+    spy = SpyIntent("Americano Rp18.000 kak")
+    r = await route("amerikano brp", predictor=fake("fallback", .9, raw="fallback"), rag=spy,
+                    nama_menu=lambda m: True)
+    assert r["intent"] == "tanya_menu" and r["routing"] == "rag" and spy.intent == "tanya_menu"
+
+
+async def test_pesan_pendek_tak_dikenal_minta_perjelas():
+    r = await route("yang itu", predictor=fake("fallback", .3, raw="tanya_menu", fb=True), rag=Spy(None),
+                    nama_menu=lambda m: False)
+    assert r["routing"] == "minta_perjelas" and "lebih lengkap" in r["reply"]
+
+
+async def test_pesan_pendek_yang_yakin_di_luar_konteks_tetap_ditolak():
+    r = await route("presiden siapa", predictor=fake("fallback", .9, raw="fallback"), rag=Spy(None),
+                    nama_menu=lambda m: False)
+    assert r["routing"] == "tolak"
+
+
+async def test_bayar_saat_model_ragu_tetap_faq_pembayaran():
+    rag = Spy("tidak boleh dipanggil")
+    r = await route("harga kopi kalau bayar qris", predictor=fake("fallback", .4, raw="tanya_harga", fb=True), rag=rag)
+    assert r["intent"] == "tanya_pemesanan" and r["routing"] == "faq" and "Midtrans" in r["reply"] and rag.calls == 0

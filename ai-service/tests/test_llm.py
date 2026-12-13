@@ -207,3 +207,65 @@ def test_daftar_kunci_toleran_format(monkeypatch):
     monkeypatch.setattr(config, "GROQ_API_KEYS", "")
     monkeypatch.setattr(config, "GROQ_API_KEY", "gsk_a1, gsk_b2,k_rusak  gsk_c3,gsk_a1")
     assert llm.groq_keys() == ["gsk_a1", "gsk_b2", "gsk_c3"]
+
+
+# ---------- cadangan antar-penyedia (seperti versi tim DS: Groq utama, Gemini cadangan) ----------
+
+async def test_groq_gagal_pakai_gemini_cadangan(monkeypatch):
+    async def boom(messages):
+        raise RuntimeError("429 semua kunci kena batas")
+
+    async def gemini(messages):
+        return "jawaban gemini"
+
+    monkeypatch.setattr(config, "LLM_PROVIDER", "groq")
+    monkeypatch.setattr(config, "GEMINI_API_KEY", "g-key")
+    monkeypatch.setattr(llm, "_call_groq", boom)
+    monkeypatch.setattr(llm, "_call_gemini", gemini)
+    assert await llm.generate("q", ["[A] x"], "tanya_menu") == "jawaban gemini"
+
+
+async def test_gemini_gagal_pakai_groq_cadangan(monkeypatch):
+    async def boom(messages):
+        raise RuntimeError("503")
+
+    async def groq(messages):
+        return "jawaban groq"
+
+    monkeypatch.setattr(config, "LLM_PROVIDER", "gemini")
+    monkeypatch.setattr(config, "GEMINI_API_KEY", "g-key")
+    monkeypatch.setattr(config, "GROQ_API_KEY", "gsk_x")
+    monkeypatch.setattr(llm, "_call_gemini", boom)
+    monkeypatch.setattr(llm, "_call_groq", groq)
+    assert await llm.generate("q", ["[A] x"], "tanya_menu") == "jawaban groq"
+
+
+async def test_cadangan_tanpa_kunci_tidak_dipanggil(monkeypatch):
+    async def boom(messages):
+        raise RuntimeError("429")
+
+    async def jangan(messages):
+        raise AssertionError("gemini tanpa kunci tidak boleh dipanggil")
+
+    monkeypatch.setattr(config, "LLM_PROVIDER", "groq")
+    monkeypatch.setattr(llm, "_call_groq", boom)
+    monkeypatch.setattr(llm, "_call_gemini", jangan)
+    out = await llm.generate("q", ["[A] teks A"], "tanya_menu")
+    assert "sedang sibuk" in out
+
+
+async def test_cadangan_tetap_dalam_batas_waktu(monkeypatch):
+    import time
+
+    async def lambat(messages):
+        await asyncio.sleep(1)
+        return "telat"
+
+    monkeypatch.setattr(config, "LLM_TIMEOUT_S", 0.2)
+    monkeypatch.setattr(config, "LLM_PROVIDER", "groq")
+    monkeypatch.setattr(config, "GEMINI_API_KEY", "g-key")
+    monkeypatch.setattr(llm, "_call_groq", lambat)
+    monkeypatch.setattr(llm, "_call_gemini", lambat)
+    mulai = time.monotonic()
+    out = await llm.generate("q", ["[A] teks A"], "tanya_menu")
+    assert "sedang sibuk" in out and time.monotonic() - mulai < 0.5

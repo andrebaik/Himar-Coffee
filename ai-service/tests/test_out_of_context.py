@@ -43,9 +43,8 @@ class Spy:
         return self.value
 
 
-XFAIL = {
-    "kerjakan tugas kuliah saya": "model mengklasifikasikan sebagai keluhan (diketahui dari notebook DS)",
-}
+# Model SVM tim DS (13 Des) sudah benar untuk "kerjakan tugas kuliah saya" (dulu salah ke keluhan).
+XFAIL: dict[str, str] = {}
 
 
 def _param(q):

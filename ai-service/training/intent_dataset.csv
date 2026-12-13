@@ -68,7 +68,7 @@ Bisa lihat informasi acara Himar Coffee?,tanya_event
 Pesanan ShopeeFood saya telat sampai,keluhan
 Himar Coffee mulai buka pukul berapa setiap hari?,tanya_jam_buka
 Permisi,sapaan
-ada promo weekend ga?,tanya_event
+ada promo weekend ga?,tanya_promo
 "Hai, Himar Coffee",sapaan
 Ada live music di Himar Coffee?,tanya_event
 Apa penyebab terjadinya gempa bumi?,fallback
@@ -534,3 +534,454 @@ Apa kabar dunia hari ini?,fallback
 tolong hitung 45 tambah 78,fallback
 Apa kepanjangan dari NASA?,fallback
 Kenapa matahari terbit dari timur?,fallback
+bedanya Spanish Latte sama Vanilla Latte apa?,tanya_menu
+Cappuccino sama Coffee Latte bedanya apa?,tanya_menu
+bedanya Peach Tea dan Lychee Tea apa kak?,tanya_menu
+Dark Terror itu rasanya gimana?,tanya_menu
+Jegeur Bageur itu apa sih?,tanya_menu
+lebih enak mana Matcha Milky atau Choco Milky?,tanya_menu_favorit
+Brew Warden itu kopi yang kayak gimana?,tanya_menu
+Americano sama Espresso beda ya?,tanya_menu
+mending Hazelnut Latte atau Butterscotch Latte?,tanya_menu_favorit
+Nasi Goreng Seafood sama Nasi Goreng Rempah bedanya apa?,tanya_menu
+kopi yang rasanya paling beda di sini apa?,tanya_menu_favorit
+bedanya kopi hot sama cold apa?,tanya_menu
+Klepon Milky Coffee rasanya kayak apa?,tanya_menu
+Ilamuna itu isinya apa aja?,tanya_menu
+Frosted Assault itu manis ga?,tanya_menu
+yang lebih strong Espresso on the Rock atau Americano?,tanya_menu_favorit
+dua tambah dua berapa?,fallback
+tiga kali empat berapa ya?,fallback
+sepuluh dibagi dua berapa?,fallback
+lima dikurang tiga berapa?,fallback
+seratus tambah dua ratus berapa,fallback
+berapa umur kamu sekarang?,fallback
+berapa jumlah penduduk Indonesia?,fallback
+berapa tinggi gunung Everest?,fallback
+berapa lama perjalanan ke Bali naik pesawat?,fallback
+berapa jarak bumi ke bulan?,fallback
+berapa gaji UMR Bandung?,fallback
+tolong hitungin 12 tambah 30,fallback
+akar kuadrat 81 berapa?,fallback
+berapa skor pertandingan semalam?,fallback
+Mie Tek-Tek itu mie kuah atau goreng?,tanya_menu
+Corn Ribs itu apa sih?,tanya_menu
+Pain au Chocolat isinya apa?,tanya_menu
+Cireng Saus Chilli Oil itu gimana?,tanya_menu
+Bakso Aci isinya apa aja?,tanya_menu
+Roti Bakar Cokelat-Keju itu pakai topping apa?,tanya_menu
+Chicken Wings itu dimasak gimana?,tanya_menu
+French Fries ada bumbunya ga?,tanya_menu
+Nasi Ayam Ketumbar Sambal Kecap dapat apa aja?,tanya_menu
+Mini Croissant itu seberapa besar?,tanya_menu
+Matcha Milky itu rasanya gimana?,tanya_menu
+Hazelnut Latte itu manis banget ga?,tanya_menu
+Sharing Platter isinya apa aja?,tanya_menu
+Pisang Goreng itu kayak gimana?,tanya_menu
+Chicken Tortilla itu isinya apa?,tanya_menu
+Spanish Latte itu rasanya kayak apa?,tanya_menu
+Vanilla Latte itu manis banget ga?,tanya_menu
+Butterscotch Latte itu campurannya apa?,tanya_menu
+Pandan Milky Coffee itu rasanya gimana?,tanya_menu
+Avocado Milky Coffee itu kopi pakai alpukat ya?,tanya_menu
+Moccacino itu bedanya apa sama Cappuccino?,tanya_menu
+Espresso on the Rock itu kayak gimana minumnya?,tanya_menu
+Brown Peach itu rasanya gimana?,tanya_menu
+In the Sky itu minuman apa?,tanya_menu
+Virgin Mojito isinya apa aja?,tanya_menu
+Peach Mojito sama Lychee Mojito bedanya apa?,tanya_menu
+Peppermint Tea itu rasanya gimana?,tanya_menu
+Strawberry Milky itu pakai susu ya?,tanya_menu
+Choco Milky itu manis banget ga?,tanya_menu
+Nasi Goreng Himar itu apa spesialnya?,tanya_menu
+Nasi Goreng Rempah pakai daging apa?,tanya_menu
+Nasi Ayam Barbeque Telur Mata Sapi itu seperti apa?,tanya_menu
+Bakmi Asin/Manis itu bedanya apa?,tanya_menu
+Bakso Aci itu isinya bakso apa?,tanya_menu
+Pangsit Basah itu pakai kuah atau ga?,tanya_menu
+Pangsit Tulang Rangu itu apa?,tanya_menu
+Chicken Strips dapat apa aja?,tanya_menu
+Roti Bakar Keju itu pakai keju apa?,tanya_menu
+Donat di sini toppingnya apa?,tanya_menu
+Mini Croissant sama Croissant bedanya apa?,tanya_menu
+Katsu itu tambahan apa?,tanya_menu
+menu signature itu maksudnya apa?,tanya_menu
+bedanya Signature Coffee sama Coffee Based apa?,tanya_menu
+Milky Based itu minuman yang kayak gimana?,tanya_menu
+Mocktail Coffee itu apa?,tanya_menu
+Light Bites itu isinya apa aja?,tanya_menu
+kopi apa yang dicampur buah?,tanya_menu
+ada kopi yang rasanya kayak wine?,tanya_menu
+yang pakai bourbon itu menu apa?,tanya_menu
+ada es krim ga?,tanya_menu
+jual burger ga di sini?,tanya_menu
+ada menu pasta?,tanya_menu
+ada kopi tubruk?,tanya_menu
+ada minuman bersoda?,tanya_menu
+ada menu vegetarian?,tanya_menu
+Nasi Goreng Butter ada kacangnya ga?,tanya_menu
+Bakmi Asin/Manis pakai babi atau ga?,tanya_menu
+Chicken Wings itu halal kan?,tanya_menu
+Nasi Ayam Ketumbar Sambal Kecap pedas banget ga?,tanya_menu
+porsi Bakso Aci cukup buat sendiri?,tanya_menu
+Cappuccino bisa tanpa gula ga?,tanya_menu
+Matcha Milky bisa diganti susu oat?,tanya_menu
+kalori Pisang Goreng berapa?,tanya_menu
+Hazelnut Latte ada alkoholnya ga?,tanya_menu
+Harga Spanish Latte berapa?,tanya_harga
+Berapa harganya Bakso Aci?,tanya_harga
+Nasi Ayam Bakar Rempah harganya berapa kak?,tanya_harga
+Croissant berapa harganya?,tanya_harga
+Harga Virgin Mojito?,tanya_harga
+Matcha Milky berapa?,tanya_harga
+Berapa harga Sharing Platter?,tanya_harga
+Chicken Wings harganya berapa?,tanya_harga
+Harga Pain au Chocolat berapa ya?,tanya_harga
+menu yang cocok buat yang gak suka kopi apa?,tanya_menu_favorit
+kopi yang gak terlalu pahit yang mana?,tanya_menu_favorit
+minuman yang manis tapi gak enek apa?,tanya_menu_favorit
+makanan yang pas buat sarapan apa?,tanya_menu_favorit
+menu yang cocok buat anak kecil apa?,tanya_menu_favorit
+kopi yang paling strong yang mana?,tanya_menu_favorit
+camilan yang cocok buat nongkrong apa?,tanya_menu_favorit
+yang paling pas dimakan pas hujan apa?,tanya_menu_favorit
+apa itu kopi arabika?,fallback
+cara menyeduh V60 gimana?,fallback
+mesin espresso yang bagus merk apa?,fallback
+cara bikin latte art,fallback
+resep es kopi susu gula aren,fallback
+harga biji kopi per kilo berapa?,fallback
+kenapa kopi bikin jantung berdebar?,fallback
+Hari libur nasional buka ga?,tanya_jam_buka
+Jam berapa last order?,tanya_jam_buka
+Buka 24 jam ga?,tanya_jam_buka
+Senin buka?,tanya_jam_buka
+Jumat tutup jam berapa?,tanya_jam_buka
+Sabtu malam buka sampai jam berapa?,tanya_jam_buka
+Ada parkiran ga di sana?,tanya_lokasi
+Dekat alun-alun Garut ga?,tanya_lokasi
+Dari terminal Garut naik apa ke sana?,tanya_lokasi
+Maps nya mana kak?,tanya_lokasi
+Bisa minta pin lokasinya?,tanya_lokasi
+Kedainya di jalan apa ya?,tanya_lokasi
+"Oke deh, makasih infonya",pamitan
+"Cukup segitu aja, thanks",pamitan
+Sampai ketemu di kedai ya,pamitan
+"Baiklah, saya mau berangkat dulu",pamitan
+"Siap, terima kasih banyak kak",pamitan
+Sabtu malam ada acara apa?,tanya_event
+Malam minggu ada apa di Himar?,tanya_event
+Event apa yang paling dekat?,tanya_event
+Acara malam minggu gratis ga?,tanya_event
+Ada open mic ga?,tanya_event
+Bisa nonton acaranya tanpa beli menu?,tanya_event
+Ada sate?,tanya_menu
+Ada kentang goreng?,tanya_menu
+Ada ayam geprek?,tanya_menu
+Ada nasi uduk?,tanya_menu
+Ada kopi hitam?,tanya_menu
+Ada teh tarik?,tanya_menu
+Ada makanan manis?,tanya_menu
+Ada roti isi keju?,tanya_menu
+empat tambah tujuh berapa?,fallback
+sembilan kali sembilan berapa?,fallback
+dua puluh dibagi empat berapa?,fallback
+ada promo bulan ini?,tanya_promo
+lagi ada diskon ga?,tanya_promo
+ada voucher atau kode promo?,tanya_promo
+ada program member?,tanya_promo
+bisa dapat potongan harga?,tanya_promo
+ada promo beli satu gratis satu?,tanya_promo
+ada harga spesial untuk pelajar?,tanya_promo
+ada promo buat pengguna baru?,tanya_promo
+ada cashback kalau bayar pakai QRIS?,tanya_promo
+lagi ada promo apa kak?,tanya_promo
+wifinya gratis ga?,fallback
+ada colokan di sana?,fallback
+ada smoking area?,fallback
+tempatnya pakai AC ga?,fallback
+bisa reservasi meja?,fallback
+bisa booking tempat buat rombongan?,fallback
+ada ruangan meeting ga?,fallback
+boleh bawa hewan peliharaan?,fallback
+ada tempat sholat?,fallback
+bisa bawa makanan dari luar?,fallback
+ada diskon ga?,tanya_promo
+promo hari ini apa?,tanya_promo
+ada promo spesial akhir tahun?,tanya_promo
+ada diskon kalau pesan banyak?,tanya_promo
+bisa pakai kode voucher?,tanya_promo
+kartu member ada ga?,tanya_promo
+ada promo ulang tahun?,tanya_promo
+ada diskon kalau pesan lewat website?,tanya_promo
+ada promo gratis ongkir?,tanya_promo
+promo apa aja nih sekarang?,tanya_promo
+ada potongan harga buat mahasiswa?,tanya_promo
+Apakah ada diskon buat mahasiswa?,tanya_promo
+Apakah ada diskon untuk pelajar atau mahasiswa?,tanya_promo
+kalau bawa KTM dapat diskon ga?,tanya_promo
+lagi ada promo gajian ga?,tanya_promo
+ada promo tanggal kembar?,tanya_promo
+Promo yang lagi berlaku apa saja ya?,tanya_promo
+ada paket hemat ga?,tanya_promo
+ada harga paket buat berdua?,tanya_promo
+bisa pakai kode promo dari instagram?,tanya_promo
+voucher dari kemarin masih bisa dipakai ga?,tanya_promo
+gimana cara dapat voucher?,tanya_promo
+Cara daftar member Himar Coffee gimana?,tanya_promo
+member dapat keuntungan apa aja?,tanya_promo
+ada poin atau reward buat pelanggan setia?,tanya_promo
+"ada kartu stempel gitu, beli sekian gratis satu?",tanya_promo
+beli 10 gratis 1 ada ga?,tanya_promo
+ada diskon pas ulang tahun ga?,tanya_promo
+Lagi ada cashback dari e-wallet?,tanya_promo
+ada promo kalau bayar pakai ShopeePay?,tanya_promo
+promo makan siang ada gak?,tanya_promo
+ada happy hour ga?,tanya_promo
+Ada promo buat rombongan atau komunitas?,tanya_promo
+kalau pesan banyak buat acara kantor ada potongan?,tanya_promo
+Diskonnya berlaku sampai kapan?,tanya_promo
+promo bulan ini bisa digabung sama voucher?,tanya_promo
+info promo terbaru dong min,tanya_promo
+ada gratis minum kalau beli makanan?,tanya_promo
+ada free upsize ga kalau beli kopi?,tanya_promo
+promonya diumumin di website atau instagram?,tanya_promo
+Kapan ada diskon besar-besaran?,tanya_promo
+ada promo natal atau tahun baru?,tanya_promo
+syarat dapat diskon apa aja?,tanya_promo
+"Oke makasih infonya, aku cabut dulu",pamitan
+"Sip, nanti aku mampir ya",pamitan
+"Makasih ya kak, semangat!",pamitan
+Nuhun kang,pamitan
+Matur nuhun,pamitan
+"Oke udah jelas, makasih",pamitan
+"Siap kak, sampai ketemu nanti",pamitan
+"Kalau gitu aku langsung berangkat ya, makasih",pamitan
+"Terima kasih, nanti saya ke sana",pamitan
+Yaudah makasih ya min,pamitan
+"Makasih ya, jaga kesehatan kak",pamitan
+"Udah itu aja kok, makasih",pamitan
+Good bye,pamitan
+See you,pamitan
+"Oke, nanti kabarin lagi kalau butuh",pamitan
+"Paham, terima kasih penjelasannya",pamitan
+Thx,pamitan
+Mksh ya,pamitan
+"Baik, itu saja. Terima kasih",pamitan
+Sampai jumpa di Himar Coffee,pamitan
+Dadah kak,pamitan
+"Siap, makasih banyak min",pamitan
+kalau lebaran tutup ga?,tanya_jam_buka
+tutupnya jam berapa kalau malam minggu?,tanya_jam_buka
+masih buka ga jam segini?,tanya_jam_buka
+jam 9 malam masih buka?,tanya_jam_buka
+hari selasa buka ga ya?,tanya_jam_buka
+jam bukanya sama tiap hari?,tanya_jam_buka
+Kalau hari raya buka gak?,tanya_jam_buka
+buka dari jam berapa kalau weekend?,tanya_jam_buka
+kafenya buka pagi-pagi ga?,tanya_jam_buka
+Jam buka di bulan puasa berubah ga?,tanya_jam_buka
+jam segini udah tutup belum?,tanya_jam_buka
+jadwal bukanya gimana kak,tanya_jam_buka
+hari rabu tutup jam berapa,tanya_jam_buka
+Libur tanggal merah tetap buka?,tanya_jam_buka
+bisa datang jam 6 pagi ga?,tanya_jam_buka
+Kalau jam 11 malam masih menerima pelanggan?,tanya_jam_buka
+kedai buka tiap hari ga?,tanya_jam_buka
+besok buka jam berapa?,tanya_jam_buka
+"Halo kak, mau tanya",sapaan
+Hai admin Himar,sapaan
+Permisi kakak admin,sapaan
+Selamat siang min,sapaan
+selamat malam kak,sapaan
+"Pagi kak, mau nanya",sapaan
+assalamualaikum warahmatullahi wabarakatuh,sapaan
+Hi kak,sapaan
+Heyy,sapaan
+halo halo,sapaan
+"Halo min, lagi online?",sapaan
+Siang kak,sapaan
+Spada,sapaan
+Punten kang,sapaan
+Sampurasun,sapaan
+Hallo kak,sapaan
+"Hai, boleh nanya ga?",sapaan
+Halo selamat sore,sapaan
+Malam kak,sapaan
+Halo Himar,sapaan
+Ada nobar bola ga minggu ini?,tanya_event
+kapan live music berikutnya?,tanya_event
+Ada acara apa di malam minggu ini?,tanya_event
+bisa daftar acara komunitas?,tanya_event
+Ada workshop barista ga?,tanya_event
+Ada acara stand up comedy?,tanya_event
+jadwal open mic kapan,tanya_event
+event malam minggu mulai jam berapa?,tanya_event
+Tiket acara bisa dibeli di mana?,tanya_event
+Acara hari sabtu gratis masuk ga?,tanya_event
+Ada acara akustik?,tanya_event
+info acara minggu depan dong,tanya_event
+Himar ada event tahun baru?,tanya_event
+ada bazar atau pasar kreatif di sini?,tanya_event
+Kalau mau ikut acara harus daftar dulu?,tanya_event
+ada pertunjukan musik apa malam ini?,tanya_event
+event bulan depan udah ada belum?,tanya_event
+Dari Alun-alun Garut jauh ga ke kedainya?,tanya_lokasi
+Kalau naik motor lewat mana?,tanya_lokasi
+Arah ke Himar Coffee lewat jalan mana?,tanya_lokasi
+patokannya apa kak biar ga nyasar,tanya_lokasi
+Alamat lengkapnya apa buat dimasukin ke maps?,tanya_lokasi
+Ada petunjuk arah ke kedai?,tanya_lokasi
+Bisa kirim titik lokasinya?,tanya_lokasi
+Himar Coffee ada cabang lain?,tanya_lokasi
+Tempatnya gampang dicari ga?,tanya_lokasi
+Kalau dari luar kota ke Himar Coffee lewat mana?,tanya_lokasi
+Lokasinya di jalan besar atau masuk gang?,tanya_lokasi
+alamat kedainya mohon dikirim lewat chat,tanya_lokasi
+Parkirnya luas ga buat mobil?,tanya_lokasi
+parkir motor ada ga di sana?,tanya_lokasi
+Harga Americano berapa?,tanya_harga
+berapa harga croissant sama pisang goreng?,tanya_harga
+cappuccino hot sama cold bedanya berapa harga?,tanya_harga
+Dark Terror harganya berapa?,tanya_harga
+Merry Gloss berapa harganya kak,tanya_harga
+Harga paling mahal di menu berapa?,tanya_harga
+ada menu di bawah 20 ribu?,tanya_harga
+kisaran harga makanan ringan berapa?,tanya_harga
+Ilamuna harganya berapa ya?,tanya_harga
+Espresso on the Rock harganya?,tanya_harga
+"Jendelanya buka tutup sendiri, jadi berisik",keluhan
+"Pintunya buka tutup sendiri terus, ganggu banget",keluhan
+Katanya buka jam 7 tapi jam 8 masih tutup,keluhan
+Udah sampai sana ternyata tutup padahal di website tertulis buka,keluhan
+Jam buka di website beda sama kenyataannya,keluhan
+"Kedainya tutup lebih awal, saya belum sempat pesan",keluhan
+Harganya kemahalan buat rasa segitu,keluhan
+Harga di aplikasi beda sama yang di struk,keluhan
+Menu yang saya mau katanya habis terus,keluhan
+Menu di website beda sama yang ada di kedai,keluhan
+"Spanish Latte-nya terlalu manis, ga bisa diminum",keluhan
+Americanonya pahit gosong banget,keluhan
+Croissantnya keras kayak karton,keluhan
+Pisang gorengnya alot dan dingin,keluhan
+Nasi ayam bakarnya keasinan banget,keluhan
+"Dark Terror-nya encer banget, ga ada rasa",keluhan
+"Alamat di maps salah, saya sampai nyasar",keluhan
+"Petunjuk lokasinya ga jelas, muter-muter nyari",keluhan
+"Live musicnya kekencengan, ngobrol jadi susah",keluhan
+Acara malam minggunya bikin ribut dan ganggu pengunjung lain,keluhan
+Promo yang dibilang di instagram ga berlaku di kasir,keluhan
+Voucher saya ditolak kasir padahal belum kadaluarsa,keluhan
+Diskon member ga kepake padahal udah daftar,keluhan
+"Pesan lewat website ga masuk-masuk, tapi udah dibayar",keluhan
+Saya udah checkout tapi ga ada konfirmasi pesanan,keluhan
+Link pemesanan di website ga bisa dibuka,keluhan
+AC-nya bocor netes ke meja,keluhan
+"Lampunya remang banget, ga bisa baca menu",keluhan
+"Kursinya goyang, ga nyaman duduk lama",keluhan
+Colokannya ga ada yang berfungsi,keluhan
+Asap rokok masuk sampai ke dalam ruangan,keluhan
+"Banyak lalat di dalam kedai, jorok",keluhan
+Saya pesan Cappuccino tapi yang datang Latte,keluhan
+Kasirnya salah hitung total belanja saya,keluhan
+ada ruangan buat meeting ga?,fallback
+kafenya ada jendela besar ga?,fallback
+ada area outdoor ga?,fallback
+bisa bawa hewan peliharaan?,fallback
+ada mushola ga?,fallback
+bisa bawa laptop kerja seharian?,fallback
+tempatnya nyaman buat ngerjain tugas ga?,fallback
+ada akses kursi roda?,fallback
+ada penitipan helm ga?,fallback
+bisa sewa tempat buat ulang tahun?,fallback
+ada kids corner ga?,fallback
+tempatnya berisik ga kalau siang?,fallback
+cara bikin kopi tubruk gimana?,fallback
+kenapa kopi bikin deg-degan?,fallback
+kopi apa yang aman buat lambung sensitif?,fallback
+bedanya kopi lokal sama kopi impor apa?,fallback
+pesan buat diambil sendiri bisa ga?,tanya_pemesanan
+kalau mau pesan dari rumah gimana caranya?,tanya_pemesanan
+pesanan bisa dibatalkan ga kalau udah dibayar?,tanya_pemesanan
+Estimasi pesanan jadi berapa lama?,tanya_pemesanan
+bisa pesan buat besok?,tanya_pemesanan
+Bisa tambah pesanan setelah checkout?,tanya_pemesanan
+Ada ongkir kalau pesan antar?,tanya_pemesanan
+bayar di kasir atau di website?,tanya_pemesanan
+"kalau saya suka kopi manis, enaknya yang mana?",tanya_menu_favorit
+"Americano atau Espresso, lebih recommended yang mana?",tanya_menu_favorit
+yang paling worth it di menu apa sih?,tanya_menu_favorit
+makanan apa yang cocok dipasangin sama Americano?,tanya_menu_favorit
+Apa bedanya Merry Gloss sama Dark Terror?,tanya_menu
+Brew Warden itu rasanya gimana?,tanya_menu
+ada menu non-kopi ga?,tanya_menu
+ada menu yang ga pakai susu?,tanya_menu
+Isi Ilamuna apa aja?,tanya_menu
+ada makanan vegetarian?,tanya_menu
+Frosted Assault itu minuman apa?,tanya_menu
+Harganya ga masuk akal buat kopi segini,keluhan
+"Mahal banget, ga sebanding sama rasanya",keluhan
+"Harganya naik terus, bikin males beli",keluhan
+Porsi segitu kok harganya mahal banget,keluhan
+Harga makanannya ga sesuai sama yang di menu,keluhan
+"Kok harga kopinya mahal banget ya, kecewa",keluhan
+jadwal liga inggris malam ini jam berapa?,fallback
+siapa yang menang pertandingan semalam?,fallback
+jadwal persib main kapan?,fallback
+skor bola tadi malam berapa?,fallback
+jadwal film di bioskop hari ini apa aja?,fallback
+ada film bagus apa minggu ini?,fallback
+jadwal kereta ke Bandung jam berapa?,fallback
+jadwal bus Garut Jakarta kapan?,fallback
+jadwal sholat maghrib hari ini jam berapa?,fallback
+jam berapa matahari terbenam hari ini?,fallback
+kapan libur nasional berikutnya?,fallback
+tanggal merah bulan depan kapan?,fallback
+berapa harga iPhone terbaru?,fallback
+harga tiket pesawat ke Bali berapa?,fallback
+harga laptop gaming sekarang berapa?,fallback
+berapa harga beras sekarang?,fallback
+harga dollar hari ini berapa?,fallback
+harga motor bekas Beat berapa?,fallback
+harga tiket kereta ke Jakarta berapa?,fallback
+berapa harga bitcoin sekarang?,fallback
+tolong bantu kerjakan skripsi saya,fallback
+bantuin bikin makalah tentang ekonomi dong,fallback
+kerjakan PR matematika aku dong,fallback
+tolong terjemahkan kalimat ini ke bahasa Inggris,fallback
+buatkan aku puisi tentang hujan,fallback
+tolong buatkan caption instagram buat foto liburan,fallback
+bisa bantu ngoding website portofolio?,fallback
+jelaskan cara kerja blockchain,fallback
+rangkumkan berita hari ini,fallback
+tolong buatkan CV untuk melamar kerja,fallback
+siapa penemu lampu pijar?,fallback
+apa ibu kota Jepang?,fallback
+berapa jumlah provinsi di Indonesia?,fallback
+kapan Indonesia merdeka?,fallback
+gunung tertinggi di dunia apa?,fallback
+apa itu inflasi?,fallback
+siapa pemenang piala dunia 2022?,fallback
+kenapa langit berwarna biru?,fallback
+resep rendang yang enak gimana?,fallback
+dua kali lima berapa?,fallback
+seratus dibagi empat berapa?,fallback
+tiga ditambah tujuh berapa?,fallback
+berapa 15 persen dari 200?,fallback
+akar kuadrat 144 berapa?,fallback
+obat sakit gigi apa yang bagus?,fallback
+cara menurunkan berat badan cepat gimana?,fallback
+kenapa aku susah tidur?,fallback
+tips diet sehat apa aja?,fallback
+kamu punya pacar ga?,fallback
+"lagi galau nih, curhat boleh?",fallback
+kasih aku kata-kata mutiara,fallback
+tebak-tebakan dong,fallback
+nyanyiin lagu dong,fallback
+"aku bosan, temenin ngobrol dong",fallback
+tempatnya ada ruang VIP ga?,fallback
+bisa bawa anak kecil ke sana?,fallback
+ada tempat ibadah di dalam?,fallback
+boleh bawa makanan dari luar?,fallback
+password wifinya apa?,fallback
+cara bikin akun instagram gimana?,fallback

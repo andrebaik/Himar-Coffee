@@ -181,14 +181,29 @@ async def _call_groq(messages: list[dict]) -> str:
     raise RuntimeError("tidak ada kunci Groq yang bisa dipakai")
 
 
+def urutan_penyedia() -> list[str]:
+    """Penyedia utama dulu, lalu penyedia lain sebagai cadangan bila kuncinya ada
+    (seperti versi tim DS: Groq gagal -> Gemini)."""
+    utama = provider()
+    lain = "groq" if utama == "gemini" else "gemini"
+    ada_kunci = bool(groq_keys()) if lain == "groq" else bool(config.GEMINI_API_KEY)
+    return [utama, lain] if ada_kunci else [utama]
+
+
 async def generate(question: str, context: list[str], intent: str) -> str:
     messages = build_messages(question, context, intent)
-    try:
-        call = _call_gemini if provider() == "gemini" else _call_groq
-        out = await asyncio.wait_for(call(messages), timeout=config.LLM_TIMEOUT_S)
-        if out and out.strip():
-            return out.strip()
-        logger.warning("LLM mengembalikan jawaban kosong, memakai fallback")
-    except Exception as e:
-        logger.warning("Panggilan LLM gagal (%s): %s", type(e).__name__, e)
+    loop = asyncio.get_running_loop()
+    batas = loop.time() + config.LLM_TIMEOUT_S  # satu anggaran waktu untuk utama + cadangan
+    for nama in urutan_penyedia():
+        sisa = batas - loop.time()
+        if sisa <= 0:
+            break
+        call = _call_gemini if nama == "gemini" else _call_groq
+        try:
+            out = await asyncio.wait_for(call(messages), timeout=sisa)
+            if out and out.strip():
+                return out.strip()
+            logger.warning("LLM %s mengembalikan jawaban kosong", nama)
+        except Exception as e:
+            logger.warning("Panggilan LLM %s gagal (%s): %s", nama, type(e).__name__, e)
     return fallback_from_context(context, intent)

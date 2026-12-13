@@ -49,6 +49,13 @@ export const handleChat = async (req, res, next) => {
         label: 'Lihat lokasi & jam',
         path: '/kunjungi',
       });
+    } else if (intent === 'tanya_promo') {
+      const waText = 'Halo Himar Coffee Garut, saya mau tanya promo yang sedang berlaku.';
+      actions.push({
+        type: 'whatsapp',
+        label: 'Tanya promo via WhatsApp',
+        url: `https://wa.me/${waNumber}?text=${encodeURIComponent(waText)}`,
+      });
     } else if (intent === 'keluhan') {
       const waText = 'Halo Himar Coffee Garut, saya ingin menyampaikan masukan/keluhan:';
       actions.push({

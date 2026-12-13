@@ -1,4 +1,5 @@
-"""Klasifikasi intent (TF-IDF + LogReg) dari tim DS."""
+"""Klasifikasi intent dari tim DS: TF-IDF + LinearSVC terkalibrasi (model terbaik di notebook
+training/train_intent.ipynb, dataset training/intent_dataset.csv, 12 intent termasuk tanya_promo)."""
 from pathlib import Path
 
 import joblib
@@ -11,7 +12,7 @@ CONFIDENCE_THRESHOLD = 0.50
 
 
 class IntentPredictor:
-    def __init__(self, model_path: str | Path = MODELS / "tfidf_logreg.pkl", threshold: float = CONFIDENCE_THRESHOLD):
+    def __init__(self, model_path: str | Path = MODELS / "tfidf_svm.pkl", threshold: float = CONFIDENCE_THRESHOLD):
         self.model_path = str(model_path)
         self.threshold = threshold
         if not Path(self.model_path).exists():

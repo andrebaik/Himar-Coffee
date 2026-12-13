@@ -2,7 +2,9 @@
 import hashlib
 import json
 import os
+import re
 import threading
+from difflib import SequenceMatcher
 from typing import Callable, Dict, List, Optional
 
 from . import config
@@ -17,6 +19,25 @@ def _default_embed() -> Callable[[List[str]], List[List[float]]]:
     model = SentenceTransformer(MODEL_NAME)
     return lambda texts: model.encode(list(texts), normalize_embeddings=True).tolist()
 
+
+
+def _lipat_huruf(s: str) -> str:
+    """Huruf ganda berurutan dilipat jadi satu ("capuccino" -> "capucino")."""
+    return re.sub(r"(.)\1+", r"\1", s)
+
+
+def mirip_nama(nama: str, query: str, batas: float = 0.85) -> bool:
+    """True bila potongan kata di `query` sangat mirip `nama` (toleran salah ketik dan spasi).
+    Diambil dari versi tim DS (retrieval.py)."""
+    kata = re.findall(r"\w+", query.lower())
+    n = len(nama.split())
+    nama_rapat = _lipat_huruf(nama.lower().replace(" ", ""))
+    for ukuran in range(1, n + 2):
+        for i in range(len(kata) - ukuran + 1):
+            potongan = _lipat_huruf("".join(kata[i:i + ukuran]))
+            if SequenceMatcher(None, nama_rapat, potongan).ratio() >= batas:
+                return True
+    return False
 
 class KnowledgeIndex:
     """Index vektor dokumen pengetahuan.
@@ -119,10 +140,16 @@ class KnowledgeIndex:
         ]
 
     def cari_nama(self, query: str) -> List[str]:
-        """Produk/event yang namanya (>=5 huruf) disebut persis; yang terpanjang dulu, maks 2."""
+        """Produk/event yang namanya (>=5 huruf) disebut, termasuk salah ketik ringan untuk nama
+        >=6 huruf ("capucino", "americanoo"); yang terpanjang dulu, maks 2."""
         q = query.lower()
-        cocok = [d for d in self._docs
-                 if d["jenis"] in ("produk", "event") and len(d["judul"]) >= 5 and d["judul"].lower() in q]
+        cocok = []
+        for d in self._docs:
+            nama = d["judul"].lower()
+            if d["jenis"] not in ("produk", "event") or len(nama) < 5:
+                continue
+            if nama in q or (len(nama) >= 6 and mirip_nama(nama, q)):
+                cocok.append(d)
         cocok.sort(key=lambda d: len(d["judul"]), reverse=True)
         return ["[" + d["judul"] + "] " + d["teks"] for d in cocok[:2]]
 

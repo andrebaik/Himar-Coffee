@@ -1,4 +1,4 @@
-"""Router intent: balasan tetap, FAQ, keluhan, RAG, atau tolak."""
+"""Router intent: balasan tetap, FAQ, keluhan, RAG, minta diperjelas, atau tolak."""
 import json
 import random
 import re
@@ -14,6 +14,14 @@ KATA_BAYAR = ["bayar", "pembayaran", "qris", "transfer", "tunai", "cash", "debit
               "ewallet", "e-wallet", "gopay", "ovo", "dana", "shopeepay"]
 KATA_SAPAAN_ISI = {"halo", "hai", "hi", "pagi", "siang", "sore", "malam", "selamat", "admin", "kak",
                    "min", "permisi", "sampurasun", "punten", "ya", "nih", "dong", "semua"}
+# Kata yang pasti soal pembayaran: pertanyaan menu/harga yang menyebutnya dialihkan ke FAQ pembayaran.
+KATA_BAYAR_PASTI = ["pembayaran", "metode bayar", "qris", "e-wallet", "ewallet", "tunai", "transfer", "debit"]
+# Keluhan yang jelas; pertanyaan ya/tidak ("ada AC nggak?") tidak dihitung keluhan.
+KATA_KELUHAN = ["berisik", "bising", "rusak", "kotor", "bau", "mengecewakan", "kecewa", "jelek",
+                "bocor", "tidak sopan", "nggak sopan", "gak sopan", "buka tutup sendiri", "lemot"]
+KATA_KELUHAN_KUAT = ["komplain", "kecewa", "refund", "parah", "jelek", "kok "]
+MINTA_PERJELAS = ("Maaf kak, bisa ditulis lebih lengkap? Misalnya: 'Harga Americano berapa?' "
+                  "atau 'Ada event apa minggu ini?'")
 INTENT_RAG = {"tanya_menu", "tanya_menu_favorit", "tanya_harga"}
 RAG_ELIGIBLE = {"tanya_menu", "tanya_menu_favorit", "tanya_harga", "tanya_event"}
 OOC = "di_luar_konteks"
@@ -56,7 +64,16 @@ def _result(intent, conf, reply, routing):
     return {"intent": intent, "confidence": conf, "reply": reply, "routing": routing}
 
 
-async def route(message: str, *, predictor=None, rag=None) -> dict:
+def _ada_nama_menu(message: str) -> bool:
+    from .vectorstore import get_index  # lazy: router tetap ringan diimpor
+    return bool(get_index().cari_nama(message))
+
+
+def _tanya_ya_tidak(text: str) -> bool:
+    return "?" in text and re.search(r"\b(ga|gak|nggak|ngga|tidak|apakah)\b", text) is not None
+
+
+async def route(message: str, *, predictor=None, rag=None, nama_menu=None) -> dict:
     pred = (predictor or get_predictor()).predict(message)
     intent = pred["intent"]
     raw = pred.get("raw_intent", intent)
@@ -78,6 +95,21 @@ async def route(message: str, *, predictor=None, rag=None) -> dict:
 
     if not pred.get("clean_text", "x"):
         return tolak()
+
+    # Aturan kata kunci dari tim DS (chatbot.py), dijalankan sebelum keputusan model dipakai.
+    if (intent in INTENT_RAG or raw in INTENT_RAG) and any(k in text for k in KATA_BAYAR_PASTI):
+        intent, raw, is_fb = "tanya_pemesanan", "tanya_pemesanan", False
+    ya_tidak = _tanya_ya_tidak(text)
+    if (intent not in ("keluhan", "sapaan", "pamitan") and not ya_tidak
+            and any(k in text for k in KATA_KELUHAN)):
+        return _result("keluhan", conf, tetap["keluhan"], "keluhan")
+    if intent == "keluhan" and ya_tidak and not any(k in text for k in KATA_KELUHAN_KUAT):
+        # "ada colokan nggak?" bukan keluhan: biarkan RAG menjawab atau menolak
+        intent, raw, is_fb = "fallback", "fallback", True
+    # Menyebut nama menu (termasuk salah ketik) = pasti soal Himar, walau model ragu.
+    if (is_fb or raw == "fallback") and (nama_menu or _ada_nama_menu)(message):
+        intent, raw, is_fb = "tanya_menu", "tanya_menu", False
+
     if raw == "fallback" and conf >= CONFIDENCE_THRESHOLD:
         return tolak()  # model yakin di luar konteks; RAG tidak dipanggil
 
@@ -102,6 +134,8 @@ async def route(message: str, *, predictor=None, rag=None) -> dict:
             return _result(intent, conf, _faq_answer(fid), "faq")
         if intent == "keluhan":
             return _result(intent, conf, tetap["keluhan"], "keluhan")
+        if intent == "tanya_promo":
+            return _result(intent, conf, _faq_answer("promo"), "faq")
         if intent == "tanya_event":
             if "tiket" in text:
                 return _result(intent, conf, _faq_answer("tiket-event"), "faq")
@@ -113,4 +147,7 @@ async def route(message: str, *, predictor=None, rag=None) -> dict:
         ctx = await rag(message, out) if rag else None
         if ctx:
             return _result(out, conf, ctx, "rag")
+    # Pesan sangat pendek yang tidak dikenali: minta ditulis lengkap, bukan langsung ditolak.
+    if len(toks) <= 2 and conf < 0.60:
+        return _result(OOC, conf, MINTA_PERJELAS, "minta_perjelas")
     return tolak()
