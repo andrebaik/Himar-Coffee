@@ -1063,12 +1063,21 @@ describe('Pesan dari meja (dine_in)', () => {
       .post('/api/v1/orders')
       .send(baseOrderBody({ table_code: TABLE_CODE }));
     expect(ok.status).toBe(201);
-    expect(h.state.orders[0].table_number ?? null).toBeNull();
+    expect(h.state.orders[0]).not.toHaveProperty('table_number');
+  });
+
+  it('pickup yang gagal dengan 23514 tetap berpesan luar kota lama', async () => {
+    h.state.failInsertWith = { code: '23514' };
+    const res = await request(app).post('/api/v1/orders').send(baseOrderBody());
+    expect(res.status).toBe(500);
+    expect(res.body.error.message).toBe(
+      'Skema database orders belum mendukung order luar kota. Jalankan migrasi SQL terbaru di docs/schema.sql terlebih dahulu.'
+    );
   });
 
   it('dine_in saat migrasi belum jalan mengembalikan 500 berpesan migrasi', async () => {
     const { DINE_IN_MIGRATION_MESSAGE } = await import('../src/services/tableService.js');
-    for (const code of ['23514', '42703']) {
+    for (const code of ['23514', '23502', '42703', 'PGRST204']) {
       h.state.failInsertWith = { code };
       const res = await request(app).post('/api/v1/orders').send(dineInBody());
       expect(res.status).toBe(500);
@@ -1101,11 +1110,30 @@ describe('Pesan dari meja (dine_in)', () => {
       'HIMAR-READY003',
       'HIMAR-WAIT0005',
     ]);
+    expect(res.body.data.truncated).toBe(false);
     expect(typeof res.body.data.server_time).toBe('string');
     expect(Number.isNaN(Date.parse(res.body.data.server_time))).toBe(false);
 
     const unauth = await request(app).get('/api/v1/admin/orders/active');
     expect(unauth.status).toBe(401);
+  });
+
+  it('GET /admin/orders/active memuat 100 pesanan terbaru dan menandai truncated', async () => {
+    h.state.orders = Array.from({ length: 101 }, (_, i) =>
+      paidOrder(`o-${i}`, `HIMAR-BULK${String(i).padStart(4, '0')}`, {
+        paid_at: new Date(Date.UTC(2026, 11, 13, 10, 0, i)).toISOString(),
+      })
+    );
+
+    const res = await request(app).get('/api/v1/admin/orders/active').set(...adminHeader);
+
+    expect(res.status).toBe(200);
+    const codes = res.body.data.items.map((o) => o.order_code);
+    expect(res.body.data.truncated).toBe(true);
+    expect(codes).toHaveLength(100);
+    expect(codes).not.toContain('HIMAR-BULK0000');
+    expect(codes[0]).toBe('HIMAR-BULK0001');
+    expect(codes[99]).toBe('HIMAR-BULK0100');
   });
 
   it('progres dine_in: ready diizinkan, delivering ditolak', async () => {

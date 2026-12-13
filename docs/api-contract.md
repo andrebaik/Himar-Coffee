@@ -1317,9 +1317,9 @@ Menampilkan daftar pesanan online untuk panel barista/admin dengan filter dan pa
 GET /api/v1/admin/orders/active
 ```
 
-Pesanan dengan `status = 'paid'` dan `fulfillment_status <> 'completed'`, diurutkan dari `paid_at` paling lama, maksimal 100. Bentuk tiap item sama dengan `GET /api/v1/admin/orders` (termasuk `table_number`). Dipakai halaman Kasir (polling).
+Pesanan dengan `status = 'paid'` dan `fulfillment_status <> 'completed'`, maksimal 100 pesanan terbaru (menurut `paid_at`), ditampilkan dari yang paling lama. Bila ada lebih dari 100 pesanan aktif, `truncated` bernilai `true` dan pesanan tertua tidak ikut. Bentuk tiap item sama dengan `GET /api/v1/admin/orders` (termasuk `table_number`). Dipakai halaman Kasir (polling).
 
-**Respons 200:** `{ "success": true, "data": { "items": [...], "server_time": "2026-12-13T10:00:00.000Z" } }`
+**Respons 200:** `{ "success": true, "data": { "items": [...], "server_time": "2026-12-13T10:00:00.000Z", "truncated": false } }`
 
 ---
 

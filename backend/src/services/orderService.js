@@ -460,7 +460,8 @@ export const getAdminOrders = async ({
 };
 
 /**
- * Antrean kasir: pesanan lunas yang belum selesai, dari paid_at terlama.
+ * Antrean kasir: 100 pesanan lunas terbaru yang belum selesai, ditampilkan dari paid_at terlama.
+ * `truncated` true bila ada lebih dari 100 pesanan aktif.
  */
 export const getActiveOrders = async () => {
   const { data, error } = await supabaseAdmin
@@ -468,8 +469,8 @@ export const getActiveOrders = async () => {
     .select('*')
     .eq('status', 'paid')
     .neq('fulfillment_status', 'completed')
-    .order('paid_at', { ascending: true })
-    .limit(100);
+    .order('paid_at', { ascending: false })
+    .limit(101);
 
   if (error) {
     if (error.code === '42703' || error.code === 'PGRST204') {
@@ -478,9 +479,11 @@ export const getActiveOrders = async () => {
     throw new AppError('INTERNAL_ERROR', 500, 'Gagal mengambil antrean kasir');
   }
 
+  const rows = data || [];
   return {
-    items: (data || []).map(normalizeAdminOrder),
+    items: rows.slice(0, 100).reverse().map(normalizeAdminOrder),
     server_time: new Date().toISOString(),
+    truncated: rows.length > 100,
   };
 };
 

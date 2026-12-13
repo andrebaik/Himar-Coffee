@@ -95,7 +95,7 @@ ALTER TABLE orders
 ALTER TABLE orders DROP CONSTRAINT IF EXISTS orders_fulfillment_type_check;
 ALTER TABLE orders
   ADD CONSTRAINT orders_fulfillment_type_check
-  CHECK (fulfillment_type IN ('pickup','delivery','out_of_town'));
+  CHECK (fulfillment_type IN ('pickup','delivery','out_of_town','dine_in'));
 
 -- Migrasi inkremental v2.7 (pesan dari meja, jalankan di SQL Editor Supabase):
 create table if not exists dining_tables (
