@@ -6,6 +6,7 @@ import { uploadImage, deleteImage } from '../services/uploadService.js';
 import { getChatLogs } from '../services/logService.js';
 import {
   getAdminOrders,
+  getActiveOrders,
   updateOrderFulfillment,
   cancelPendingOrder,
 } from '../services/orderService.js';
@@ -212,6 +213,15 @@ export const getChatLogsHandler = async (req, res, next) => {
 export const getOrdersHandler = async (req, res, next) => {
   try {
     const data = await getAdminOrders(req.query);
+    return success(res, data);
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const getActiveOrdersHandler = async (req, res, next) => {
+  try {
+    const data = await getActiveOrders();
     return success(res, data);
   } catch (err) {
     next(err);

@@ -4,6 +4,7 @@ import { config } from '../config/env.js';
 import { getSnapClient } from '../config/midtrans.js';
 import { AppError } from '../utils/AppError.js';
 import { getDeliverySettings } from './settingsService.js';
+import { findActiveTableByCode, DINE_IN_MIGRATION_MESSAGE } from './tableService.js';
 
 const SIGNATURE_CATEGORY = 'Signature Coffee';
 
@@ -197,10 +198,40 @@ const validateFulfillmentRules = ({
 };
 
 /**
+ * Aturan pesan dari meja: sakelar harus aktif dan kode QR harus cocok dengan meja aktif.
+ * Mengembalikan nomor meja dari database (nomor kiriman klien diabaikan).
+ */
+const resolveDineInTable = async ({ tableCode, settings }) => {
+  if (!settings.dine_in_enabled) {
+    throw new AppError(
+      'VALIDATION_ERROR',
+      400,
+      'Pesan dari meja sedang ditutup. Silakan pesan langsung di kasir.',
+      [{ field: 'fulfillment_type', message: 'Pesan dari meja sedang tidak aktif' }]
+    );
+  }
+
+  const table = await findActiveTableByCode(tableCode);
+  if (!table) {
+    throw new AppError('VALIDATION_ERROR', 400, 'QR meja tidak dikenali. Scan ulang QR di mejamu.', [
+      { field: 'table_code', message: 'QR meja tidak dikenali' },
+    ]);
+  }
+  return table.number;
+};
+
+const DINE_IN_SCHEMA_ERROR_CODES = ['23514', '23502', '42703', 'PGRST204'];
+
+/**
  * Buat pesanan baru + transaksi Midtrans Snap.
  */
 export const createOrder = async (payload) => {
-  const { items, note, customer_name, customer_phone, fulfillment_type, delivery_address, delivery_map_url } = payload;
+  const { items, note, customer_name, fulfillment_type, delivery_address, delivery_map_url, table_code } = payload;
+  const customerPhone =
+    typeof payload.customer_phone === 'string' && payload.customer_phone.trim()
+      ? payload.customer_phone.trim()
+      : null;
+  const isDineIn = fulfillment_type === 'dine_in';
 
   const [resolved, settings] = await Promise.all([resolveItems(items), getDeliverySettings()]);
   const { snapshot, subtotal, effectiveSubtotal } = resolved;
@@ -212,6 +243,8 @@ export const createOrder = async (payload) => {
     deliveryAddress: delivery_address,
     settings,
   });
+
+  const tableNumber = isDineIn ? await resolveDineInTable({ tableCode: table_code, settings }) : null;
 
   const isShipped = fulfillment_type === 'delivery' || fulfillment_type === 'out_of_town';
   const deliveryFee =
@@ -239,8 +272,9 @@ export const createOrder = async (payload) => {
       .insert({
         order_code: orderCode,
         customer_name,
-        customer_phone,
+        customer_phone: customerPhone,
         fulfillment_type,
+        ...(isDineIn ? { table_number: tableNumber } : {}),
         delivery_address: isShipped ? delivery_address.trim() : null,
         delivery_map_url:
           isShipped && delivery_map_url && delivery_map_url.trim()
@@ -258,6 +292,8 @@ export const createOrder = async (payload) => {
 
     if (!error) {
       order = data;
+    } else if (isDineIn && DINE_IN_SCHEMA_ERROR_CODES.includes(error.code)) {
+      throw new AppError('INTERNAL_ERROR', 500, DINE_IN_MIGRATION_MESSAGE);
     } else if (error.code === '23514') {
       throw new AppError(
         'INTERNAL_ERROR',
@@ -297,7 +333,7 @@ export const createOrder = async (payload) => {
       item_details: itemDetails,
       customer_details: {
         first_name: customer_name,
-        phone: customer_phone,
+        ...(customerPhone ? { phone: customerPhone } : {}),
       },
       credit_card: { secure: false },
     });
@@ -344,6 +380,7 @@ export const getOrderByCode = async (orderCode) => {
     customer_name: data.customer_name,
     fulfillment_type: data.fulfillment_type,
     fulfillment_status: data.fulfillment_status || 'waiting',
+    table_number: data.table_number ?? null,
     delivery_address: data.delivery_address,
     delivery_map_url: data.delivery_map_url,
     note: data.note,
@@ -423,6 +460,31 @@ export const getAdminOrders = async ({
 };
 
 /**
+ * Antrean kasir: pesanan lunas yang belum selesai, dari paid_at terlama.
+ */
+export const getActiveOrders = async () => {
+  const { data, error } = await supabaseAdmin
+    .from('orders')
+    .select('*')
+    .eq('status', 'paid')
+    .neq('fulfillment_status', 'completed')
+    .order('paid_at', { ascending: true })
+    .limit(100);
+
+  if (error) {
+    if (error.code === '42703' || error.code === 'PGRST204') {
+      throw new AppError('INTERNAL_ERROR', 500, DINE_IN_MIGRATION_MESSAGE);
+    }
+    throw new AppError('INTERNAL_ERROR', 500, 'Gagal mengambil antrean kasir');
+  }
+
+  return {
+    items: (data || []).map(normalizeAdminOrder),
+    server_time: new Date().toISOString(),
+  };
+};
+
+/**
  * Ubah status progres dapur/pengantaran pesanan (hanya untuk pesanan berstatus paid).
  */
 export const updateOrderFulfillment = async (orderId, fulfillmentStatus) => {
@@ -457,11 +519,15 @@ export const updateOrderFulfillment = async (orderId, fulfillmentStatus) => {
     );
   }
 
-  if (fulfillmentStatus === 'ready' && existing.fulfillment_type !== 'pickup') {
+  if (
+    fulfillmentStatus === 'ready' &&
+    existing.fulfillment_type !== 'pickup' &&
+    existing.fulfillment_type !== 'dine_in'
+  ) {
     throw new AppError(
       'VALIDATION_ERROR',
       400,
-      'Status siap diambil (ready) hanya berlaku untuk pesanan ambil di kedai (pickup)',
+      'Status siap (ready) hanya berlaku untuk pesanan ambil di kedai (pickup) atau makan di tempat (dine_in)',
       [{ field: 'fulfillment_status', message: 'Pesanan ini bertipe pengiriman' }]
     );
   }

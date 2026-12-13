@@ -44,6 +44,7 @@ router.post('/uploads', upload.single('file'), adminController.uploadFile);
 router.get('/chat-logs', validate(chatLogQuerySchema, 'query'), adminController.getChatLogsHandler);
 
 // Orders management
+router.get('/orders/active', adminController.getActiveOrdersHandler);
 router.get('/orders', validate(adminOrderQuerySchema, 'query'), adminController.getOrdersHandler);
 router.patch(
   '/orders/:id/fulfillment',

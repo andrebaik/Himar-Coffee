@@ -92,11 +92,11 @@ export const adminOrderQuerySchema = Joi.object({
       'any.only': 'Filter status pembayaran tidak valid',
     }),
   fulfillment_type: Joi.string()
-    .valid('pickup', 'delivery', 'out_of_town')
+    .valid('pickup', 'delivery', 'out_of_town', 'dine_in')
     .allow('')
     .optional()
     .messages({
-      'any.only': 'Filter tipe pemenuhan harus pickup, delivery, atau out_of_town',
+      'any.only': 'Filter tipe pemenuhan harus pickup, delivery, out_of_town, atau dine_in',
     }),
   fulfillment_status: Joi.string()
     .valid('waiting', 'preparing', 'ready', 'delivering', 'completed')
