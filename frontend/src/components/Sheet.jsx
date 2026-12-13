@@ -18,8 +18,9 @@ function BasketHandle() {
  * Sheet responsif (pola drawer 21st.dev/shadcn di atas vaul):
  * HP → muncul dari bawah, bisa ditarik turun untuk menutup.
  * Desktop → panel melayang di kanan.
- * tone="basket" → panel berbentuk keranjang anyaman (dipakai keranjang belanja): pegangan rotan,
- * bibir anyaman, badan anyaman, dan alas kain terang tempat isi supaya tetap mudah dibaca.
+ * tone="basket" → panel berbentuk keranjang piknik rotan (dipakai keranjang belanja): pegangan rotan,
+ * bibir rotan dipilin, kain kotak-kotak terlipat, alas kain terang tempat isi, dan dua tutup yang
+ * terbuka ke kiri dan kanan saat panel muncul.
  */
 export default function Sheet({
   open,
@@ -44,7 +45,7 @@ export default function Sheet({
   const content = (
     <>
       <div
-        className={`flex shrink-0 items-start justify-between gap-4 px-5 pb-3 lg:px-7 ${basket ? 'pt-5' : 'pt-4 lg:pt-6'} ${hideTitle ? 'sr-only' : ''}`}
+        className={`flex shrink-0 items-start justify-between gap-4 px-5 pb-3 lg:px-7 ${basket ? 'pt-6' : 'pt-4 lg:pt-6'} ${hideTitle ? 'sr-only' : ''}`}
       >
         <div className="flex items-center gap-3">
           {basket && (
@@ -98,8 +99,16 @@ export default function Sheet({
             <>
               <BasketHandle />
               <div className="basket-body flex min-h-0 flex-1 flex-col">
-                <div aria-hidden="true" className="basket-rim shrink-0" />
-                <div className="basket-liner flex min-h-0 flex-1 flex-col">{content}</div>
+                <div aria-hidden="true" className="basket-rim relative z-10 shrink-0" />
+                <div aria-hidden="true" className="basket-cloth z-[6] shrink-0" />
+                <div className="basket-liner flex min-h-0 flex-1 flex-col">
+                  {content}
+                  {/* Tutup keranjang terbuka ke kiri dan kanan setiap panel dibuka */}
+                  <div aria-hidden="true" className="basket-lids">
+                    <div className="basket-lid basket-lid-left" />
+                    <div className="basket-lid basket-lid-right" />
+                  </div>
+                </div>
               </div>
             </>
           ) : (

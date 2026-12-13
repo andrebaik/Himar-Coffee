@@ -1,7 +1,9 @@
 import React from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { Coffee, MessageCircle, ShoppingBasket } from 'lucide-react';
+import { Coffee, MessageCircle } from 'lucide-react';
 import useBagWiggle from '../lib/useBagWiggle.js';
+import useBasketOpen from '../lib/useBasketOpen.js';
+import BasketIcon from './fx/BasketIcon.jsx';
 import { useCart } from '../features/cart/CartContext.jsx';
 import { formatRupiah } from '../lib/format.js';
 
@@ -9,8 +11,9 @@ import { formatRupiah } from '../lib/format.js';
  * Bottom bar HP: menu, keranjang, dan tanya barista selalu satu ketukan.
  */
 export default function MobileBar() {
-  const { totalQuantity, estimatedTotal, setIsOpen } = useCart();
+  const { totalQuantity, estimatedTotal } = useCart();
   const bagWiggle = useBagWiggle(totalQuantity);
+  const { lidOpen, openCart } = useBasketOpen();
   const { pathname } = useLocation();
   const openChat = () => document.getElementById('himar-chat-toggle')?.click();
   const hasItems = totalQuantity > 0;
@@ -37,7 +40,7 @@ export default function MobileBar() {
 
         <button
           type="button"
-          onClick={() => setIsOpen(true)}
+          onClick={openCart}
           className={`flex h-12 min-w-0 flex-1 items-center justify-between gap-3 whitespace-nowrap rounded-full pl-3 pr-5 font-semibold transition-colors duration-300 active:scale-[0.98] ${
             hasItems ? 'bg-sand text-roast' : 'bg-crema text-sand'
           }`}
@@ -46,7 +49,9 @@ export default function MobileBar() {
           <span className="inline-flex items-center gap-2.5">
             {/* Jumlah item jadi lencana di ikon supaya tombol tetap satu baris */}
             <span className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center">
-              <ShoppingBasket key={bagWiggle.key} className={`h-5 w-5 ${bagWiggle.className}`} aria-hidden="true" />
+              <span key={bagWiggle.key} className={`block ${bagWiggle.className}`}>
+                <BasketIcon open={lidOpen} className="h-8 w-auto" />
+              </span>
               {hasItems && (
                 <span
                   key={totalQuantity}

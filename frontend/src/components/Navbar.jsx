@@ -1,8 +1,10 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Menu as MenuIcon, MessageCircle, ShoppingBasket, X } from 'lucide-react';
+import { Menu as MenuIcon, MessageCircle, X } from 'lucide-react';
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react';
 import useBagWiggle from '../lib/useBagWiggle.js';
+import useBasketOpen from '../lib/useBasketOpen.js';
+import BasketIcon from './fx/BasketIcon.jsx';
 import { useCart } from '../features/cart/CartContext.jsx';
 import HimarWordmark from './fx/HimarWordmark.jsx';
 import HimarEmblem from './fx/HimarEmblem.jsx';
@@ -41,8 +43,9 @@ function useActiveIndicator(navRef, pathname) {
 }
 
 export default function Navbar() {
-  const { totalQuantity, setIsOpen } = useCart();
+  const { totalQuantity } = useCart();
   const bagWiggle = useBagWiggle(totalQuantity);
+  const { lidOpen, openCart } = useBasketOpen();
   const { pathname } = useLocation();
   const reduceMotion = useReducedMotion();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -133,16 +136,23 @@ export default function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
+          {/* Tombol keranjang berupa keranjang piknik: tutupnya terangkat saat diklik, lalu panel terbuka */}
           <button
             type="button"
-            onClick={() => setIsOpen(true)}
-            className="relative hidden min-h-11 items-center gap-2 rounded-full bg-sand px-5 font-semibold text-roast transition-colors duration-300 hover:bg-foam active:scale-[0.97] lg:inline-flex"
+            onClick={openCart}
+            className="group relative hidden h-14 w-16 items-end justify-center rounded-2xl transition-transform duration-300 active:scale-95 lg:inline-flex"
             aria-label={`Buka keranjang, ${totalQuantity} item`}
+            aria-expanded={lidOpen}
           >
-            <ShoppingBasket key={bagWiggle.key} className={`h-4 w-4 ${bagWiggle.className}`} aria-hidden="true" />
-            Keranjang
+            <span key={bagWiggle.key} className={`block ${bagWiggle.className}`}>
+              <BasketIcon open={lidOpen} className="h-12 w-auto transition-transform duration-300 group-hover:-translate-y-0.5" />
+            </span>
             {totalQuantity > 0 && (
-              <span key={totalQuantity} className="animate-badge-pop ml-0.5 inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-roast px-1.5 text-xs text-sand">
+              <span
+                key={totalQuantity}
+                aria-hidden="true"
+                className="animate-badge-pop absolute right-0 top-1 inline-flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-roast bg-sand px-1.5 text-xs font-bold tabular-nums text-roast"
+              >
                 {totalQuantity > 99 ? '99+' : totalQuantity}
               </span>
             )}
