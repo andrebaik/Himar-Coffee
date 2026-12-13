@@ -12,6 +12,8 @@ import {
   orderFulfillmentSchema,
   deliverySettingsUpdateSchema,
 } from '../validators/adminValidator.js';
+import { tableCountSchema, tableIdSchema } from '../validators/tableValidator.js';
+import * as tableController from '../controllers/tableController.js';
 import { menuIdSchema } from '../validators/menuValidator.js';
 import { eventIdSchema } from '../validators/eventValidator.js';
 
@@ -61,6 +63,15 @@ router.patch(
   '/settings/delivery',
   validate(deliverySettingsUpdateSchema),
   adminController.updateDeliverySettingsHandler
+);
+
+// Meja & QR (pesan dari meja)
+router.get('/tables', tableController.listTablesHandler);
+router.put('/tables', validate(tableCountSchema), tableController.syncTablesHandler);
+router.post(
+  '/tables/:id/regenerate',
+  validate(tableIdSchema, 'params'),
+  tableController.regenerateTableHandler
 );
 
 export default router;

@@ -57,12 +57,13 @@ CREATE TABLE IF NOT EXISTS orders (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   order_code TEXT NOT NULL UNIQUE,
   customer_name TEXT NOT NULL,
-  customer_phone TEXT NOT NULL,
-  fulfillment_type TEXT NOT NULL CHECK (fulfillment_type IN ('pickup','delivery','out_of_town')),
+  customer_phone TEXT,
+  fulfillment_type TEXT NOT NULL CHECK (fulfillment_type IN ('pickup','delivery','out_of_town','dine_in')),
   fulfillment_status TEXT NOT NULL DEFAULT 'waiting'
     CHECK (fulfillment_status IN ('waiting','preparing','ready','delivering','completed')),
   delivery_address TEXT,
   delivery_map_url TEXT,
+  table_number INTEGER,
   note TEXT,
   items JSONB NOT NULL DEFAULT '[]',
   subtotal INTEGER NOT NULL CHECK (subtotal >= 0),
@@ -95,6 +96,35 @@ ALTER TABLE orders DROP CONSTRAINT IF EXISTS orders_fulfillment_type_check;
 ALTER TABLE orders
   ADD CONSTRAINT orders_fulfillment_type_check
   CHECK (fulfillment_type IN ('pickup','delivery','out_of_town'));
+
+-- Migrasi inkremental v2.7 (pesan dari meja, jalankan di SQL Editor Supabase):
+create table if not exists dining_tables (
+  id uuid primary key default gen_random_uuid(),
+  number integer not null unique check (number between 1 and 999),
+  code text not null unique check (code ~ '^[a-z0-9]{8}$'),
+  is_active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table dining_tables enable row level security;
+
+alter table orders add column if not exists table_number integer;
+alter table orders alter column customer_phone drop not null;
+
+alter table orders drop constraint if exists orders_fulfillment_type_check;
+alter table orders add constraint orders_fulfillment_type_check
+  check (fulfillment_type in ('pickup','delivery','out_of_town','dine_in'));
+
+alter table orders drop constraint if exists orders_table_number_check;
+alter table orders add constraint orders_table_number_check
+  check ((fulfillment_type = 'dine_in') = (table_number is not null));
+
+alter table orders drop constraint if exists orders_customer_phone_check;
+alter table orders add constraint orders_customer_phone_check
+  check (fulfillment_type = 'dine_in' or customer_phone is not null);
+
+create index if not exists orders_active_queue_idx on orders (paid_at)
+  where status = 'paid' and fulfillment_status <> 'completed';
 
 -- RLS aktif di semua tabel; backend memakai secret key (bypass RLS)
 -- Storage: bucket publik 'menu-images'

@@ -25,6 +25,7 @@ const envSchema = Joi.object({
   OUT_OF_TOWN_ENABLED: Joi.string().allow('').default('true'),
   OUT_OF_TOWN_FEE: Joi.number().integer().min(0).default(25000),
   OUT_OF_TOWN_MIN_QTY: Joi.number().integer().min(1).max(1000).default(36),
+  DINE_IN_ENABLED: Joi.string().allow('').default('true'),
 }).unknown(true);
 
 const { error, value } = envSchema.validate(process.env, {
@@ -61,6 +62,7 @@ const config = {
   OUT_OF_TOWN_ENABLED: value.OUT_OF_TOWN_ENABLED !== 'false',
   OUT_OF_TOWN_FEE: value.OUT_OF_TOWN_FEE,
   OUT_OF_TOWN_MIN_QTY: value.OUT_OF_TOWN_MIN_QTY,
+  DINE_IN_ENABLED: value.DINE_IN_ENABLED !== 'false',
 };
 
 export default config;
