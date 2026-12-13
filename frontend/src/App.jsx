@@ -2,6 +2,7 @@ import React, { Suspense, lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { CartProvider } from './features/cart/CartContext.jsx';
 import { AuthProvider, ProtectedRoute } from './features/admin/AuthProvider.jsx';
+import { TableSessionProvider } from './features/table/TableSessionContext.jsx';
 import Layout from './components/Layout.jsx';
 import Landing from './pages/Landing.jsx';
 const Home = lazy(() => import('./pages/Home.jsx'));
@@ -10,6 +11,7 @@ const Events = lazy(() => import('./pages/Events.jsx'));
 const Visit = lazy(() => import('./pages/Visit.jsx'));
 const Checkout = lazy(() => import('./pages/Checkout.jsx'));
 const OrderStatus = lazy(() => import('./pages/OrderStatus.jsx'));
+const TableEntry = lazy(() => import('./pages/TableEntry.jsx'));
 const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 // Halaman admin dimuat terpisah supaya pengunjung publik tidak ikut mengunduhnya.
 const Login = lazy(() => import('./pages/admin/Login.jsx'));
@@ -31,6 +33,7 @@ function RouteFallback() {
 function App() {
   return (
     <AuthProvider>
+      <TableSessionProvider>
       <CartProvider>
         <Suspense fallback={<RouteFallback />}>
         <Routes>
@@ -80,6 +83,14 @@ function App() {
             element={
               <Layout>
                 <Checkout />
+              </Layout>
+            }
+          />
+          <Route
+            path="/meja/:code"
+            element={
+              <Layout>
+                <TableEntry />
               </Layout>
             }
           />
@@ -141,6 +152,7 @@ function App() {
         </Routes>
         </Suspense>
       </CartProvider>
+      </TableSessionProvider>
     </AuthProvider>
   );
 }

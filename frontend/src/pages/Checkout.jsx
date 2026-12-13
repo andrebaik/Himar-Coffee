@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { AlertCircle, LocateFixed } from 'lucide-react';
 import { LayoutGroup, motion } from 'motion/react';
 import { useCart } from '../features/cart/CartContext.jsx';
+import { useTableSession } from '../features/table/TableSessionContext.jsx';
 import { createOrder, getDeliverySettings } from '../api/orders.js';
 import { normalizeError } from '../api/client.js';
 import { formatDozenQty, formatRupiah } from '../lib/format.js';
@@ -17,6 +18,7 @@ const DEFAULT_SETTINGS = {
   out_of_town_enabled: true,
   out_of_town_fee: 25000,
   out_of_town_min_qty: 36,
+  dine_in_enabled: true,
 };
 const SNAP_SANDBOX_URL = 'https://app.sandbox.midtrans.com/snap/snap.js';
 const SNAP_PRODUCTION_URL = 'https://app.midtrans.com/snap/snap.js';
@@ -72,11 +74,12 @@ function Progress({ value, done }) {
 export default function Checkout() {
   const { items, note, signatureQuantity, estimatedTotal, effectiveTotal, clearCart } = useCart();
   const navigate = useNavigate();
+  const { table, clearTable } = useTableSession();
 
   const [form, setForm] = useState({
     customer_name: '',
     customer_phone: '',
-    fulfillment_type: 'pickup',
+    fulfillment_type: table ? 'dine_in' : 'pickup',
     delivery_address: '',
     delivery_map_url: '',
   });
@@ -99,6 +102,7 @@ export default function Checkout() {
     [items]
   );
 
+  const isDineIn = form.fulfillment_type === 'dine_in';
   const isDelivery = form.fulfillment_type === 'delivery';
   const isOutOfTown = form.fulfillment_type === 'out_of_town';
   const isShipping = isDelivery || isOutOfTown;
@@ -130,6 +134,9 @@ export default function Checkout() {
         if (!active || !data) return;
         setDeliverySettings((prev) => ({ ...prev, ...data }));
         setForm((prev) => {
+          if (prev.fulfillment_type === 'dine_in' && data.dine_in_enabled === false) {
+            return { ...prev, fulfillment_type: 'pickup' };
+          }
           if (prev.fulfillment_type === 'delivery' && data.delivery_enabled === false) {
             return { ...prev, fulfillment_type: 'pickup' };
           }
@@ -144,6 +151,11 @@ export default function Checkout() {
       active = false;
     };
   }, []);
+
+  // Sesi meja hilang (keluar dari mode meja, atau ditolak server): jangan tertinggal di dine_in.
+  useEffect(() => {
+    if (!table) setForm((prev) => (prev.fulfillment_type === 'dine_in' ? { ...prev, fulfillment_type: 'pickup' } : prev));
+  }, [table]);
 
   const setField = (name, value) => {
     setForm((prev) => ({ ...prev, [name]: value }));
@@ -177,7 +189,9 @@ export default function Checkout() {
     }
 
     const digits = form.customer_phone.replace(/\D/g, '');
-    if (digits.length < 9 || digits.length > 16 || !/^(0|62|8)\d+$/.test(digits)) {
+    if (isDineIn && digits.length === 0) {
+      // Nomor WhatsApp boleh kosong untuk makan di tempat.
+    } else if (digits.length < 9 || digits.length > 16 || !/^(0|62|8)\d+$/.test(digits)) {
       errors.customer_phone = 'Nomor HP belum benar. Contoh: 081234567890';
     }
 
@@ -207,8 +221,9 @@ export default function Checkout() {
         })),
         note: note ? note.trim() : undefined,
         customer_name: form.customer_name.trim(),
-        customer_phone: form.customer_phone.trim(),
+        customer_phone: isDineIn && !form.customer_phone.trim() ? undefined : form.customer_phone.trim(),
         fulfillment_type: form.fulfillment_type,
+        table_code: isDineIn ? table?.code : undefined,
         delivery_address: isShipping ? form.delivery_address.trim() : undefined,
         delivery_map_url: isShipping && form.delivery_map_url.trim() ? form.delivery_map_url.trim() : undefined,
       });
@@ -240,6 +255,12 @@ export default function Checkout() {
     } catch (err) {
       setIsSubmitting(false);
       const normalized = normalizeError(err);
+      if (Array.isArray(normalized.details) && normalized.details.some((d) => d.field === 'table_code')) {
+        clearTable();
+        setField('fulfillment_type', 'pickup');
+        toast.error(normalized.details.find((d) => d.field === 'table_code').message || normalized.message);
+        return;
+      }
       if (normalized.details && Array.isArray(normalized.details)) {
         const mapped = {};
         normalized.details.forEach((d) => {
@@ -271,6 +292,16 @@ export default function Checkout() {
   }
 
   const methods = [
+    ...(table
+      ? [
+          {
+            key: 'dine_in',
+            title: `Makan di tempat, Meja ${table.number}`,
+            desc: deliverySettings.dine_in_enabled === false ? 'Sedang ditutup. Pesan langsung di kasir.' : 'Diantar ke mejamu. Tanpa ongkir.',
+            enabled: deliverySettings.dine_in_enabled !== false,
+          },
+        ]
+      : []),
     {
       key: 'pickup',
       title: 'Ambil di kedai',
@@ -311,13 +342,17 @@ export default function Checkout() {
                 autoComplete="name"
                 value={form.customer_name}
                 onChange={(e) => setField('customer_name', e.target.value)}
-                placeholder="Nama untuk dipanggil saat pesanan siap"
+                placeholder={isDineIn ? 'Nama untuk dipanggil saat pesanan diantar' : 'Nama untuk dipanggil saat pesanan siap'}
                 maxLength={60}
                 aria-invalid={Boolean(fieldErrors.customer_name)}
                 className={`${inputBase} min-h-12 ${fieldErrors.customer_name ? 'border-sand' : 'border-line-strong focus:border-sand'}`}
               />
             </Field>
-            <Field id="customer_phone" label="Nomor WhatsApp" hint="Dipakai barista untuk mengabari status pesanan." error={fieldErrors.customer_phone}>
+            <Field
+              id="customer_phone"
+              label={isDineIn ? 'Nomor WhatsApp (opsional)' : 'Nomor WhatsApp'}
+              hint={isDineIn ? 'Isi kalau mau dikabari lewat WhatsApp.' : 'Dipakai barista untuk mengabari status pesanan.'}
+              error={fieldErrors.customer_phone}>
               <input
                 id="customer_phone"
                 type="tel"

@@ -9,8 +9,15 @@ import { STORE } from '../lib/store.js';
 const POLL_INTERVAL_MS = 3000;
 const FULFILLMENT_POLL_MS = 6000;
 
-const getFulfillmentSteps = (fulfillmentType) =>
-  fulfillmentType === 'out_of_town'
+const getFulfillmentSteps = (fulfillmentType, tableNumber) =>
+  fulfillmentType === 'dine_in'
+    ? [
+        { key: 'waiting', label: 'Antrean dapur', desc: 'Pesanan masuk ke barista' },
+        { key: 'preparing', label: 'Disiapkan', desc: 'Minuman & menu sedang diracik' },
+        { key: 'ready', label: 'Diantar ke meja', desc: `Barista mengantar ke Meja ${tableNumber}` },
+        { key: 'completed', label: 'Selesai', desc: 'Pesanan telah diterima' },
+      ]
+    : fulfillmentType === 'out_of_town'
     ? [
         { key: 'waiting', label: 'Antrean dapur', desc: 'Pesanan masuk ke barista' },
         { key: 'preparing', label: 'Disiapkan', desc: 'Signature Coffee sedang dikemas' },
@@ -140,9 +147,13 @@ export default function OrderStatus() {
   const isPending = order.status === 'pending';
   const isFailed = !isPaid && !isPending;
   const fulfillmentStatus = order.fulfillment_status || 'waiting';
-  const steps = getFulfillmentSteps(order.fulfillment_type);
+  const steps = getFulfillmentSteps(order.fulfillment_type, order.table_number);
   const activeStepIdx = Math.max(0, steps.findIndex((st) => st.key === fulfillmentStatus));
-  const statusHeadline = isPaid ? FULFILLMENT_HEADLINES[fulfillmentStatus] || meta.description : meta.description;
+  const isDineIn = order.fulfillment_type === 'dine_in';
+  const headlines = isDineIn
+    ? { ...FULFILLMENT_HEADLINES, ready: `Pesananmu sedang diantar ke Meja ${order.table_number}.` }
+    : FULFILLMENT_HEADLINES;
+  const statusHeadline = isPaid ? headlines[fulfillmentStatus] || meta.description : meta.description;
   const isShipping = order.fulfillment_type === 'delivery' || order.fulfillment_type === 'out_of_town';
 
   const copyCode = () => {
@@ -257,7 +268,9 @@ export default function OrderStatus() {
           <div>
             <dt className="text-husk">Cara terima</dt>
             <dd className="mt-1 text-foam">
-              {order.fulfillment_type === 'out_of_town'
+              {isDineIn
+                ? `Makan di tempat, Meja ${order.table_number}`
+                : order.fulfillment_type === 'out_of_town'
                 ? 'Order luar kota'
                 : order.fulfillment_type === 'delivery'
                   ? 'Himar Delivery'

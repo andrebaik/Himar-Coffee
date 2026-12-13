@@ -8,6 +8,7 @@ import ImageWithFallback from '../../components/ImageWithFallback.jsx';
 import QuantityStepper from '../../components/QuantityStepper.jsx';
 import Sheet from '../../components/Sheet.jsx';
 import CountUp from '../../components/fx/CountUp.jsx';
+import { useTableSession } from '../table/TableSessionContext.jsx';
 import { createWhatsappOrderLink, getDeliverySettings } from '../../api/orders.js';
 import { normalizeError } from '../../api/client.js';
 
@@ -24,6 +25,7 @@ export default function CartDrawer() {
   const { items, note, setNote, isOpen, setIsOpen, updateQuantity, removeFromCart, estimatedTotal, effectiveTotal, totalQuantity, clearCart } =
     useCart();
   const navigate = useNavigate();
+  const { table } = useTableSession();
   const [isLoading, setIsLoading] = useState(false);
   const [popupBlockedUrl, setPopupBlockedUrl] = useState(null);
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
@@ -189,7 +191,12 @@ export default function CartDrawer() {
               })}
             </ul>
 
-            {settings.delivery_enabled ? (
+            {table ? (
+              <div className="rounded-[var(--radius-card)] bg-roast p-4 text-sm leading-6 text-husk">
+                <p className="font-semibold text-foam">Makan di tempat, Meja {table.number}</p>
+                <p className="mt-1">Bayar dari HP, pesanan diantar ke mejamu.</p>
+              </div>
+            ) : settings.delivery_enabled ? (
               <div className="rounded-[var(--radius-card)] bg-roast p-4">
                 <div className="flex items-baseline justify-between gap-3 text-sm">
                   <span className="font-semibold text-foam">Himar Delivery</span>

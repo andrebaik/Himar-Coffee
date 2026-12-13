@@ -4,6 +4,7 @@ import Navbar from './Navbar.jsx';
 import Footer from './Footer.jsx';
 import MobileBar from './MobileBar.jsx';
 import CartDrawer from '../features/cart/CartDrawer.jsx';
+import TableBanner from '../features/table/TableBanner.jsx';
 import ChatWidget from '../features/chat/ChatWidget.jsx';
 
 
@@ -31,6 +32,8 @@ export default function Layout({ children }) {
   return (
     <div className="site-shell flex min-h-screen flex-col">
       <ScrollToHash />
+      {/* Di atas navbar sticky dan ikut tergulung, jadi --nav-offset dan chip Menu tidak terganggu */}
+      <TableBanner />
       <Navbar />
       <main key={pathname} className="page-enter flex-1">
         {children}
