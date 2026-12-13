@@ -15,14 +15,17 @@ export default function Sheet({ open, onOpenChange, title, description, children
   return (
     <Drawer.Root open={open} onOpenChange={onOpenChange} direction={direction} shouldScaleBackground={false}>
       <Drawer.Portal>
-        <Drawer.Overlay className="fixed inset-0 z-50 bg-roast-deep/70 backdrop-blur-[2px]" />
+        <Drawer.Overlay
+          className={`fixed inset-0 z-50 ${isDesktop ? 'bg-roast-deep/45 backdrop-blur-[1px]' : 'bg-roast-deep/70 backdrop-blur-[2px]'}`}
+        />
         <Drawer.Content
           className={`fixed z-50 flex flex-col bg-crema text-foam outline-none ${
             isDesktop
-              ? 'inset-y-0 right-0 h-full border-l border-line'
+              ? // Desktop: panel melayang dengan jarak dari tepi layar supaya terbaca sebagai lapisan di atas halaman.
+                'bottom-3 right-3 top-3 overflow-hidden rounded-[var(--radius-sheet)] border border-line-strong shadow-[0_32px_80px_-16px_rgba(24,15,10,0.95),0_0_0_1px_rgba(24,15,10,0.6)]'
               : 'inset-x-0 bottom-0 max-h-[92dvh] rounded-t-[var(--radius-sheet)] border-t border-line'
           }`}
-          style={isDesktop ? { width: `min(100vw, ${desktopWidth})` } : undefined}
+          style={isDesktop ? { width: `min(calc(100vw - 1.5rem), ${desktopWidth})` } : undefined}
         >
           {!isDesktop && <div aria-hidden="true" className="mx-auto mt-3 h-1.5 w-12 shrink-0 rounded-full bg-sand/25" />}
 

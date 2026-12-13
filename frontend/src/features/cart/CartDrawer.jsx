@@ -121,9 +121,9 @@ export default function CartDrawer() {
         )
       }
     >
-      <div className="px-5 pb-6 lg:px-7">
+      <div className={`px-5 pb-6 lg:px-7 ${isEmpty ? 'lg:flex lg:min-h-full lg:items-center lg:justify-center' : ''}`}>
         {isEmpty ? (
-          <div className="py-16 text-center">
+          <div className="py-16 text-center lg:pb-24">
             <p className="headline text-2xl">Keranjang masih kosong</p>
             <p className="mx-auto mt-3 max-w-xs text-husk">Pilih menu dulu, nanti pesananmu muncul di sini.</p>
             <button
