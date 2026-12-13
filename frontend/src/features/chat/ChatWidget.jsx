@@ -14,17 +14,55 @@ const EASE = [0.16, 1, 0.3, 1];
 const CLOSED = 'circle(0% at 88% 100%)';
 const OPEN = 'circle(150% at 88% 100%)';
 
+// Kalimat yang bergantian selama menunggu balasan barista.
+const THINKING = [
+  'Menyeruput kopi dulu',
+  'Mencari jawabannya',
+  'Membuka buku menu',
+  'Menggiling biji kopi',
+  'Bertanya ke barista',
+  'Menuang espresso',
+  'Mengecek catatan kedai',
+];
+const THINKING_MS = 1800;
+
 function Typing({ cold }) {
+  const reduce = useReducedMotion();
+  const [step, setStep] = useState(0);
+
+  useEffect(() => {
+    if (cold) return undefined;
+    const id = setInterval(() => setStep((n) => (n + 1) % THINKING.length), THINKING_MS);
+    return () => clearInterval(id);
+  }, [cold]);
+
+  const text = cold ? 'Asisten sedang bersiap, sebentar ya.' : THINKING[step];
+
   return (
     <div className="bubble-enter flex items-start gap-3">
       <Stamp />
       <p className="flex min-h-6 items-center gap-3 text-sm text-husk">
-        <span className="inline-flex items-center gap-1.5" aria-label="Barista sedang mengetik">
+        <span className="inline-flex items-center gap-1.5" aria-hidden="true">
           <span className="chat-dot h-1.5 w-1.5 rotate-45 bg-sand" />
           <span className="chat-dot chat-dot-2 h-1.5 w-1.5 rotate-45 bg-sand" />
           <span className="chat-dot chat-dot-3 h-1.5 w-1.5 rotate-45 bg-sand" />
         </span>
-        {cold ? 'Asisten sedang bersiap, sebentar ya.' : 'Sedang meracik jawaban'}
+        {/* Pembaca layar cukup diberi tahu sekali; kalimat yang berganti tidak diumumkan berulang. */}
+        <span className="sr-only">{cold ? text : 'Barista sedang mengetik'}</span>
+        <span aria-hidden="true" className="relative inline-flex overflow-hidden">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span
+              key={text}
+              initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
+              transition={{ duration: reduce ? 0 : 0.28, ease: EASE }}
+              className="inline-block"
+            >
+              {text}
+            </motion.span>
+          </AnimatePresence>
+        </span>
       </p>
     </div>
   );
