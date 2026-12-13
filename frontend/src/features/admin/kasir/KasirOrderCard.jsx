@@ -1,7 +1,7 @@
 import React from 'react';
 import { StickyNote } from 'lucide-react';
 import { formatRupiah } from '../../../lib/format.js';
-import { getKasirAction, getKasirTag } from '../orderLabels.js';
+import { getKasirAction, getKasirTag, getPaymentLabel } from '../orderLabels.js';
 
 const formatWait = (minutes) => (minutes < 1 ? 'baru saja' : `${minutes} menit lalu`);
 
@@ -44,7 +44,7 @@ export default function KasirOrderCard({ order, isNew, isBusy, waitMinutes, onAd
 
       <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-xs text-husk">
         <span className="font-bold text-foam">{formatRupiah(order.total)}</span>
-        <span>{order.midtrans_payment_type || 'Midtrans'}</span>
+        {getPaymentLabel(order.midtrans_payment_type) && <span>{getPaymentLabel(order.midtrans_payment_type)}</span>}
       </div>
       <p className="mt-1 break-all font-mono text-[0.65rem] text-husk">{order.order_code}</p>
 

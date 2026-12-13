@@ -38,3 +38,19 @@ export const getKasirAction = (order) => {
   if (current === 'ready' || current === 'delivering') return { next: 'completed', label: 'Selesai' };
   return null;
 };
+
+const PAYMENT_LABELS = {
+  qris: 'QRIS',
+  gopay: 'GoPay',
+  shopeepay: 'ShopeePay',
+  bank_transfer: 'Transfer bank',
+  echannel: 'Mandiri Bill',
+  credit_card: 'Kartu kredit',
+  cstore: 'Gerai retail',
+};
+
+// Nama metode bayar Midtrans yang ramah dibaca; nilai tak dikenal ditampilkan apa adanya.
+export const getPaymentLabel = (type) => {
+  if (!type) return '';
+  return PAYMENT_LABELS[type] || type;
+};

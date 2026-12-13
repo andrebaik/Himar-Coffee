@@ -46,7 +46,8 @@ export default function AdminKasir() {
   const [filter, setFilter] = useState('all');
   const [tab, setTab] = useState('waiting');
   const [highlighted, setHighlighted] = useState(() => new Set());
-  const [busyId, setBusyId] = useState(null);
+  const [busyIds, setBusyIds] = useState(() => new Set());
+  const [truncated, setTruncated] = useState(false);
   const [now, setNow] = useState(() => Date.now());
 
   const chime = useOrderChime();
@@ -55,6 +56,9 @@ export default function AdminKasir() {
 
   const mountedRef = useRef(true);
   const inFlightRef = useRef(false);
+  const pendingRef = useRef(false); // ada permintaan fetch saat satu fetch masih berjalan
+  const loopRef = useRef(null);
+  const mutationRef = useRef(0); // naik setiap PATCH berhasil, untuk membuang respons lama
   const seenRef = useRef(null); // null sampai muat pertama selesai
   const offsetRef = useRef(0); // server_time dikurangi jam perangkat
   const timersRef = useRef(new Map());
@@ -78,12 +82,13 @@ export default function AdminKasir() {
     });
   }, []);
 
-  const fetchActive = useCallback(async () => {
-    if (inFlightRef.current) return;
-    inFlightRef.current = true;
+  const fetchOnce = useCallback(async () => {
+    const mutationAtStart = mutationRef.current;
     try {
       const data = await getActiveOrders();
       if (!mountedRef.current) return;
+      // Ada PATCH berhasil selama fetch ini jalan: datanya bisa sudah usang, fetch ulang yang antre menggantikannya.
+      if (mutationRef.current !== mutationAtStart) return;
       const items = data.items || [];
       const serverMs = Date.parse(data.server_time);
       if (!Number.isNaN(serverMs)) offsetRef.current = serverMs - Date.now();
@@ -100,15 +105,35 @@ export default function AdminKasir() {
         }
       }
       setOrders(items);
+      setTruncated(data.truncated === true);
       setHasError(false);
       setLoaded(true);
       setNow(Date.now());
     } catch {
       if (mountedRef.current) setHasError(true);
-    } finally {
-      inFlightRef.current = false;
     }
   }, [highlight]);
+
+  // Satu fetch pada satu waktu. Permintaan yang datang saat fetch berjalan diantre
+  // menjadi tepat satu fetch tambahan; pemanggil menunggu sampai antreannya selesai.
+  const fetchActive = useCallback(() => {
+    if (inFlightRef.current) {
+      pendingRef.current = true;
+      return loopRef.current;
+    }
+    inFlightRef.current = true;
+    loopRef.current = (async () => {
+      try {
+        do {
+          pendingRef.current = false;
+          await fetchOnce();
+        } while (pendingRef.current && mountedRef.current);
+      } finally {
+        inFlightRef.current = false;
+      }
+    })();
+    return loopRef.current;
+  }, [fetchOnce]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -137,6 +162,13 @@ export default function AdminKasir() {
   const waitingCount = orders.filter((o) => statusOf(o) === 'waiting').length;
 
   useEffect(() => {
+    const previousTitle = document.title;
+    return () => {
+      document.title = previousTitle;
+    };
+  }, []);
+
+  useEffect(() => {
     document.title = waitingCount > 0 ? `(${waitingCount}) Kasir | Himar` : 'Kasir | Himar';
   }, [waitingCount]);
 
@@ -147,11 +179,19 @@ export default function AdminKasir() {
   };
 
   const handleAdvance = async (order, nextStatus) => {
-    if (busyId) return;
-    setBusyId(order.id);
+    if (busyIds.has(order.id)) return;
+    const setBusy = (on) =>
+      setBusyIds((prev) => {
+        const next = new Set(prev);
+        if (on) next.add(order.id);
+        else next.delete(order.id);
+        return next;
+      });
+    setBusy(true);
     try {
       const updated = await updateOrderFulfillment(order.id, nextStatus);
       if (!mountedRef.current) return;
+      mutationRef.current += 1;
       setOrders((prev) =>
         statusOf(updated) === 'completed'
           ? prev.filter((o) => o.id !== order.id)
@@ -161,7 +201,7 @@ export default function AdminKasir() {
     } catch (err) {
       toast.error(normalizeError(err).message || 'Gagal memperbarui progres pesanan');
     } finally {
-      if (mountedRef.current) setBusyId(null);
+      if (mountedRef.current) setBusy(false);
     }
   };
 
@@ -200,15 +240,16 @@ export default function AdminKasir() {
             <button
               type="button"
               onClick={chime.toggle}
+              data-chime-toggle
               aria-pressed={chime.enabled}
               className={`inline-flex min-h-11 items-center gap-2 border px-4 text-xs font-bold transition ${chime.enabled ? 'border-facet/60 bg-crema-high text-facet' : 'border-sand bg-crema text-foam hover:bg-roast-deep hover:text-sand'}`}
             >
-              {chime.enabled ? (
+              {chime.enabled && !chime.blocked ? (
                 <Volume2 className="h-4 w-4" aria-hidden="true" />
               ) : (
                 <VolumeX className="h-4 w-4" aria-hidden="true" />
               )}
-              {chime.enabled ? 'Bunyi aktif' : 'Nyalakan bunyi'}
+              {!chime.enabled ? 'Nyalakan bunyi' : chime.blocked ? 'Ketuk untuk menyalakan bunyi' : 'Bunyi aktif'}
             </button>
             <button
               type="button"
@@ -233,6 +274,16 @@ export default function AdminKasir() {
           <div role="alert" className="flex items-center gap-3 border border-sand bg-crema-high p-4 text-sm font-semibold text-sand">
             <WifiOff className="h-4 w-4 shrink-0" aria-hidden="true" />
             Koneksi terputus. Mencoba lagi otomatis.
+          </div>
+        )}
+
+        {truncated && (
+          <div role="status" className="border border-sand bg-crema-high p-4 text-sm font-semibold text-sand">
+            Hanya 100 pesanan aktif terbaru yang tampil. Selesaikan pesanan lama di{' '}
+            <Link to="/adminhimar/orders" className="underline">
+              Pesanan masuk
+            </Link>
+            .
           </div>
         )}
 
@@ -288,7 +339,7 @@ export default function AdminKasir() {
                           key={order.id}
                           order={order}
                           isNew={highlighted.has(order.id)}
-                          isBusy={busyId === order.id}
+                          isBusy={busyIds.has(order.id)}
                           waitMinutes={waitMinutes(order)}
                           onAdvance={handleAdvance}
                         />

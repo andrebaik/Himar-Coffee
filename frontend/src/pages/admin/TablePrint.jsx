@@ -101,9 +101,8 @@ export default function TablePrint() {
               data-sheet
               className="print-sheet mx-auto mb-6 grid bg-white shadow-lg print:mb-0"
               style={{
-                width: '210mm',
-                height: '297mm',
-                padding: '10mm',
+                width: '190mm',
+                height: '277mm',
                 boxSizing: 'border-box',
                 gridTemplateColumns: '1fr 1fr',
                 gridTemplateRows: '1fr 1fr',
@@ -128,6 +127,7 @@ export default function TablePrint() {
                       label={`QR Meja ${table.number}`}
                       className="mt-2"
                       size="55mm"
+                      margin={4}
                     />
                     <p className="mt-1 text-sm font-bold text-black">Scan untuk pesan dari meja</p>
                     <p className="text-[11px] leading-4 text-black">Bayar dari HP: QRIS, e-wallet, atau kartu.</p>
