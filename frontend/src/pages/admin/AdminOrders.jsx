@@ -16,6 +16,7 @@ import {
   Sparkles,
   AlertTriangle,
   Globe,
+  UtensilsCrossed,
 } from 'lucide-react';
 import AdminLayout from '../../features/admin/AdminLayout.jsx';
 import DeliverySettingsPanel from '../../features/admin/DeliverySettingsPanel.jsx';
@@ -25,6 +26,7 @@ import {
   cancelAdminOrder,
 } from '../../api/orders.js';
 import { normalizeError } from '../../api/client.js';
+import { getTypeLabel } from '../../features/admin/orderLabels.js';
 import { formatRupiah, formatTanggal } from '../../lib/format.js';
 import toast from 'react-hot-toast';
 
@@ -56,6 +58,11 @@ const PAYMENT_STATUS_META = {
   },
 };
 
+const getFulfillmentLabel = (order, status) =>
+  order.fulfillment_type === 'dine_in' && status === 'ready'
+    ? 'Siap diantar ke meja'
+    : FULFILLMENT_LABELS[status] || status;
+
 const FULFILLMENT_LABELS = {
   waiting: 'Antrean dapur',
   preparing: 'Sedang diracik',
@@ -76,6 +83,9 @@ const getNextAction = (order) => {
     if (order.fulfillment_type === 'out_of_town') {
       return { next: 'delivering', label: 'Kirim Ekspedisi', icon: Globe };
     }
+    if (order.fulfillment_type === 'dine_in') {
+      return { next: 'ready', label: 'Siap Diantar', icon: Store };
+    }
     return order.fulfillment_type === 'delivery'
       ? { next: 'delivering', label: 'Kirim Kurir', icon: Truck }
       : { next: 'ready', label: 'Siap Diambil', icon: Store };
@@ -87,7 +97,14 @@ const getNextAction = (order) => {
 };
 
 const getAllowedFulfillmentOptions = (fulfillmentType) =>
-  isShippingType(fulfillmentType)
+  fulfillmentType === 'dine_in'
+    ? [
+        { value: 'waiting', label: 'Antrean dapur' },
+        { value: 'preparing', label: 'Sedang diracik' },
+        { value: 'ready', label: 'Siap diantar ke meja' },
+        { value: 'completed', label: 'Selesai' },
+      ]
+    : isShippingType(fulfillmentType)
     ? [
         { value: 'waiting', label: 'Antrean dapur' },
         { value: 'preparing', label: 'Sedang diracik' },
@@ -189,7 +206,7 @@ export default function AdminOrders() {
       const updated = await updateOrderFulfillment(order.id, nextStatus);
       setOrders((prev) => prev.map((item) => (item.id === order.id ? updated : item)));
       toast.success(
-        `Pesanan ${order.order_code} → ${FULFILLMENT_LABELS[nextStatus] || nextStatus}`
+        `Pesanan ${order.order_code} → ${getFulfillmentLabel(order, nextStatus)}`
       );
     } catch (err) {
       toast.error(normalizeError(err).message || 'Gagal memperbarui progres pesanan');
@@ -318,6 +335,7 @@ export default function AdminOrders() {
               <option value="pickup">Ambil di kedai (Pickup)</option>
               <option value="delivery">Himar Delivery</option>
               <option value="out_of_town">Order Luar Kota</option>
+              <option value="dine_in">Makan di tempat (QR meja)</option>
             </select>
           </div>
 
@@ -418,7 +436,12 @@ export default function AdminOrders() {
                           {order.midtrans_payment_type ? ` · ${order.midtrans_payment_type}` : ''}
                         </span>
                         <span className="inline-flex items-center gap-1.5 border border-facet/40 bg-crema px-2.5 py-1 text-xs font-bold text-facet">
-                          {order.fulfillment_type === 'out_of_town' ? (
+                          {order.fulfillment_type === 'dine_in' ? (
+                            <>
+                              <UtensilsCrossed className="h-3.5 w-3.5" aria-hidden="true" />
+                              {getTypeLabel(order)}
+                            </>
+                          ) : order.fulfillment_type === 'out_of_town' ? (
                             <>
                               <Globe className="h-3.5 w-3.5" aria-hidden="true" />
                               Order Luar Kota
@@ -450,7 +473,7 @@ export default function AdminOrders() {
                         </p>
                         <p className="font-semibold [font-stretch:110%] text-xl text-foam">{order.customer_name}</p>
                         <div className="flex flex-wrap items-center gap-3 text-xs text-husk">
-                          <span>{order.customer_phone}</span>
+                          <span>{order.customer_phone || 'Tanpa nomor HP'}</span>
                           {waUrl && (
                             <a
                               href={waUrl}

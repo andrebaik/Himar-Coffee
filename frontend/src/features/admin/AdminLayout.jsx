@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { NavLink, useNavigate, Link } from 'react-router-dom';
-import { Coffee, CalendarDays, BarChart3, MessageSquare, ReceiptText, LogOut, Menu, X, ExternalLink } from 'lucide-react';
+import { Coffee, CalendarDays, BarChart3, MessageSquare, ReceiptText, HandPlatter, LogOut, Menu, X, ExternalLink } from 'lucide-react';
 import { useAuth } from './AuthProvider.jsx';
 import HimarEmblem from '../../components/fx/HimarEmblem.jsx';
 
 const navItems = [
+  { name: 'Kasir', path: '/adminhimar/kasir', icon: HandPlatter },
   { name: 'Pesanan masuk', path: '/adminhimar/orders', icon: ReceiptText },
   { name: 'Katalog menu', path: '/adminhimar/menus', icon: Coffee },
   { name: 'Jadwal event', path: '/adminhimar/events', icon: CalendarDays },

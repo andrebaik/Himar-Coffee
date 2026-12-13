@@ -15,6 +15,7 @@ const TableEntry = lazy(() => import('./pages/TableEntry.jsx'));
 const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 // Halaman admin dimuat terpisah supaya pengunjung publik tidak ikut mengunduhnya.
 const Login = lazy(() => import('./pages/admin/Login.jsx'));
+const AdminKasir = lazy(() => import('./pages/admin/AdminKasir.jsx'));
 const AdminOrders = lazy(() => import('./pages/admin/AdminOrders.jsx'));
 const AdminMenus = lazy(() => import('./pages/admin/AdminMenus.jsx'));
 const AdminEvents = lazy(() => import('./pages/admin/AdminEvents.jsx'));
@@ -106,6 +107,14 @@ function App() {
           {/* Admin Routes */}
           <Route path="/adminhimar/login" element={<Login />} />
           <Route path="/adminhimar" element={<Navigate to="/adminhimar/orders" replace />} />
+          <Route
+            path="/adminhimar/kasir"
+            element={
+              <ProtectedRoute>
+                <AdminKasir />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/adminhimar/orders"
             element={
