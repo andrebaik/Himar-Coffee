@@ -241,8 +241,65 @@ p {
 }
 
 .btn-sand:active,
-.btn-ghost:active {
+.btn-ghost:active,
+.btn-roast:active {
   transform: scale(0.97);
+}
+
+/* Tombol gelap untuk dipakai di atas kertas sand (keranjang bergaya kantong) */
+.btn-roast {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border-radius: 999px;
+  padding-inline: 1.5rem;
+  font-weight: 650;
+  font-stretch: 108%;
+  background: var(--roast);
+  color: var(--sand);
+  transition:
+    transform 260ms var(--ease-out-quart),
+    background-color 260ms var(--ease-out-quart);
+}
+
+.btn-roast:hover {
+  background: var(--color-roast-deep);
+}
+
+/* ---------- Keranjang bergaya kantong kertas Himar ---------- */
+.bag-paper {
+  --kraft: #efd9bd;
+  --kraft-fold: #dfc29b;
+  background: var(--kraft);
+  color: var(--roast);
+}
+
+.bag-paper :focus-visible {
+  outline-color: var(--roast);
+}
+
+/* Lipatan atas kantong dengan tepi bergerigi */
+.bag-lip {
+  position: relative;
+  flex-shrink: 0;
+  background: var(--kraft-fold);
+}
+
+.bag-lip::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: -8px;
+  height: 8px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8'%3E%3Cpath d='M0 0h16L8 8z' fill='%23dfc29b'/%3E%3C/svg%3E") repeat-x;
+  pointer-events: none;
+}
+
+/* Cap logo domba, sedikit miring seperti stempel */
+.bag-stamp {
+  transform: rotate(-9deg);
 }
 
 }
@@ -525,6 +582,19 @@ p {
   animation: himar-badge-pop 340ms var(--ease-spring);
 }
 
+/* Kantong di tombol keranjang bergoyang saat isinya bertambah */
+@keyframes himar-bag-wiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-14deg); }
+  55% { transform: rotate(10deg); }
+  80% { transform: rotate(-4deg); }
+}
+
+.animate-bag-wiggle {
+  transform-origin: 50% 15%;
+  animation: himar-bag-wiggle 520ms var(--ease-out-quart);
+}
+
 .chat-dot {
   animation: himar-dot-bounce 1.2s ease-in-out infinite;
 }
@@ -615,6 +685,7 @@ p {
   .marquee-track,
   .skeleton-shimmer,
   .animate-badge-pop,
+  .animate-bag-wiggle,
   .chat-dot,
   .bubble-enter {
     animation: none !important;
