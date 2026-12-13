@@ -328,6 +328,84 @@ p {
   filter: drop-shadow(0 5px 6px rgba(24, 15, 10, 0.65));
 }
 
+/* Keranjang mini di tombol navbar/bar bawah: keranjang dilihat dari depan, bahan foto yang sama dengan panel */
+.rattan-mini {
+  --rattan: url('/photos/anyaman-rotan.jpg');
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  width: var(--w);
+}
+
+.rattan-mini-md {
+  --w: 2.9rem;
+  --body-h: 1.55rem;
+  --rim-h: 0.5rem;
+  --weave: 64px;
+}
+
+.rattan-mini-sm {
+  --w: 2.3rem;
+  --body-h: 1.2rem;
+  --rim-h: 0.42rem;
+  --weave: 52px;
+}
+
+.rattan-mini-handle {
+  display: block;
+  width: 64%;
+  margin-bottom: -0.3rem;
+  filter: drop-shadow(0 1px 1px rgba(24, 15, 10, 0.5));
+}
+
+/* Bibir: batang rotan membulat, sedikit lebih lebar dari badan */
+.rattan-mini-rim {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: var(--rim-h);
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgba(255, 236, 200, 0.45) 0%, rgba(255, 236, 200, 0) 45%, rgba(24, 12, 4, 0.55) 100%),
+    var(--rattan) 0% 30% / var(--weave) auto,
+    #7a4b24;
+  box-shadow: 0 1px 2px rgba(24, 12, 4, 0.55);
+}
+
+/* Badan: mengecil ke bawah seperti keranjang sungguhan */
+.rattan-mini-body {
+  width: 88%;
+  height: var(--body-h);
+  margin-top: -1px;
+  clip-path: polygon(0 0, 100% 0, 90% 100%, 10% 100%);
+  border-radius: 0 0 0.4rem 0.4rem;
+  background:
+    linear-gradient(90deg, rgba(24, 12, 4, 0.35), rgba(24, 12, 4, 0) 22%, rgba(24, 12, 4, 0) 78%, rgba(24, 12, 4, 0.35)),
+    var(--rattan) 0% 50% / var(--weave) auto,
+    #6b4220;
+}
+
+.rattan-mini-count {
+  position: absolute;
+  z-index: 2;
+  top: -0.1rem;
+  right: -0.7rem;
+  display: inline-flex;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 0.3rem;
+  border: 2px solid var(--roast);
+  border-radius: 999px;
+  background: var(--sand);
+  color: var(--roast);
+  font-size: 0.7rem;
+  font-weight: 750;
+  line-height: 1;
+}
+
 /* Cap logo domba di samping judul, sedikit miring seperti stempel */
 .basket-stamp {
   transform: rotate(-9deg);

@@ -1,26 +1,9 @@
-import React, { useId } from 'react';
+import React from 'react';
 import { Drawer } from 'vaul';
 import { X } from 'lucide-react';
 import useMediaQuery from '../lib/useMediaQuery.js';
 import HimarEmblem from './fx/HimarEmblem.jsx';
-
-/** Pegangan rotan: lengkung yang diisi foto anyaman asli, dengan tepi gelap dan kilap tipis. */
-function BasketHandle() {
-  const id = useId().replace(/:/g, '');
-  const arc = 'M26 50 C 26 4, 174 4, 174 50';
-  return (
-    <svg aria-hidden="true" viewBox="0 0 200 50" className="basket-handle w-3/5 max-w-64" fill="none">
-      <defs>
-        <pattern id={`rattan-${id}`} width="200" height="250" patternUnits="userSpaceOnUse">
-          <image href="/photos/anyaman-rotan.jpg" width="200" height="250" preserveAspectRatio="xMidYMid slice" />
-        </pattern>
-      </defs>
-      <path d={arc} stroke="#3b2210" strokeWidth="15" strokeLinecap="round" />
-      <path d={arc} stroke={`url(#rattan-${id})`} strokeWidth="11" strokeLinecap="round" />
-      <path d={arc} stroke="#fff3dc" strokeOpacity="0.22" strokeWidth="2.5" strokeLinecap="round" transform="translate(0 -3)" />
-    </svg>
-  );
-}
+import RattanHandle from './fx/RattanHandle.jsx';
 
 /**
  * Sheet responsif (pola drawer 21st.dev/shadcn di atas vaul):
@@ -104,7 +87,7 @@ export default function Sheet({
         >
           {basket ? (
             <>
-              <BasketHandle />
+              <RattanHandle className="basket-handle w-3/5 max-w-64" />
               <div className="basket-body flex min-h-0 flex-1 flex-col">
                 <div aria-hidden="true" className="basket-rim shrink-0" />
                 <div className="basket-liner flex min-h-0 flex-1 flex-col">{content}</div>

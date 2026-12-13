@@ -1,7 +1,8 @@
 import React from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { Coffee, MessageCircle, ShoppingBasket } from 'lucide-react';
+import { Coffee, MessageCircle } from 'lucide-react';
 import useBagWiggle from '../lib/useBagWiggle.js';
+import RattanBasket from './fx/RattanBasket.jsx';
 import { useCart } from '../features/cart/CartContext.jsx';
 import { formatRupiah } from '../lib/format.js';
 
@@ -44,18 +45,9 @@ export default function MobileBar() {
           aria-label={hasItems ? `Buka keranjang, ${totalQuantity} item, total ${formatRupiah(estimatedTotal)}` : 'Buka keranjang'}
         >
           <span className="inline-flex items-center gap-2.5">
-            {/* Jumlah item jadi lencana di ikon supaya tombol tetap satu baris */}
-            <span className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center">
-              <ShoppingBasket key={bagWiggle.key} className={`h-5 w-5 ${bagWiggle.className}`} aria-hidden="true" />
-              {hasItems && (
-                <span
-                  key={totalQuantity}
-                  aria-hidden="true"
-                  className="animate-badge-pop absolute -right-0.5 -top-0.5 inline-flex h-[1.15rem] min-w-[1.15rem] items-center justify-center rounded-full bg-roast px-1 text-[0.65rem] font-bold leading-none tabular-nums text-sand"
-                >
-                  {totalQuantity > 99 ? '99+' : totalQuantity}
-                </span>
-              )}
+            {/* Keranjang rotan mini; jumlah item tampil di alasnya */}
+            <span key={bagWiggle.key} className={`inline-flex shrink-0 ${bagWiggle.className}`}>
+              <RattanBasket count={totalQuantity} size="sm" />
             </span>
             {!hasItems && <span>Keranjang</span>}
           </span>
