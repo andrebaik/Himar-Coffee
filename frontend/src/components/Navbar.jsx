@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScro
 import useBagWiggle from '../lib/useBagWiggle.js';
 import RattanBasket from './fx/RattanBasket.jsx';
 import { useCart } from '../features/cart/CartContext.jsx';
+import { formatRupiah } from '../lib/format.js';
 import HimarWordmark from './fx/HimarWordmark.jsx';
 import HimarEmblem from './fx/HimarEmblem.jsx';
 import HoursList from './HoursList.jsx';
@@ -42,7 +43,7 @@ function useActiveIndicator(navRef, pathname) {
 }
 
 export default function Navbar() {
-  const { totalQuantity, setIsOpen } = useCart();
+  const { totalQuantity, estimatedTotal, setIsOpen } = useCart();
   const bagWiggle = useBagWiggle(totalQuantity);
   const { pathname } = useLocation();
   const reduceMotion = useReducedMotion();
@@ -134,16 +135,21 @@ export default function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
-          {/* Tombol keranjang = keranjang rotan mini, sama dengan panel yang terbuka saat diklik */}
+          {/* Tombol keranjang: keranjang rotan mini (sama dengan panelnya) + nama dan total belanja */}
           <button
             type="button"
             onClick={() => setIsOpen(true)}
-            className="group relative hidden h-14 w-16 items-center justify-center rounded-2xl transition-transform duration-300 active:scale-95 lg:inline-flex"
-            aria-label={`Buka keranjang, ${totalQuantity} item`}
-            title="Keranjang"
+            className="group relative hidden min-h-14 items-center gap-4 rounded-2xl py-1 pl-2 pr-3 text-left transition-colors duration-300 hover:bg-crema active:scale-[0.98] lg:inline-flex"
+            aria-label={totalQuantity > 0 ? `Buka keranjang, ${totalQuantity} item, total ${formatRupiah(estimatedTotal)}` : 'Buka keranjang, masih kosong'}
           >
             <span key={bagWiggle.key} className={`block transition-transform duration-300 group-hover:-translate-y-0.5 ${bagWiggle.className}`}>
               <RattanBasket count={totalQuantity} />
+            </span>
+            <span className="flex flex-col leading-tight">
+              <span className="font-semibold text-sand">Keranjang</span>
+              <span className="text-sm tabular-nums text-husk">
+                {totalQuantity > 0 ? formatRupiah(estimatedTotal) : 'Masih kosong'}
+              </span>
             </span>
           </button>
 
