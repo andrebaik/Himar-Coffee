@@ -7,6 +7,7 @@ import { useMenuIndex } from './useMenuIndex.js';
 import MessageBubble, { Stamp } from './MessageBubble.jsx';
 import MenuDetailModal from '../catalog/MenuDetailModal.jsx';
 import HimarEmblem from '../../components/fx/HimarEmblem.jsx';
+import useKeyboardViewport from '../../lib/useKeyboardViewport.js';
 
 const EASE = [0.16, 1, 0.3, 1];
 // Panel tumbuh dari pojok kanan bawah, tempat tombol pembukanya berada (desktop dan bottom bar HP).
@@ -43,6 +44,10 @@ export default function ChatWidget() {
   const hideToggle = useLocation().pathname === '/checkout';
   const { messages, isLoading, isColdStart, sendMessage, retryLast } = useChat();
   const menus = useMenuIndex(isOpen);
+  // HP: panel mengikuti area yang terlihat di atas keyboard; pesan terakhir tetap kelihatan.
+  const keyboardStyle = useKeyboardViewport(isOpen, {
+    onChange: () => messagesEndRef.current?.scrollIntoView({ block: 'end' }),
+  });
 
   // Setelah halaman di-scroll, tombol mengecil jadi lingkaran supaya tidak menutupi konten.
   useEffect(() => {
@@ -123,6 +128,7 @@ export default function ChatWidget() {
             animate={reduce ? { opacity: 1 } : { clipPath: OPEN }}
             exit={reduce ? { opacity: 0 } : { clipPath: CLOSED, transition: { duration: 0.32, ease: [0.7, 0, 0.84, 0] } }}
             transition={{ duration: 0.55, ease: EASE }}
+            style={keyboardStyle}
             className="fixed inset-0 z-50 flex flex-col bg-crema md:inset-auto md:bottom-24 md:right-7 md:h-[min(40rem,calc(100dvh-8rem))] md:w-[24rem] md:overflow-hidden md:rounded-[var(--radius-sheet)] md:border md:border-line md:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)]"
           >
             <header className="flex items-center justify-between gap-3 bg-sand px-5 pb-4 text-roast" style={{ paddingTop: 'max(1rem, env(safe-area-inset-top))' }}>
