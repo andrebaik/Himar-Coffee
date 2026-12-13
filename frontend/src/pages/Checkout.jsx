@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { AlertCircle, LocateFixed } from 'lucide-react';
 import { LayoutGroup, motion } from 'motion/react';
 import { useCart } from '../features/cart/CartContext.jsx';
-import { useTableSession } from '../features/table/TableSessionContext.jsx';
+import { isTableSessionFresh, useTableSession } from '../features/table/TableSessionContext.jsx';
 import { createOrder, getDeliverySettings } from '../api/orders.js';
 import { normalizeError } from '../api/client.js';
 import { formatDozenQty, formatRupiah } from '../lib/format.js';
@@ -208,6 +208,12 @@ export default function Checkout() {
   const handlePay = async () => {
     if (items.length === 0 || isSubmitting) return;
     if (!validateForm()) return;
+
+    if (isDineIn && !isTableSessionFresh()) {
+      clearTable();
+      toast.error('Sesi meja berakhir. Scan ulang QR di mejamu.');
+      return;
+    }
 
     setIsSubmitting(true);
     setSnapError(null);

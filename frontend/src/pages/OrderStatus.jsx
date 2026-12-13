@@ -7,7 +7,8 @@ import toast from 'react-hot-toast';
 import { STORE } from '../lib/store.js';
 
 const POLL_INTERVAL_MS = 3000;
-const FULFILLMENT_POLL_MS = 6000;
+const FULFILLMENT_POLL_MS = 15000;
+const RETRY_DELAYS_MS = [5000, 10000, 20000, 30000];
 
 const getFulfillmentSteps = (fulfillmentType, tableNumber) =>
   fulfillmentType === 'dine_in'
@@ -75,7 +76,8 @@ export default function OrderStatus() {
 
   const [order, setOrder] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [notFound, setNotFound] = useState(false);
+  const [offline, setOffline] = useState(false);
   const pollRef = useRef(null);
 
   useEffect(() => {
@@ -84,43 +86,75 @@ export default function OrderStatus() {
 
   useEffect(() => {
     let active = true;
+    let failures = 0;
+    let finished = false;
+    let fetching = false;
 
-    const scheduleNext = (data) => {
+    const isVisible = () => document.visibilityState !== 'hidden';
+
+    const schedule = (delay) => {
       clearTimeout(pollRef.current);
-      if (!active || !data) return;
-
-      if (data.status === 'pending') {
-        pollRef.current = setTimeout(fetchStatus, POLL_INTERVAL_MS);
-      } else if (data.status === 'paid' && (data.fulfillment_status || 'waiting') !== 'completed') {
-        pollRef.current = setTimeout(fetchStatus, FULFILLMENT_POLL_MS);
-      }
+      if (!active || finished || delay == null) return;
+      pollRef.current = setTimeout(fetchStatus, delay);
     };
 
-    const fetchStatus = async () => {
+    const nextDelay = (data) => {
+      if (data.status === 'pending') return POLL_INTERVAL_MS;
+      if (data.status === 'paid' && (data.fulfillment_status || 'waiting') !== 'completed') return FULFILLMENT_POLL_MS;
+      return null;
+    };
+
+    async function fetchStatus() {
+      clearTimeout(pollRef.current);
+      if (!active || finished || fetching) return;
+      if (!isVisible()) return; // dilanjutkan oleh visibilitychange
+      fetching = true;
       try {
         const data = await getOrderStatus(code);
         if (!active) return;
+        failures = 0;
         setOrder(data);
-        setError(null);
-        scheduleNext(data);
+        setOffline(false);
+        setNotFound(false);
+        setIsLoading(false);
+        const delay = nextDelay(data);
+        if (delay == null) finished = true;
+        schedule(delay);
       } catch (err) {
         if (!active) return;
-        setError(err?.response?.data?.error?.message || 'Kode pesanan tidak dikenali.');
-        clearTimeout(pollRef.current);
+        const httpStatus = err?.response?.status;
+        if (httpStatus === 404 || httpStatus === 400) {
+          finished = true;
+          setNotFound(true);
+          setOffline(false);
+          setIsLoading(false);
+        } else {
+          const delay = RETRY_DELAYS_MS[Math.min(failures, RETRY_DELAYS_MS.length - 1)];
+          failures += 1;
+          setOffline(true);
+          schedule(delay);
+        }
       } finally {
-        if (active) setIsLoading(false);
+        fetching = false;
       }
+    }
+
+    const onVisibility = () => {
+      if (isVisible()) fetchStatus();
+      else clearTimeout(pollRef.current);
     };
+    document.addEventListener('visibilitychange', onVisibility);
 
     fetchStatus();
 
     return () => {
       active = false;
       clearTimeout(pollRef.current);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [code]);
 
-  if (isLoading) {
+  if (isLoading && !notFound) {
     return (
       <div className="wrap max-w-3xl py-16" aria-busy="true">
         <div className="skeleton-night h-12 w-2/3 rounded-full" />
@@ -130,7 +164,7 @@ export default function OrderStatus() {
     );
   }
 
-  if (error || !order) {
+  if (notFound || !order) {
     return (
       <div className="wrap max-w-xl py-24 text-center">
         <h1 className="headline text-4xl">Pesanan tidak ditemukan</h1>
@@ -175,6 +209,12 @@ export default function OrderStatus() {
         </button>
         <h1 className={`display mt-5 text-[clamp(2.4rem,6.5vw,4.5rem)] ${isFailed ? 'text-husk' : ''}`}>{meta.label}</h1>
         <p className="prose-night mt-4 text-lg">{statusHeadline}</p>
+        {offline && (
+          <p className="mt-4 inline-flex items-center gap-2 text-sm text-husk">
+            <RefreshCw className="h-4 w-4 animate-spin" aria-hidden="true" />
+            Koneksi terputus. Mencoba lagi otomatis.
+          </p>
+        )}
         {isPending && (
           <p className="mt-4 inline-flex items-center gap-2 text-sm text-husk">
             <RefreshCw className="h-4 w-4 animate-spin" aria-hidden="true" />

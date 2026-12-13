@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 const STORAGE_KEY = 'himar_table';
 const TTL_MS = 4 * 60 * 60 * 1000;
@@ -37,6 +37,9 @@ const writeRecord = (record) => {
   }
 };
 
+// Dipakai di luar provider (mis. tepat sebelum kirim pesanan) untuk memastikan sesi meja masih berlaku.
+export const isTableSessionFresh = () => readRecord() !== null;
+
 const TableSessionContext = createContext(null);
 
 export function TableSessionProvider({ children }) {
@@ -53,10 +56,32 @@ export function TableSessionProvider({ children }) {
     setRecord(null);
   }, []);
 
-  // Kedaluwarsa diperiksa tiap render, jadi sesi lama langsung dianggap tidak ada.
-  const table = record && isFresh(record) ? { code: record.code, number: record.number } : null;
+  // Sesi dihapus tepat saat kedaluwarsa, dan diperiksa ulang saat tab kembali aktif
+  // (timer di tab latar bisa ditunda atau dibekukan browser).
+  useEffect(() => {
+    if (!record) return undefined;
+    const expire = () => {
+      if (!isFresh(record)) clearTable();
+    };
+    const timer = setTimeout(clearTable, Math.max(0, record.savedAt + TTL_MS - Date.now()));
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') expire();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('focus', expire);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('focus', expire);
+    };
+  }, [record, clearTable]);
 
-  const value = useMemo(() => ({ table, setTable, clearTable }), [table?.code, table?.number, setTable, clearTable]); // eslint-disable-line react-hooks/exhaustive-deps
+  const table = useMemo(
+    () => (record && isFresh(record) ? { code: record.code, number: record.number } : null),
+    [record]
+  );
+
+  const value = useMemo(() => ({ table, setTable, clearTable }), [table, setTable, clearTable]);
 
   return <TableSessionContext.Provider value={value}>{children}</TableSessionContext.Provider>;
 }
