@@ -90,7 +90,7 @@ export default function CartDrawer() {
       open={isOpen}
       onOpenChange={setIsOpen}
       title="Keranjang"
-      tone="paper"
+      tone="basket"
       description={isEmpty ? undefined : `${totalQuantity} item`}
       footer={
         isEmpty ? null : (

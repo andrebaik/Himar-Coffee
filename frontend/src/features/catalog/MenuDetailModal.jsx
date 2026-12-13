@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ShoppingBag } from 'lucide-react';
+import { ShoppingBasket } from 'lucide-react';
 import ImageWithFallback from '../../components/ImageWithFallback.jsx';
 import QuantityStepper from '../../components/QuantityStepper.jsx';
 import Sheet from '../../components/Sheet.jsx';
@@ -50,7 +50,7 @@ export default function MenuDetailModal({ menu, onClose }) {
       footer={
         <button type="button" onClick={handleAdd} className="btn-sand min-h-14 w-full justify-between px-6 text-base">
           <span className="inline-flex items-center gap-2">
-            <ShoppingBag className="h-5 w-5" aria-hidden="true" />
+            <ShoppingBasket className="h-5 w-5" aria-hidden="true" />
             Tambah ke keranjang
           </span>
           <span className="tabular-nums">{formatRupiah(totalPrice)}</span>

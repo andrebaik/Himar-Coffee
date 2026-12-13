@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { Coffee, MessageCircle, ShoppingBag } from 'lucide-react';
+import { Coffee, MessageCircle, ShoppingBasket } from 'lucide-react';
 import useBagWiggle from '../lib/useBagWiggle.js';
 import { useCart } from '../features/cart/CartContext.jsx';
 import { formatRupiah } from '../lib/format.js';
@@ -46,7 +46,7 @@ export default function MobileBar() {
           <span className="inline-flex items-center gap-2.5">
             {/* Jumlah item jadi lencana di ikon supaya tombol tetap satu baris */}
             <span className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center">
-              <ShoppingBag key={bagWiggle.key} className={`h-5 w-5 ${bagWiggle.className}`} aria-hidden="true" />
+              <ShoppingBasket key={bagWiggle.key} className={`h-5 w-5 ${bagWiggle.className}`} aria-hidden="true" />
               {hasItems && (
                 <span
                   key={totalQuantity}

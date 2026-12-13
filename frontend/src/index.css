@@ -246,7 +246,7 @@ p {
   transform: scale(0.97);
 }
 
-/* Tombol gelap untuk dipakai di atas kertas sand (keranjang bergaya kantong) */
+/* Tombol gelap untuk dipakai di atas kertas sand (alas keranjang anyaman) */
 .btn-roast {
   display: inline-flex;
   min-height: 3rem;
@@ -268,37 +268,67 @@ p {
   background: var(--color-roast-deep);
 }
 
-/* ---------- Keranjang bergaya kantong kertas Himar ---------- */
-.bag-paper {
-  --kraft: #efd9bd;
-  --kraft-fold: #dfc29b;
-  background: var(--kraft);
+/* ---------- Keranjang anyaman (panel keranjang) ---------- */
+.basket {
+  --kraft: #f4e5cd; /* alas kain di dalam keranjang */
+  --kraft-fold: #e3cba7;
+  --wicker-light: #c99558;
+  --wicker: #a86f3a;
+  --wicker-dark: #6b4220;
   color: var(--roast);
 }
 
-.bag-paper :focus-visible {
+.basket :focus-visible {
   outline-color: var(--roast);
 }
 
-/* Lipatan atas kantong dengan tepi bergerigi */
-.bag-lip {
+/* Badan keranjang: anyaman kotak-kotak dengan tiang rotan tegak */
+.basket-body {
   position: relative;
+  padding: 0 1rem 1.3rem;
+  border-radius: 1rem 1rem 2.2rem 2.2rem;
+  background-color: var(--wicker);
+  background-image:
+    linear-gradient(180deg, rgba(255, 236, 205, 0.16), transparent 30%, rgba(40, 20, 5, 0.22)),
+    repeating-linear-gradient(90deg, transparent 0 21px, rgba(60, 33, 12, 0.6) 21px 22px),
+    repeating-linear-gradient(0deg, transparent 0 9px, rgba(60, 33, 12, 0.45) 9px 10px),
+    conic-gradient(var(--wicker-light) 25%, var(--wicker) 0 50%, var(--wicker-light) 0 75%, var(--wicker) 0);
+  background-size: auto, auto, auto, 44px 20px;
+  box-shadow:
+    0 32px 80px -16px rgba(24, 15, 10, 0.95),
+    inset 0 -5px 0 rgba(60, 33, 12, 0.45);
+}
+
+/* Bibir keranjang: jalinan miring yang lebih tebal */
+.basket-rim {
+  height: 1.4rem;
+  margin: 0 -1rem 0.75rem;
+  border-radius: 0.75rem;
+  background: repeating-linear-gradient(115deg, var(--wicker-dark) 0 7px, var(--wicker-light) 7px 14px, var(--wicker) 14px 21px);
+  box-shadow:
+    inset 0 -3px 0 rgba(40, 20, 5, 0.4),
+    inset 0 2px 0 rgba(255, 232, 196, 0.3),
+    0 3px 6px rgba(40, 20, 5, 0.35);
+}
+
+/* Alas kain di dalam keranjang: tempat daftar pesanan, terang supaya mudah dibaca */
+.basket-liner {
+  background: var(--kraft);
+  border-radius: 0.6rem 0.6rem 1.4rem 1.4rem;
+  overflow: hidden;
+  box-shadow: inset 0 3px 10px rgba(60, 33, 12, 0.3);
+}
+
+.basket-handle {
+  display: block;
   flex-shrink: 0;
-  background: var(--kraft-fold);
+  margin-inline: auto;
+  margin-bottom: -0.35rem;
+  filter: drop-shadow(0 4px 6px rgba(24, 15, 10, 0.6));
 }
 
-.bag-lip::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  bottom: -8px;
-  height: 8px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8'%3E%3Cpath d='M0 0h16L8 8z' fill='%23dfc29b'/%3E%3C/svg%3E") repeat-x;
-  pointer-events: none;
-}
-
-/* Cap logo domba, sedikit miring seperti stempel */
-.bag-stamp {
+/* Cap logo domba di samping judul, sedikit miring seperti stempel */
+.basket-stamp {
   transform: rotate(-9deg);
 }
 
@@ -582,7 +612,7 @@ p {
   animation: himar-badge-pop 340ms var(--ease-spring);
 }
 
-/* Kantong di tombol keranjang bergoyang saat isinya bertambah */
+/* Ikon keranjang di tombol keranjang bergoyang saat isinya bertambah */
 @keyframes himar-bag-wiggle {
   0%, 100% { transform: rotate(0); }
   25% { transform: rotate(-14deg); }

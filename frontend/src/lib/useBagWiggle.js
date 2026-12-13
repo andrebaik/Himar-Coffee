@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 /**
- * Ikon kantong di tombol keranjang bergoyang sekali setiap jumlah item bertambah
+ * Ikon keranjang di tombol keranjang bergoyang sekali setiap jumlah item bertambah
  * (tidak saat halaman pertama dimuat atau saat item dikurangi).
  * Kembalikan { key, className } untuk dipasang di ikon.
  */

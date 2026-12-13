@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Menu as MenuIcon, MessageCircle, ShoppingBag, X } from 'lucide-react';
+import { Menu as MenuIcon, MessageCircle, ShoppingBasket, X } from 'lucide-react';
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react';
 import useBagWiggle from '../lib/useBagWiggle.js';
 import { useCart } from '../features/cart/CartContext.jsx';
@@ -139,7 +139,7 @@ export default function Navbar() {
             className="relative hidden min-h-11 items-center gap-2 rounded-full bg-sand px-5 font-semibold text-roast transition-colors duration-300 hover:bg-foam active:scale-[0.97] lg:inline-flex"
             aria-label={`Buka keranjang, ${totalQuantity} item`}
           >
-            <ShoppingBag key={bagWiggle.key} className={`h-4 w-4 ${bagWiggle.className}`} aria-hidden="true" />
+            <ShoppingBasket key={bagWiggle.key} className={`h-4 w-4 ${bagWiggle.className}`} aria-hidden="true" />
             Keranjang
             {totalQuantity > 0 && (
               <span key={totalQuantity} className="animate-badge-pop ml-0.5 inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-roast px-1.5 text-xs text-sand">

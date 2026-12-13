@@ -3,7 +3,7 @@ import { Minus, Plus } from 'lucide-react';
 
 export default function QuantityStepper({ value, onDecrement, onIncrement, min = 1, max = 200, label = 'jumlah', size = 'md', tone = 'night' }) {
   const btn = size === 'sm' ? 'h-9 w-9' : 'h-11 w-11';
-  // tone="paper": untuk latar kertas sand (keranjang bergaya kantong).
+  // tone="paper": untuk latar kertas sand (alas keranjang anyaman).
   const paper = tone === 'paper';
   const btnTone = paper ? 'text-roast hover:bg-roast/10' : 'text-sand hover:bg-sand/10';
   return (
