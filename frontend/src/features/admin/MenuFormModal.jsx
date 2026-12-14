@@ -1,35 +1,55 @@
-import React, { useState, useEffect } from 'react';
-import { X, Plus, Trash2, Upload, Coffee } from 'lucide-react';
+import React, { useEffect, useId, useState } from 'react';
+import { Plus, Trash2, Upload, AlertCircle } from 'lucide-react';
 import client, { normalizeError } from '../../api/client.js';
+import Sheet from '../../components/Sheet.jsx';
+import HimarEmblem from '../../components/fx/HimarEmblem.jsx';
 import toast from 'react-hot-toast';
 
+const inputBase =
+  'mt-2 min-h-12 w-full rounded-2xl border bg-roast px-4 text-base text-foam placeholder:text-husk/80 transition-colors focus:border-sand sm:text-sm';
+
 export default function MenuFormModal({
+  open = false,
   menu = null,
   categories = [],
   onClose,
   onSuccess,
 }) {
-  const isEditing = !!menu?.id;
+  const formId = useId();
+  const isEditing = Boolean(menu?.id);
 
-  const [name, setName] = useState(menu?.name || '');
-  const [description, setDescription] = useState(menu?.description || '');
-  const [price, setPrice] = useState(menu?.price ?? '');
-  const [category, setCategory] = useState(menu?.category || '');
-  const [variants, setVariants] = useState(
-    Array.isArray(menu?.variants) && menu.variants.length > 0
-      ? menu.variants
-      : []
-  );
-  const [imageUrl, setImageUrl] = useState(menu?.image_url || '');
-  const [isFeatured, setIsFeatured] = useState(menu?.is_featured ?? false);
-  const [isAvailable, setIsAvailable] = useState(menu?.is_available ?? true);
+  const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
+  const [price, setPrice] = useState('');
+  const [category, setCategory] = useState('');
+  const [variants, setVariants] = useState([]);
+  const [imageUrl, setImageUrl] = useState('');
+  const [isFeatured, setIsFeatured] = useState(false);
+  const [isAvailable, setIsAvailable] = useState(true);
 
   const [fieldErrors, setFieldErrors] = useState({});
   const [generalError, setGeneralError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
 
-  // Add a new empty variant
+  useEffect(() => {
+    if (!open) return;
+    setName(menu?.name || '');
+    setDescription(menu?.description || '');
+    setPrice(menu?.price ?? '');
+    setCategory(menu?.category || '');
+    setVariants(
+      Array.isArray(menu?.variants) && menu.variants.length > 0
+        ? menu.variants.map((v) => ({ name: v.name || '', extra_price: v.extra_price ?? 0 }))
+        : []
+    );
+    setImageUrl(menu?.image_url || '');
+    setIsFeatured(menu?.is_featured ?? false);
+    setIsAvailable(menu?.is_available ?? true);
+    setFieldErrors({});
+    setGeneralError('');
+  }, [open, menu]);
+
   const handleAddVariant = () => {
     if (variants.length >= 10) {
       toast.error('Maksimal 10 varian');
@@ -51,7 +71,6 @@ export default function MenuFormModal({
     setVariants(variants.filter((_, i) => i !== index));
   };
 
-  // Upload handler
   const handleFileChange = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -90,7 +109,6 @@ export default function MenuFormModal({
     setFieldErrors({});
     setGeneralError('');
 
-    // Filter out completely empty variants
     const validVariants = variants
       .filter((v) => v.name && v.name.trim())
       .map((v) => ({ name: v.name.trim(), extra_price: Number(v.extra_price) || 0 }));
@@ -134,278 +152,310 @@ export default function MenuFormModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-roast-deep/65 p-0 md:items-center md:p-6" role="presentation">
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0"
-        onClick={onClose}
-      />
-
-      {/* Modal */}
-      <div className="relative z-10 flex max-h-[94dvh] w-full max-w-3xl flex-col overflow-hidden border border-line-strong bg-crema shadow-[0_24px_60px_-20px_rgba(0,0,0,0.6)]" role="dialog" aria-modal="true" aria-labelledby="menu-form-title">
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-line-strong bg-crema-high p-5">
-          <h2 id="menu-form-title" className="text-3xl leading-none text-foam">
-            {isEditing ? 'Ubah Menu' : 'Tambah Menu Baru'}
-          </h2>
+    <Sheet
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen && !isSubmitting && !isUploading) onClose();
+      }}
+      title={isEditing ? 'Ubah menu' : 'Tambah menu baru'}
+      description={
+        isEditing
+          ? 'Perbarui detail, harga, varian, atau ketersediaan menu ini.'
+          : 'Lengkapi detail menu supaya langsung tampil di katalog pelanggan.'
+      }
+      desktopWidth="34rem"
+      footer={
+        <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
           <button
-            onClick={onClose}
             type="button"
-            className="inline-flex min-h-11 min-w-11 items-center justify-center text-husk transition hover:bg-crema hover:text-foam"
-            aria-label="Tutup formulir menu"
+            disabled={isSubmitting || isUploading}
+            onClick={onClose}
+            className="btn-ghost min-h-11 px-5 text-sm disabled:opacity-45"
           >
-            <X className="w-5 h-5" />
+            Batal
+          </button>
+          <button
+            type="submit"
+            form={formId}
+            disabled={isSubmitting || isUploading}
+            className="btn-sand min-h-11 px-6 text-sm disabled:opacity-45"
+          >
+            {isSubmitting ? (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="h-4 w-4 animate-spin rounded-full border-2 border-roast border-t-transparent"
+                />
+                Menyimpan...
+              </>
+            ) : (
+              'Simpan menu'
+            )}
           </button>
         </div>
+      }
+    >
+      <form id={formId} onSubmit={handleSubmit} className="space-y-5 px-5 pb-6 pt-2 lg:px-7">
+        {generalError && (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 rounded-2xl border border-sand/45 bg-roast px-4 py-3 text-sm leading-6 text-sand"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{generalError}</span>
+          </div>
+        )}
 
-        {/* Scrollable Form */}
-        <form onSubmit={handleSubmit} className="flex-1 space-y-5 overflow-y-auto p-5 md:p-7">
-          {generalError && (
-            <div className="border-l-2 border-sand bg-crema-high p-3 text-sm text-husk" role="alert">
-              {generalError}
-            </div>
+        <div>
+          <label htmlFor="menu-name" className="block text-sm font-semibold text-foam">
+            Nama menu <span className="text-sand">*</span>
+          </label>
+          <input
+            id="menu-name"
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Contoh: Klepon Milky Coffee"
+            aria-invalid={Boolean(fieldErrors.name)}
+            className={`${inputBase} ${fieldErrors.name ? 'border-sand' : 'border-line-strong'}`}
+          />
+          {fieldErrors.name && (
+            <p className="mt-1.5 text-xs text-sand" role="alert">
+              {fieldErrors.name}
+            </p>
           )}
+        </div>
 
-          {/* Nama Menu */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-xs font-semibold text-foam mb-1">
-              Nama Menu <span className="text-red-300">*</span>
+            <label htmlFor="menu-category" className="block text-sm font-semibold text-foam">
+              Kategori <span className="text-sand">*</span>
             </label>
             <input
+              id="menu-category"
               type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Contoh: Klepon Milky Coffee"
-              className={`w-full p-2.5 bg-roast/40 border rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-sand ${
-                fieldErrors.name ? 'border-red-400 bg-red-500/10' : 'border-line-strong'
+              list="category-suggestions"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              placeholder="Signature Coffee, Coffee Based..."
+              aria-invalid={Boolean(fieldErrors.category)}
+              className={`${inputBase} ${
+                fieldErrors.category ? 'border-sand' : 'border-line-strong'
               }`}
             />
-            {fieldErrors.name && (
-              <p className="text-xs text-red-300 mt-1">{fieldErrors.name}</p>
+            <datalist id="category-suggestions">
+              {categories.map((c) => (
+                <option key={c} value={c} />
+              ))}
+            </datalist>
+            {fieldErrors.category && (
+              <p className="mt-1.5 text-xs text-sand" role="alert">
+                {fieldErrors.category}
+              </p>
             )}
           </div>
 
-          {/* Kategori & Harga Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-foam mb-1">
-                Kategori <span className="text-red-300">*</span>
-              </label>
-              <input
-                type="text"
-                list="category-suggestions"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                placeholder="Kopi, Non-Kopi, Makanan..."
-                className={`w-full p-2.5 bg-roast/40 border rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-sand ${
-                  fieldErrors.category ? 'border-red-400 bg-red-500/10' : 'border-line-strong'
-                }`}
-              />
-              <datalist id="category-suggestions">
-                {categories.map((c) => (
-                  <option key={c} value={c} />
-                ))}
-              </datalist>
-              {fieldErrors.category && (
-                <p className="text-xs text-red-300 mt-1">{fieldErrors.category}</p>
-              )}
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-foam mb-1">
-                Harga Dasar (Rupiah) <span className="text-red-300">*</span>
-              </label>
-              <input
-                type="number"
-                min="0"
-                max="10000000"
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                placeholder="25000"
-                className={`w-full p-2.5 bg-roast/40 border rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-sand ${
-                  fieldErrors.price ? 'border-red-400 bg-red-500/10' : 'border-line-strong'
-                }`}
-              />
-              {fieldErrors.price && (
-                <p className="text-xs text-red-300 mt-1">{fieldErrors.price}</p>
-              )}
-            </div>
-          </div>
-
-          {/* Deskripsi */}
           <div>
-            <label className="block text-xs font-semibold text-foam mb-1">
-              Deskripsi Menu (opsional)
+            <label htmlFor="menu-price" className="block text-sm font-semibold text-foam">
+              Harga dasar (Rp) <span className="text-sand">*</span>
             </label>
-            <textarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Ceritakan rasa, bahan, atau keunikan menu ini..."
-              rows={3}
-              maxLength={1000}
-              className={`w-full p-2.5 bg-roast/40 border rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-sand resize-none ${
-                fieldErrors.description ? 'border-red-500' : 'border-line-strong'
+            <input
+              id="menu-price"
+              type="number"
+              inputMode="numeric"
+              min="0"
+              max="10000000"
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+              placeholder="25000"
+              aria-invalid={Boolean(fieldErrors.price)}
+              className={`${inputBase} tabular-nums ${
+                fieldErrors.price ? 'border-sand' : 'border-line-strong'
               }`}
             />
-            {fieldErrors.description && (
-              <p className="text-xs text-red-300 mt-1">{fieldErrors.description}</p>
+            {fieldErrors.price && (
+              <p className="mt-1.5 text-xs text-sand" role="alert">
+                {fieldErrors.price}
+              </p>
             )}
           </div>
+        </div>
 
-          {/* Upload Foto */}
-          <div>
-            <label className="block text-xs font-semibold text-foam mb-1">
-              Foto menu (JPEG, PNG, WebP, maksimal 2 MB)
-            </label>
-            <div className="flex items-center gap-4">
-              {imageUrl ? (
-                <div className="relative w-24 h-24 rounded-xl border border-line-strong overflow-hidden bg-roast shrink-0">
-                  <img
-                    src={imageUrl}
-                    alt="Preview"
-                    className="w-full h-full object-cover"
-                  />
+        <div>
+          <label htmlFor="menu-description" className="block text-sm font-semibold text-foam">
+            Deskripsi menu (opsional)
+          </label>
+          <textarea
+            id="menu-description"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Ceritakan rasa, bahan, atau keunikan menu ini"
+            rows={3}
+            maxLength={1000}
+            aria-invalid={Boolean(fieldErrors.description)}
+            className={`mt-2 w-full resize-none rounded-2xl border bg-roast px-4 py-3 text-base leading-6 text-foam placeholder:text-husk/80 transition-colors focus:border-sand sm:text-sm ${
+              fieldErrors.description ? 'border-sand' : 'border-line-strong'
+            }`}
+          />
+          {fieldErrors.description && (
+            <p className="mt-1.5 text-xs text-sand" role="alert">
+              {fieldErrors.description}
+            </p>
+          )}
+        </div>
+
+        <div className="border-t border-line pt-5">
+          <p className="text-sm font-semibold text-foam">Foto menu</p>
+          <p className="mt-0.5 text-xs text-husk">Format JPEG, PNG, atau WebP maksimal 2 MB.</p>
+          <div className="mt-3 flex items-center gap-4">
+            {imageUrl ? (
+              <div className="h-24 w-24 shrink-0 overflow-hidden rounded-2xl border border-line-strong bg-roast">
+                <img
+                  src={imageUrl}
+                  alt={`Pratinjau foto ${name || 'menu'}`}
+                  width={96}
+                  height={96}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            ) : (
+              <div
+                aria-hidden="true"
+                className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl border border-dashed border-line-strong bg-roast text-sand/25"
+              >
+                <HimarEmblem title="" className="h-11 w-auto" />
+              </div>
+            )}
+
+            <div className="flex-1 space-y-2">
+              <input
+                type="file"
+                id="menu-photo"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handleFileChange}
+                disabled={isUploading}
+                className="sr-only"
+              />
+              <div className="flex flex-wrap items-center gap-2">
+                <label htmlFor="menu-photo" className="btn-ghost min-h-11 px-4 text-xs">
+                  <Upload className="h-4 w-4" aria-hidden="true" />
+                  {isUploading ? 'Mengunggah...' : imageUrl ? 'Ganti foto' : 'Pilih foto'}
+                </label>
+                {imageUrl && (
                   <button
                     type="button"
                     onClick={() => setImageUrl('')}
-                    className="absolute top-1 right-1 p-1 bg-black/60 text-white rounded-full hover:bg-black cursor-pointer"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line px-3.5 text-xs font-medium text-husk transition hover:border-sand hover:text-sand"
                   >
-                    <X className="w-3 h-3" />
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    Hapus foto
                   </button>
-                </div>
-              ) : (
-                <div className="w-24 h-24 rounded-xl border border-dashed border-line-strong bg-roast/50 flex items-center justify-center text-foam/40 shrink-0">
-                  <Coffee className="w-8 h-8" />
-                </div>
-              )}
-
-              <div className="space-y-1.5 flex-1">
-                <input
-                  type="file"
-                  id="menu-photo"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={handleFileChange}
-                  disabled={isUploading}
-                  className="hidden"
-                />
-                <label
-                  htmlFor="menu-photo"
-                  className="inline-flex items-center gap-2 px-3 py-2 bg-crema-high hover:bg-roast border border-line-strong rounded-xl text-xs font-medium text-foam transition cursor-pointer shadow-2xs"
-                >
-                  <Upload className="w-3.5 h-3.5 text-sand" />
-                  {isUploading ? 'Mengunggah...' : 'Pilih Foto'}
-                </label>
-                <p className="text-[10px] text-foam/60">
-                  Foto akan disimpan otomatis di Supabase Storage.
-                </p>
+                )}
               </div>
+              <p className="text-xs text-husk">Tersimpan otomatis di Supabase Storage.</p>
             </div>
           </div>
+        </div>
 
-          {/* Varian Repeater */}
-          <div className="pt-2 border-t border-line-strong">
-            <div className="flex items-center justify-between mb-2">
-              <label className="text-xs font-semibold text-foam">
-                Pilihan Varian (opsional)
-              </label>
-              <button
-                type="button"
-                onClick={handleAddVariant}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-sand hover:underline cursor-pointer"
-              >
-                <Plus className="w-3 h-3" /> Tambah Varian
-              </button>
-            </div>
+        <div className="border-t border-line pt-5">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm font-semibold text-foam">Pilihan varian (opsional)</p>
+            <button
+              type="button"
+              onClick={handleAddVariant}
+              className="btn-ghost min-h-11 px-3.5 text-xs"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              Tambah varian
+            </button>
+          </div>
 
-            {variants.length === 0 ? (
-              <p className="text-[11px] text-foam/50 italic">
-                Menu ini belum memiliki varian (misal: Panas, Dingin, Ekstra Shot).
-              </p>
-            ) : (
-              <div className="space-y-2">
-                {variants.map((v, idx) => (
-                  <div key={idx} className="flex items-center gap-2">
+          {variants.length === 0 ? (
+            <p className="mt-2 text-xs leading-5 text-husk">
+              Belum ada varian. Contoh: Panas, Dingin, atau Ekstra Shot.
+            </p>
+          ) : (
+            <div className="mt-3 space-y-2.5">
+              {variants.map((v, idx) => (
+                <div
+                  key={idx}
+                  className="flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-roast/75 p-2.5 sm:flex-nowrap"
+                >
+                  <div className="min-w-0 flex-1">
+                    <label htmlFor={`variant-name-${idx}`} className="sr-only">
+                      Nama varian {idx + 1}
+                    </label>
                     <input
+                      id={`variant-name-${idx}`}
                       type="text"
                       value={v.name}
                       onChange={(e) => handleUpdateVariant(idx, 'name', e.target.value)}
-                      placeholder="Nama Varian (contoh: Iced)"
-                      className="flex-1 p-2 bg-roast/40 border border-line-strong rounded-xl text-xs focus:outline-none"
+                      placeholder="Nama varian (misal: Dingin)"
+                      className="min-h-11 w-full rounded-xl border border-line-strong bg-roast px-3 text-sm text-foam placeholder:text-husk/80 focus:border-sand"
                     />
-                    <div className="w-36 flex items-center gap-1">
-                      <span className="text-[10px] text-foam/60">+Rp</span>
-                      <input
-                        type="number"
-                        min="0"
-                        value={v.extra_price}
-                        onChange={(e) => handleUpdateVariant(idx, 'extra_price', e.target.value)}
-                        placeholder="3000"
-                        className="w-full p-2 bg-roast/40 border border-line-strong rounded-xl text-xs focus:outline-none"
-                      />
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveVariant(idx)}
-                      className="p-2 text-red-300 hover:text-red-200 cursor-pointer"
-                      aria-label="Hapus varian"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
+                  <div className="flex w-36 shrink-0 items-center gap-1.5">
+                    <span className="text-xs text-husk">+Rp</span>
+                    <label htmlFor={`variant-price-${idx}`} className="sr-only">
+                      Tambahan harga varian {idx + 1}
+                    </label>
+                    <input
+                      id={`variant-price-${idx}`}
+                      type="number"
+                      inputMode="numeric"
+                      min="0"
+                      value={v.extra_price}
+                      onChange={(e) => handleUpdateVariant(idx, 'extra_price', e.target.value)}
+                      placeholder="0"
+                      className="min-h-11 w-full rounded-xl border border-line-strong bg-roast px-3 text-sm tabular-nums text-foam focus:border-sand"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveVariant(idx)}
+                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line text-husk transition hover:border-sand hover:text-sand"
+                    aria-label={`Hapus varian ${idx + 1}`}
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
 
-          {/* Switches (Unggulan & Tersedia) */}
-          <div className="pt-2 border-t border-line-strong flex flex-wrap gap-6">
-            <label className="flex items-center gap-2 text-xs font-semibold text-foam cursor-pointer">
-              <input
-                type="checkbox"
-                checked={isFeatured}
-                onChange={(e) => setIsFeatured(e.target.checked)}
-                className="w-4 h-4 text-sand rounded border-line-strong focus:ring-sand"
-              />
-              <span>Tandai sebagai Menu Unggulan (Tampil di Beranda)</span>
-            </label>
+        <div className="grid gap-3 border-t border-line pt-5">
+          <label className="flex min-h-12 items-start gap-3 rounded-2xl border border-line bg-roast p-4">
+            <input
+              type="checkbox"
+              checked={isFeatured}
+              onChange={(e) => setIsFeatured(e.target.checked)}
+              className="mt-0.5 h-5 w-5 shrink-0 rounded accent-[var(--sand)]"
+            />
+            <span>
+              <span className="block text-sm font-semibold text-foam">Menu unggulan</span>
+              <span className="mt-0.5 block text-xs text-husk">
+                Ditampilkan sebagai pilihan utama di halaman beranda.
+              </span>
+            </span>
+          </label>
 
-            <label className="flex items-center gap-2 text-xs font-semibold text-foam cursor-pointer">
-              <input
-                type="checkbox"
-                checked={isAvailable}
-                onChange={(e) => setIsAvailable(e.target.checked)}
-                className="w-4 h-4 text-sand rounded border-line-strong focus:ring-sand"
-              />
-              <span>Menu Tersedia untuk Dipesan</span>
-            </label>
-          </div>
-
-          {/* Footer Submit */}
-          <div className="pt-4 border-t border-line-strong flex justify-end gap-3">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2.5 rounded-xl border border-line-strong text-xs font-medium text-foam hover:bg-roast transition cursor-pointer"
-            >
-              Batal
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting || isUploading}
-              className="px-5 py-2.5 rounded-xl bg-sand hover:bg-foam disabled:opacity-50 text-roast text-xs font-medium transition cursor-pointer flex items-center gap-2"
-            >
-              {isSubmitting ? (
-                <>
-                  <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>Menyimpan...</span>
-                </>
-              ) : (
-                <span>Simpan Menu</span>
-              )}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+          <label className="flex min-h-12 items-start gap-3 rounded-2xl border border-line bg-roast p-4">
+            <input
+              type="checkbox"
+              checked={isAvailable}
+              onChange={(e) => setIsAvailable(e.target.checked)}
+              className="mt-0.5 h-5 w-5 shrink-0 rounded accent-[var(--sand)]"
+            />
+            <span>
+              <span className="block text-sm font-semibold text-foam">Tersedia untuk dipesan</span>
+              <span className="mt-0.5 block text-xs text-husk">
+                Matikan sementara bila stok menu sedang habis di kedai.
+              </span>
+            </span>
+          </label>
+        </div>
+      </form>
+    </Sheet>
   );
 }
