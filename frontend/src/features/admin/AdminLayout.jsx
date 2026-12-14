@@ -297,7 +297,7 @@ export default function AdminLayout({
         <div className="mx-auto w-full max-w-[90rem] px-4 pb-10 pt-4 sm:px-6 lg:px-8 lg:pt-0">
           <div
             data-adm-head
-            className="flex min-h-14 flex-wrap items-center gap-x-4 gap-y-2 pb-4 lg:min-h-[4.25rem] lg:flex-nowrap lg:border-b lg:border-line lg:py-3"
+            className={`${meta || actions ? 'flex' : 'hidden lg:flex'} min-h-14 flex-wrap items-center gap-x-4 gap-y-2 pb-4 lg:min-h-[4.25rem] lg:flex-nowrap lg:border-b lg:border-line lg:py-3`}
           >
             <div className="hidden min-w-0 items-baseline gap-x-4 lg:flex">
               <h1 className="shrink-0 text-2xl font-bold leading-tight text-foam">{title}</h1>
