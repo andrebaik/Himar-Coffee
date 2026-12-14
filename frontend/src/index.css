@@ -1219,7 +1219,7 @@ html[data-nav-hidden] {
 [data-admin-theme='light'] :is(.adm-btn, .adm-btn-primary, .adm-btn-ghost, .adm-icon-btn, .adm-switch, .adm-input, .adm-select, .adm-seg > button):focus-visible { outline-color: #2f5d66; }
 [data-admin-theme='light'] .admin-dark :is(.adm-icon-btn, a, button):focus-visible { outline-color: #efd9bd; }
 /* Toast react-hot-toast memakai gaya inline gelap; di admin dibuat terang. */
-[data-admin-theme='light'] div:has(> [role='status']) {
+[data-admin-theme='light'] [data-rht-toaster] div:has(> [role='status']) {
   background: #ffffff !important;
   color: #2b1d14 !important;
   border: 1px solid rgba(43, 29, 20, 0.14) !important;
