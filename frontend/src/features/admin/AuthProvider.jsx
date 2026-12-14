@@ -76,8 +76,9 @@ export function ProtectedRoute({ children }) {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-roast flex items-center justify-center">
-        <div className="w-8 h-8 border-3 border-sand border-t-transparent rounded-full animate-spin" />
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-roast text-foam" role="status" aria-live="polite">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-sand border-t-transparent" aria-hidden="true" />
+        <p className="text-sm text-husk">Memeriksa sesi admin...</p>
       </div>
     );
   }
