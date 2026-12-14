@@ -15,6 +15,8 @@
   --color-facet: #bfd7dc;
   --color-line: rgba(239, 217, 189, 0.12);
   --color-line-strong: rgba(239, 217, 189, 0.24);
+  /* Sinyal admin: waktu tunggu lama dan peringatan. Satu-satunya warna hangat di admin. */
+  --color-bara: #e8a05f;
 
   /* Token lama: masih dipakai halaman yang belum dimigrasi */
   --color-cream: #f3ece0;
@@ -875,4 +877,250 @@ p {
 /* Navbar sembunyi saat scroll turun: elemen sticky di bawahnya ikut naik */
 html[data-nav-hidden] {
   --nav-offset: 0px;
+}
+
+/* ---------- Admin: alat kerja ----------
+   Padat dan tenang. Sudut: kontrol 6px, panel/tiket 8px, dialog 12px; tidak ada pil kecuali
+   lencana status (4px). Satu tombol utama (sand) per layar. Spec:
+   docs/superpowers/specs/2026-12-14-admin-redesign-design.md */
+@layer components {
+  .adm-btn,
+  .adm-btn-primary,
+  .adm-btn-ghost {
+    display: inline-flex;
+    min-height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 6px;
+    padding-inline: 0.875rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  }
+  .adm-btn {
+    border: 1px solid var(--color-line-strong);
+    color: var(--color-foam);
+  }
+  .adm-btn:hover {
+    border-color: var(--color-sand);
+    background: rgba(239, 217, 189, 0.05);
+  }
+  .adm-btn-primary {
+    background: var(--color-sand);
+    color: var(--color-roast);
+  }
+  .adm-btn-primary:hover {
+    background: var(--color-foam);
+  }
+  .adm-btn-ghost {
+    color: var(--color-husk);
+    padding-inline: 0.5rem;
+  }
+  .adm-btn-ghost:hover {
+    color: var(--color-foam);
+  }
+  .adm-icon-btn {
+    display: inline-flex;
+    height: 2.5rem;
+    width: 2.5rem;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    color: var(--color-husk);
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+  .adm-icon-btn:hover {
+    background: var(--color-crema);
+    color: var(--color-foam);
+  }
+  .adm-btn:disabled,
+  .adm-btn-primary:disabled,
+  .adm-btn-ghost:disabled,
+  .adm-icon-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  .adm-label {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-husk);
+  }
+  .adm-input,
+  .adm-select {
+    min-height: 2.5rem;
+    width: 100%;
+    border-radius: 6px;
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-roast-deep);
+    padding-inline: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--color-foam);
+    transition: border-color 160ms ease;
+  }
+  .adm-input::placeholder {
+    color: rgba(179, 160, 142, 0.8);
+  }
+  .adm-input:focus,
+  .adm-select:focus {
+    border-color: var(--color-sand);
+  }
+  .adm-select {
+    appearance: none;
+    padding-right: 2.25rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23b3a08e' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+  }
+
+  /* Lencana status: titik warna + teks. Hanya ini yang boleh berbentuk lencana. */
+  .adm-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 4px;
+    padding: 0.125rem 0.4rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+    background: rgba(239, 217, 189, 0.07);
+    color: var(--color-foam);
+  }
+  .adm-badge::before {
+    content: '';
+    height: 0.4rem;
+    width: 0.4rem;
+    flex: none;
+    border-radius: 999px;
+    background: currentColor;
+  }
+  .adm-badge-wait { color: var(--color-sand); }
+  .adm-badge-prep { color: var(--color-bara); background: rgba(232, 160, 95, 0.12); }
+  .adm-badge-ready { color: var(--color-facet); background: rgba(191, 215, 220, 0.1); }
+  .adm-badge-done,
+  .adm-badge-muted { color: var(--color-husk); }
+  .adm-badge-warn { color: var(--color-bara); background: rgba(232, 160, 95, 0.12); }
+
+  /* Kontrol segmen: tombol berurutan, yang aktif aria-pressed="true". Bisa digeser bila sempit. */
+  .adm-seg {
+    display: inline-flex;
+    max-width: 100%;
+    gap: 2px;
+    overflow-x: auto;
+    border-radius: 6px;
+    border: 1px solid var(--color-line);
+    padding: 2px;
+    scrollbar-width: none;
+  }
+  .adm-seg::-webkit-scrollbar { display: none; }
+  .adm-seg > button {
+    display: inline-flex;
+    min-height: 2.125rem;
+    flex: none;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 4px;
+    padding-inline: 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-husk);
+    white-space: nowrap;
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+  .adm-seg > button:hover { color: var(--color-foam); }
+  .adm-seg > button[aria-pressed='true'] {
+    background: var(--color-crema-high);
+    color: var(--color-foam);
+  }
+
+  .adm-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+  .adm-table th {
+    border-bottom: 1px solid var(--color-line-strong);
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-husk);
+    white-space: nowrap;
+  }
+  .adm-table td {
+    border-bottom: 1px solid var(--color-line);
+    padding: 0.625rem 0.75rem;
+    vertical-align: middle;
+    color: var(--color-foam);
+  }
+  .adm-table tbody tr:hover td { background: rgba(239, 217, 189, 0.03); }
+
+  /* Bagian berjudul dipisah garis atas, bukan kartu. */
+  .adm-section {
+    border-top: 1px solid var(--color-line);
+    padding-top: 1.25rem;
+  }
+  .adm-section > h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-foam);
+  }
+
+  /* Sakelar untuk <button role="switch" aria-checked>. */
+  .adm-switch {
+    position: relative;
+    display: inline-flex;
+    height: 1.5rem;
+    width: 2.75rem;
+    flex: none;
+    border-radius: 999px;
+    background: var(--color-crema-high);
+    transition: background-color 160ms ease;
+  }
+  .adm-switch::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    height: 1.125rem;
+    width: 1.125rem;
+    border-radius: 999px;
+    background: var(--color-husk);
+    transition: transform 160ms ease, background-color 160ms ease;
+  }
+  .adm-switch[aria-checked='true'] { background: var(--color-sand); }
+  .adm-switch[aria-checked='true']::after {
+    transform: translateX(1.25rem);
+    background: var(--color-roast);
+  }
+  .adm-switch:disabled { opacity: 0.45; }
+
+  .adm-btn:focus-visible,
+  .adm-btn-primary:focus-visible,
+  .adm-btn-ghost:focus-visible,
+  .adm-icon-btn:focus-visible,
+  .adm-seg > button:focus-visible,
+  .adm-switch:focus-visible,
+  .adm-input:focus-visible,
+  .adm-select:focus-visible {
+    outline: 2px solid var(--color-sand);
+    outline-offset: 2px;
+  }
+
+  /* Layar sentuh (tablet kasir, HP): target minimal 44px. */
+  @media (pointer: coarse) {
+    .adm-btn,
+    .adm-btn-primary,
+    .adm-btn-ghost,
+    .adm-input,
+    .adm-select { min-height: 2.75rem; }
+    .adm-icon-btn { height: 2.75rem; width: 2.75rem; }
+    .adm-seg > button { min-height: 2.5rem; }
+  }
 }
