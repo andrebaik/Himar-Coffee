@@ -8,6 +8,7 @@ import {
   ReceiptText,
   HandPlatter,
   QrCode,
+  Settings2,
   LogOut,
   Menu,
   X,
@@ -42,6 +43,7 @@ const NAV_GROUPS = [
     items: [
       { name: 'Dasbor penjualan', path: '/adminhimar/dashboard', icon: BarChart3 },
       { name: 'Riwayat chat', path: '/adminhimar/chat-logs', icon: MessageSquare },
+      { name: 'Pengaturan', path: '/adminhimar/pengaturan', icon: Settings2 },
     ],
   },
 ];
@@ -57,9 +59,10 @@ const readCollapsedPref = () => {
 export default function AdminLayout({
   children,
   title = 'Panel admin',
-  description,
+  // `description` sengaja tidak dirender lagi (spec: tanpa paragraf penjelasan di bawah judul).
   meta,
   actions,
+  mobileAction,
 }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -115,24 +118,19 @@ export default function AdminLayout({
   const renderNavContent = ({ isCompact }) => (
     <>
       <div
-        className={`flex items-center border-b border-line ${
-          isCompact ? 'justify-center px-3 py-5' : 'justify-between gap-3 px-5 py-5'
+        className={`flex h-14 shrink-0 items-center border-b border-line ${
+          isCompact ? 'justify-center px-2' : 'justify-between gap-3 px-4'
         }`}
       >
         <Link
           to="/adminhimar/kasir"
           onClick={() => setDrawerOpen(false)}
-          className="inline-flex min-h-11 items-center gap-3 text-sand"
+          className="inline-flex min-h-10 items-center gap-2.5 text-sand"
           aria-label="Himar Coffee, ke papan kasir"
           title={isCompact ? 'Himar Coffee' : undefined}
         >
-          <HimarEmblem title="" className="h-9 w-auto shrink-0" />
-          {!isCompact && (
-            <span className="flex flex-col">
-              <HimarWordmark title="" className="h-4 w-auto" />
-              <span className="mt-1 text-xs font-medium text-husk">Ruang kerja</span>
-            </span>
-          )}
+          <HimarEmblem title="" className="h-7 w-auto shrink-0" />
+          {!isCompact && <HimarWordmark title="" className="h-3.5 w-auto" />}
         </Link>
 
         {!isCompact && (
@@ -140,7 +138,7 @@ export default function AdminLayout({
             ref={closeBtnRef}
             type="button"
             onClick={() => setDrawerOpen(false)}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line-strong text-sand transition hover:border-sand hover:bg-sand/10 lg:hidden"
+            className="adm-icon-btn lg:hidden"
             aria-label="Tutup navigasi admin"
           >
             <X className="h-5 w-5" aria-hidden="true" />
@@ -148,117 +146,81 @@ export default function AdminLayout({
         )}
       </div>
 
-      <nav
-        className={`flex-1 overflow-y-auto ${isCompact ? 'px-2.5 py-5' : 'px-3.5 py-5'}`}
-        aria-label="Navigasi admin"
-      >
-        <div className={isCompact ? 'space-y-4' : 'space-y-6'}>
-          {NAV_GROUPS.map((group, groupIdx) => (
-            <div
-              key={group.label}
-              className={isCompact && groupIdx > 0 ? 'border-t border-line pt-4' : ''}
-            >
-              {!isCompact && (
-                <p className="px-3 text-xs font-medium text-husk">{group.label}</p>
-              )}
-              <ul className={isCompact ? 'grid gap-1.5' : 'mt-2 grid gap-1'}>
-                {group.items.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <li key={item.path}>
-                      <NavLink
-                        to={item.path}
-                        onClick={() => setDrawerOpen(false)}
-                        title={isCompact ? item.name : undefined}
-                        aria-label={isCompact ? item.name : undefined}
-                        className={({ isActive }) =>
-                          `relative flex min-h-11 items-center rounded-2xl transition-colors duration-200 ${
-                            isCompact ? 'justify-center px-0' : 'gap-3 px-3.5'
-                          } ${
-                            isActive
-                              ? 'bg-crema font-semibold text-sand'
-                              : 'text-husk hover:bg-crema/55 hover:text-foam'
-                          }`
-                        }
-                      >
-                        {({ isActive }) => (
-                          <>
-                            {isCompact && isActive && (
-                              <span
-                                aria-hidden="true"
-                                className="absolute left-1 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rotate-45 bg-facet"
-                              />
-                            )}
-                            <Icon className="h-[1.125rem] w-[1.125rem] shrink-0" aria-hidden="true" />
-                            {!isCompact && (
-                              <>
-                                <span className="flex-1 truncate text-sm">{item.name}</span>
-                                {isActive && (
-                                  <span
-                                    aria-hidden="true"
-                                    className="h-1.5 w-1.5 shrink-0 rotate-45 bg-facet"
-                                  />
-                                )}
-                              </>
-                            )}
-                          </>
-                        )}
-                      </NavLink>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
-        </div>
+      <nav className={`flex-1 overflow-y-auto py-3 ${isCompact ? 'px-2' : 'px-2.5'}`} aria-label="Navigasi admin">
+        {NAV_GROUPS.map((group, groupIdx) => (
+          <div key={group.label} className={groupIdx > 0 ? 'mt-3 border-t border-line pt-3' : ''}>
+            {!isCompact && <p className="px-2.5 pb-1 text-xs text-husk/80">{group.label}</p>}
+            <ul className="grid gap-px">
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <li key={item.path}>
+                    <NavLink
+                      to={item.path}
+                      onClick={() => setDrawerOpen(false)}
+                      title={isCompact ? item.name : undefined}
+                      aria-label={isCompact ? item.name : undefined}
+                      className={({ isActive }) =>
+                        `relative flex min-h-10 items-center rounded-md text-sm transition-colors duration-150 ${
+                          isCompact ? 'justify-center' : 'gap-2.5 px-2.5'
+                        } ${
+                          isActive
+                            ? 'bg-crema font-semibold text-foam before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-sand'
+                            : 'text-husk hover:bg-crema/60 hover:text-foam'
+                        }`
+                      }
+                    >
+                      <Icon className="h-[1.125rem] w-[1.125rem] shrink-0" aria-hidden="true" />
+                      {!isCompact && <span className="truncate">{item.name}</span>}
+                    </NavLink>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
       </nav>
 
-      <div className={`border-t border-line ${isCompact ? 'px-2.5 py-4' : 'px-4 py-4'}`}>
+      <div className={`shrink-0 border-t border-line py-2 ${isCompact ? 'px-2' : 'px-2.5'}`}>
         {!isCompact && (
-          <div className="mb-3 rounded-2xl bg-roast/75 px-3.5 py-2.5">
-            <p className="text-xs text-husk">Masuk sebagai</p>
-            <p className="mt-0.5 truncate text-sm font-medium text-foam">
-              {user?.email || 'Admin Himar'}
-            </p>
-          </div>
+          <p className="truncate px-2.5 pb-1 pt-1 text-xs text-husk" title={user?.email || undefined}>
+            {user?.email || 'Admin Himar'}
+          </p>
         )}
-
-        <div className="grid gap-1">
+        <div className="grid gap-px">
           <Link
             to="/"
             target="_blank"
             rel="noopener noreferrer"
             title={isCompact ? 'Lihat web publik' : undefined}
             aria-label={isCompact ? 'Lihat web publik' : undefined}
-            className={`flex min-h-11 items-center rounded-2xl text-sm text-husk transition-colors hover:bg-crema/55 hover:text-foam ${
-              isCompact ? 'justify-center px-0' : 'gap-3 px-3.5'
+            className={`flex min-h-10 items-center rounded-md text-sm text-husk transition-colors hover:bg-crema/60 hover:text-foam ${
+              isCompact ? 'justify-center' : 'gap-2.5 px-2.5'
             }`}
           >
             <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
             {!isCompact && <span>Web publik</span>}
           </Link>
-
           <button
             type="button"
             onClick={handleLogout}
             title={isCompact ? 'Keluar' : undefined}
             aria-label={isCompact ? 'Keluar' : undefined}
-            className={`flex min-h-11 items-center rounded-2xl text-left text-sm font-medium text-sand transition-colors hover:bg-crema/55 hover:text-foam ${
-              isCompact ? 'justify-center px-0' : 'gap-3 px-3.5'
+            className={`flex min-h-10 items-center rounded-md text-left text-sm text-husk transition-colors hover:bg-crema/60 hover:text-foam ${
+              isCompact ? 'justify-center' : 'gap-2.5 px-2.5'
             }`}
           >
             <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
             {!isCompact && <span>Keluar</span>}
           </button>
-
           <button
             type="button"
             onClick={toggleCollapsed}
             aria-expanded={!collapsed}
             aria-label={collapsed ? 'Perluas navigasi admin' : 'Ciutkan navigasi admin'}
             title={collapsed ? 'Perluas navigasi' : 'Ciutkan navigasi'}
-            className={`mt-1 hidden min-h-11 items-center rounded-2xl border border-line text-sm text-husk transition-colors hover:border-line-strong hover:text-sand lg:flex ${
-              isCompact ? 'justify-center px-0' : 'gap-3 px-3.5'
+            className={`hidden min-h-10 items-center rounded-md text-sm text-husk transition-colors hover:bg-crema/60 hover:text-foam lg:flex ${
+              isCompact ? 'justify-center' : 'gap-2.5 px-2.5'
             }`}
           >
             {collapsed ? (
@@ -266,7 +228,7 @@ export default function AdminLayout({
             ) : (
               <>
                 <PanelLeftClose className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Ciutkan menu</span>
+                <span>Ciutkan</span>
               </>
             )}
           </button>
@@ -279,87 +241,82 @@ export default function AdminLayout({
     <div className="min-h-screen bg-roast text-foam lg:flex">
       <a
         href="#admin-main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-sand focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-roast"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-sand focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-roast"
       >
         Langsung ke isi
       </a>
 
-      {/* Bilah atas HP dan tablet */}
-      <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-roast-deep/95 px-4 backdrop-blur-sm sm:px-6 lg:hidden">
-        <div className="flex min-w-0 items-center gap-3">
-          <Link
-            to="/adminhimar/kasir"
-            className="inline-flex min-h-11 shrink-0 items-center text-sand"
-            aria-label="Himar Coffee, ke papan kasir"
-          >
-            <HimarEmblem title="" className="h-8 w-auto" />
-          </Link>
-          <span aria-hidden="true" className="h-5 w-px shrink-0 bg-line-strong" />
-          <p className="truncate text-sm font-semibold text-foam">{title}</p>
-        </div>
-
+      {/* Bar atas HP dan tablet kecil: menu, judul, satu aksi. */}
+      <header
+        data-adm-bar
+        className="sticky top-0 z-30 flex h-14 items-center gap-1 border-b border-line bg-roast-deep/95 pl-1 pr-2 backdrop-blur-sm lg:hidden"
+      >
         <button
           ref={triggerRef}
           type="button"
           onClick={() => setDrawerOpen((open) => !open)}
           aria-expanded={drawerOpen}
           aria-controls="admin-mobile-drawer"
-          className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line-strong px-4 text-sm font-semibold text-sand transition hover:border-sand hover:bg-sand/[0.06]"
+          aria-label="Buka navigasi admin"
+          className="adm-icon-btn"
         >
-          <Menu className="h-4 w-4" aria-hidden="true" />
-          Menu
+          <Menu className="h-5 w-5" aria-hidden="true" />
         </button>
+        <p className="min-w-0 flex-1 truncate text-base font-semibold text-foam">{title}</p>
+        {mobileAction && <div className="flex shrink-0 items-center">{mobileAction}</div>}
       </header>
 
-      {/* Laci navigasi HP dan tablet */}
       {drawerOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden" role="presentation">
           <button
             type="button"
-            className="fixed inset-0 bg-roast-deep/75 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-roast-deep/75"
             onClick={() => setDrawerOpen(false)}
             aria-label="Tutup navigasi admin"
           />
           <aside
             id="admin-mobile-drawer"
             aria-label="Navigasi admin"
-            className="relative z-10 flex h-full w-[min(18.5rem,86vw)] flex-col border-r border-line bg-roast-deep text-foam shadow-[0_32px_80px_-16px_rgba(24,15,10,0.95)]"
+            className="relative z-10 flex h-full w-[min(16rem,82vw)] flex-col border-r border-line bg-roast-deep text-foam"
           >
             {renderNavContent({ isCompact: false })}
           </aside>
         </div>
       )}
 
-      {/* Sidebar desktop */}
       <aside
         aria-label="Navigasi samping admin"
         className={`hidden shrink-0 flex-col border-r border-line bg-roast-deep text-foam transition-[width] duration-200 lg:sticky lg:top-0 lg:flex lg:h-screen ${
-          collapsed ? 'lg:w-[4.75rem]' : 'lg:w-[16.5rem]'
+          collapsed ? 'lg:w-16' : 'lg:w-[13.75rem]'
         }`}
       >
         {renderNavContent({ isCompact: collapsed })}
       </aside>
 
       <main id="admin-main" tabIndex={-1} className="min-w-0 flex-1 outline-none">
-        <div className="mx-auto w-full max-w-[84rem] px-4 pb-12 pt-6 sm:px-6 lg:px-10 lg:py-9">
-          <header className="mb-7 flex flex-col gap-4 border-b border-line pb-6 sm:mb-8 lg:flex-row lg:items-end lg:justify-between">
-            <div className="min-w-0">
-              <h1 className="headline text-[clamp(1.75rem,3.2vw,2.5rem)] leading-tight">{title}</h1>
-              {description && (
-                <p className="mt-2 max-w-[68ch] text-sm leading-6 text-husk">{description}</p>
-              )}
+        <div className="mx-auto w-full max-w-[90rem] px-4 pb-10 pt-4 sm:px-6 lg:px-8 lg:pt-0">
+          <div
+            data-adm-head
+            className="flex min-h-14 flex-wrap items-center gap-x-4 gap-y-2 pb-4 lg:min-h-[4.25rem] lg:flex-nowrap lg:border-b lg:border-line lg:py-3"
+          >
+            <div className="hidden min-w-0 items-baseline gap-x-4 lg:flex">
+              <h1 className="shrink-0 text-2xl font-bold leading-tight text-foam">{title}</h1>
               {meta && (
-                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-husk">
-                  {meta}
-                </div>
+                <div className="flex min-w-0 items-center gap-x-3 truncate text-sm tabular-nums text-husk">{meta}</div>
               )}
             </div>
-            {actions && (
-              <div className="flex flex-wrap items-center gap-2.5 lg:shrink-0">{actions}</div>
+            {meta && (
+              <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm tabular-nums text-husk lg:hidden">
+                {meta}
+              </div>
             )}
-          </header>
+            {actions && (
+              <div className="ml-auto flex max-w-full flex-wrap items-center gap-2 lg:shrink-0">{actions}</div>
+            )}
+          </div>
+          <h1 className="sr-only lg:hidden">{title}</h1>
 
-          {children}
+          <div className="lg:pt-5">{children}</div>
         </div>
       </main>
     </div>

@@ -17,6 +17,7 @@ const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 const Login = lazy(() => import('./pages/admin/Login.jsx'));
 const AdminKasir = lazy(() => import('./pages/admin/AdminKasir.jsx'));
 const AdminOrders = lazy(() => import('./pages/admin/AdminOrders.jsx'));
+const AdminSettings = lazy(() => import('./pages/admin/AdminSettings.jsx'));
 const AdminTables = lazy(() => import('./pages/admin/AdminTables.jsx'));
 const TablePrint = lazy(() => import('./pages/admin/TablePrint.jsx'));
 const AdminMenus = lazy(() => import('./pages/admin/AdminMenus.jsx'));
@@ -114,6 +115,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <AdminKasir />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/adminhimar/pengaturan"
+            element={
+              <ProtectedRoute>
+                <AdminSettings />
               </ProtectedRoute>
             }
           />
