@@ -7,6 +7,8 @@ import {
   menuCreateSchema,
   eventCreateSchema,
   chatLogQuerySchema,
+  chatLogIdSchema,
+  chatLogDeleteQuerySchema,
   orderIdSchema,
   adminOrderQuerySchema,
   orderFulfillmentSchema,
@@ -42,6 +44,8 @@ router.post('/uploads', upload.single('file'), adminController.uploadFile);
 
 // Chat logs
 router.get('/chat-logs', validate(chatLogQuerySchema, 'query'), adminController.getChatLogsHandler);
+router.delete('/chat-logs', validate(chatLogDeleteQuerySchema, 'query'), adminController.deleteChatLogsHandler);
+router.delete('/chat-logs/:id', validate(chatLogIdSchema, 'params'), adminController.deleteChatLogHandler);
 
 // Orders management
 router.get('/orders/active', adminController.getActiveOrdersHandler);

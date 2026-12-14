@@ -74,6 +74,17 @@ export const chatLogQuerySchema = Joi.object({
   intent: Joi.string().trim().optional(),
 });
 
+export const chatLogIdSchema = Joi.object({
+  id: Joi.string().uuid().required().messages({
+    'string.guid': 'ID riwayat chat harus berformat UUID valid',
+    'any.required': 'ID riwayat chat wajib diisi',
+  }),
+});
+
+export const chatLogDeleteQuerySchema = Joi.object({
+  intent: Joi.string().trim().optional(),
+});
+
 export const orderIdSchema = Joi.object({
   id: Joi.string().uuid().required().messages({
     'string.guid': 'ID pesanan harus berformat UUID valid',

@@ -3,7 +3,7 @@ import { success } from '../utils/response.js';
 import { AppError } from '../utils/AppError.js';
 import { triggerReindex } from '../services/aiClient.js';
 import { uploadImage, deleteImage } from '../services/uploadService.js';
-import { getChatLogs } from '../services/logService.js';
+import { getChatLogs, deleteChatLogs } from '../services/logService.js';
 import {
   getAdminOrders,
   getActiveOrders,
@@ -202,6 +202,25 @@ export const uploadFile = async (req, res, next) => {
 export const getChatLogsHandler = async (req, res, next) => {
   try {
     const data = await getChatLogs(req.query);
+    return success(res, data);
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const deleteChatLogHandler = async (req, res, next) => {
+  try {
+    const data = await deleteChatLogs({ id: req.params.id });
+    if (data.deleted === 0) throw new AppError('NOT_FOUND', 404, 'Riwayat chat tidak ditemukan');
+    return success(res, data);
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const deleteChatLogsHandler = async (req, res, next) => {
+  try {
+    const data = await deleteChatLogs({ intent: req.query.intent });
     return success(res, data);
   } catch (err) {
     next(err);

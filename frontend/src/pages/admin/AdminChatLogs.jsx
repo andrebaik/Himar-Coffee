@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ChevronDown, ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, RefreshCw, Trash2 } from 'lucide-react';
 import client, { normalizeError } from '../../api/client.js';
 import AdminLayout from '../../features/admin/AdminLayout.jsx';
+import AdminDialog from '../../features/admin/AdminDialog.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import ErrorMessage from '../../components/ErrorMessage.jsx';
 import { formatTanggal } from '../../lib/format.js';
@@ -23,9 +24,7 @@ const INTENT_OPTIONS = [
   { value: 'di_luar_konteks', label: 'Di luar konteks' },
 ];
 
-const INTENT_MAP = Object.fromEntries(
-  INTENT_OPTIONS.filter((opt) => opt.value).map((opt) => [opt.value, opt.label])
-);
+const INTENT_MAP = Object.fromEntries(INTENT_OPTIONS.filter((opt) => opt.value).map((opt) => [opt.value, opt.label]));
 
 const WAKTU = new Intl.DateTimeFormat('id-ID', {
   day: 'numeric',
@@ -90,6 +89,9 @@ export default function AdminChatLogs() {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  // { mode: 'one', log } | { mode: 'all' } | null
+  const [deleting, setDeleting] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const limit = 20;
 
   const fetchLogs = useCallback(async () => {
@@ -117,6 +119,32 @@ export default function AdminChatLogs() {
   }, [fetchLogs]);
 
   const totalPages = Math.ceil(total / limit) || 1;
+  const intentLabel = intent ? formatIntentLabel(intent) : '';
+
+  const handleDelete = async () => {
+    if (!deleting) return;
+    setIsDeleting(true);
+    try {
+      if (deleting.mode === 'one') {
+        await client.delete(`/admin/chat-logs/${deleting.log.id}`);
+      } else {
+        await client.delete('/admin/chat-logs', {
+          params: intent ? { intent } : {},
+        });
+      }
+      toast.success('Riwayat chat dihapus');
+      const lastOnPage = deleting.mode === 'one' && logs.length === 1 && page > 1;
+      const resetPage = deleting.mode === 'all' && page !== 1;
+      setDeleting(null);
+      if (lastOnPage) setPage((p) => p - 1);
+      else if (resetPage) setPage(1);
+      else fetchLogs();
+    } catch (err) {
+      toast.error(normalizeError(err).message || 'Gagal menghapus riwayat chat');
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   const refreshButton = (
     <button
@@ -139,25 +167,33 @@ export default function AdminChatLogs() {
       actions={<div className="hidden lg:block">{refreshButton}</div>}
     >
       <div className="space-y-3">
-        <div className="w-full sm:w-64">
-          <label htmlFor="chat-intent" className="sr-only">
-            Filter intent
-          </label>
-          <select
-            id="chat-intent"
-            value={intent}
-            onChange={(e) => {
-              setIntent(e.target.value);
-              setPage(1);
-            }}
-            className="adm-select"
-          >
-            {INTENT_OPTIONS.map((opt) => (
-              <option key={opt.value || 'all'} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
+        <div className="flex items-center gap-3">
+          <div className="min-w-0 flex-1 sm:max-w-64">
+            <label htmlFor="chat-intent" className="sr-only">
+              Filter intent
+            </label>
+            <select
+              id="chat-intent"
+              value={intent}
+              onChange={(e) => {
+                setIntent(e.target.value);
+                setPage(1);
+              }}
+              className="adm-select"
+            >
+              {INTENT_OPTIONS.map((opt) => (
+                <option key={opt.value || 'all'} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          {!loading && !error && logs.length > 0 && (
+            <button type="button" onClick={() => setDeleting({ mode: 'all' })} className="adm-btn ml-auto shrink-0">
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
+              {intent ? 'Hapus yang tampil' : 'Hapus semua'}
+            </button>
+          )}
         </div>
 
         {error && !loading ? (
@@ -193,42 +229,58 @@ export default function AdminChatLogs() {
         ) : (
           <>
             <div className="adm-panel">
-            <table className="adm-table">
-              <thead>
-                <tr>
-                  <th scope="col" className="hidden w-32 md:table-cell">
-                    Waktu
-                  </th>
-                  <th scope="col" className="hidden w-44 sm:table-cell">
-                    Intent
-                  </th>
-                  <th scope="col">Percakapan</th>
-                </tr>
-              </thead>
-              <tbody>
-                {logs.map((log) => {
-                  return (
-                    <tr key={log.id} className="align-top">
-                      <td className="hidden whitespace-nowrap tabular-nums text-husk md:table-cell">
-                        {formatWaktu(log.created_at)}
-                      </td>
-                      <td className="hidden sm:table-cell">
-                        <span className={`adm-badge ${log.intent === 'keluhan' ? 'adm-badge-warn' : 'adm-badge-muted'}`}>
-                          {formatIntentLabel(log.intent)}
-                        </span>
-                      </td>
-                      <td className="w-full max-w-0">
-                        <p className="mb-1 text-xs text-husk sm:hidden">
-                          {formatIntentLabel(log.intent)} · {formatWaktu(log.created_at)}
-                        </p>
-                        <p className="text-[0.9375rem] font-semibold leading-snug text-foam">{log.user_message}</p>
-                        <BotAnswer id={`chat-answer-${log.id}`} text={log.bot_response} />
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+              <table className="adm-table">
+                <thead>
+                  <tr>
+                    <th scope="col" className="hidden w-32 md:table-cell">
+                      Waktu
+                    </th>
+                    <th scope="col" className="hidden w-44 sm:table-cell">
+                      Intent
+                    </th>
+                    <th scope="col">Percakapan</th>
+                    <th scope="col" className="w-12">
+                      <span className="sr-only">Aksi</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {logs.map((log) => {
+                    return (
+                      <tr key={log.id} className="align-top">
+                        <td className="hidden whitespace-nowrap tabular-nums text-husk md:table-cell">
+                          {formatWaktu(log.created_at)}
+                        </td>
+                        <td className="hidden sm:table-cell">
+                          <span
+                            className={`adm-badge ${log.intent === 'keluhan' ? 'adm-badge-warn' : 'adm-badge-muted'}`}
+                          >
+                            {formatIntentLabel(log.intent)}
+                          </span>
+                        </td>
+                        <td className="w-full max-w-0">
+                          <p className="mb-1 text-xs text-husk sm:hidden">
+                            {formatIntentLabel(log.intent)} · {formatWaktu(log.created_at)}
+                          </p>
+                          <p className="text-[0.9375rem] font-semibold leading-snug text-foam">{log.user_message}</p>
+                          <BotAnswer id={`chat-answer-${log.id}`} text={log.bot_response} />
+                        </td>
+                        <td className="!pl-0 text-right">
+                          <button
+                            type="button"
+                            onClick={() => setDeleting({ mode: 'one', log })}
+                            className="adm-icon-btn -my-1"
+                            aria-label={`Hapus percakapan: ${log.user_message}`}
+                            title="Hapus"
+                          >
+                            <Trash2 className="h-4 w-4" aria-hidden="true" />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
 
             {totalPages > 1 && (
@@ -261,6 +313,33 @@ export default function AdminChatLogs() {
           </>
         )}
       </div>
+
+      <AdminDialog
+        open={Boolean(deleting)}
+        onClose={() => !isDeleting && setDeleting(null)}
+        title={
+          deleting?.mode === 'one'
+            ? 'Hapus percakapan ini?'
+            : intent
+              ? `Hapus ${total} percakapan dengan intent ${intentLabel}?`
+              : `Hapus semua ${total} percakapan?`
+        }
+        confirmLabel={isDeleting ? 'Menghapus...' : 'Ya, hapus'}
+        busy={isDeleting}
+        onConfirm={handleDelete}
+      >
+        {deleting?.mode === 'one' ? (
+          <p>
+            Pertanyaan <strong className="text-foam">{deleting.log.user_message}</strong> beserta jawabannya akan
+            dihapus. Tindakan ini tidak dapat dibatalkan.
+          </p>
+        ) : (
+          <p>
+            {intent ? `Semua percakapan dengan intent ${intentLabel}` : 'Seluruh riwayat chat'} akan dihapus dari
+            database. Tindakan ini tidak dapat dibatalkan.
+          </p>
+        )}
+      </AdminDialog>
     </AdminLayout>
   );
 }
