@@ -31,7 +31,7 @@ export default function Sheet({
 
   const placement = isDesktop ? 'bottom-3 right-3 top-3' : 'inset-x-0 bottom-0 max-h-[92dvh]';
   const adminFrame = isDesktop
-    ? 'overflow-hidden rounded-xl border border-line-strong bg-roast-deep text-foam'
+    ? 'overflow-hidden rounded-xl border border-line-strong bg-roast-deep text-foam shadow-[0_24px_60px_-20px_rgba(43,29,20,0.45)]'
     : 'overflow-hidden rounded-t-xl border-t border-line-strong bg-roast-deep text-foam';
   const nightFrame = admin
     ? adminFrame
@@ -98,7 +98,7 @@ export default function Sheet({
     <Drawer.Root open={open} onOpenChange={onOpenChange} direction={direction} shouldScaleBackground={false}>
       <Drawer.Portal>
         <Drawer.Overlay
-          className={`fixed inset-0 z-50 ${isDesktop ? 'bg-roast-deep/45 backdrop-blur-[1px]' : 'bg-roast-deep/70 backdrop-blur-[2px]'}`}
+          className={`fixed inset-0 z-50 ${admin ? 'bg-[var(--adm-scrim)]' : isDesktop ? 'bg-roast-deep/45 backdrop-blur-[1px]' : 'bg-roast-deep/70 backdrop-blur-[2px]'}`}
         />
         <Drawer.Content
           className={`fixed z-50 flex flex-col outline-none ${placement} ${basket ? 'basket' : nightFrame}`}

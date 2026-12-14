@@ -73,7 +73,7 @@ export default function AdminDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-roast-deep/70 p-3 backdrop-blur-[2px] sm:items-center sm:p-6"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--adm-scrim,rgba(24,15,10,0.7))] p-3 sm:items-center sm:p-6"
       role="presentation"
     >
       <div
@@ -88,7 +88,7 @@ export default function AdminDialog({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={description ? descId : undefined}
-        className="relative z-10 w-full max-w-md rounded-xl border border-line-strong bg-roast-deep p-5 text-foam outline-none"
+        className="relative z-10 w-full max-w-md rounded-xl border border-line-strong bg-roast-deep p-5 text-foam shadow-[0_24px_60px_-20px_rgba(43,29,20,0.45)] outline-none"
       >
         <div className="flex items-start justify-between gap-4">
           <h2 id={titleId} className="pt-1.5 text-lg font-semibold leading-snug text-foam">

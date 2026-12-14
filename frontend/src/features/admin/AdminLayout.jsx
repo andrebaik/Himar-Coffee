@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { NavLink, useNavigate, Link } from 'react-router-dom';
+import useAdminTheme from './useAdminTheme.js';
 import {
   Coffee,
   CalendarDays,
@@ -64,6 +65,7 @@ export default function AdminLayout({
   actions,
   mobileAction,
 }) {
+  useAdminTheme();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -249,7 +251,7 @@ export default function AdminLayout({
       {/* Bar atas HP dan tablet kecil: menu, judul, satu aksi. */}
       <header
         data-adm-bar
-        className="sticky top-0 z-30 flex h-14 items-center gap-1 border-b border-line bg-roast-deep/95 pl-1 pr-2 backdrop-blur-sm lg:hidden"
+        className="admin-dark sticky top-0 z-30 flex h-14 items-center gap-1 border-b border-line bg-roast-deep/95 text-foam pl-1 pr-2 backdrop-blur-sm lg:hidden"
       >
         <button
           ref={triggerRef}
@@ -270,14 +272,14 @@ export default function AdminLayout({
         <div className="fixed inset-0 z-50 flex lg:hidden" role="presentation">
           <button
             type="button"
-            className="fixed inset-0 bg-roast-deep/75"
+            className="fixed inset-0 bg-[var(--adm-scrim)]"
             onClick={() => setDrawerOpen(false)}
             aria-label="Tutup navigasi admin"
           />
           <aside
             id="admin-mobile-drawer"
             aria-label="Navigasi admin"
-            className="relative z-10 flex h-full w-[min(16rem,82vw)] flex-col border-r border-line bg-roast-deep text-foam"
+            className="admin-dark relative z-10 flex h-full w-[min(16rem,82vw)] flex-col border-r border-line bg-roast-deep text-foam"
           >
             {renderNavContent({ isCompact: false })}
           </aside>
@@ -286,7 +288,7 @@ export default function AdminLayout({
 
       <aside
         aria-label="Navigasi samping admin"
-        className={`hidden shrink-0 flex-col border-r border-line bg-roast-deep text-foam transition-[width] duration-200 lg:sticky lg:top-0 lg:flex lg:h-screen ${
+        className={`admin-dark hidden shrink-0 flex-col border-r border-line bg-roast-deep text-foam transition-[width] duration-200 lg:sticky lg:top-0 lg:flex lg:h-screen ${
           collapsed ? 'lg:w-16' : 'lg:w-[13.75rem]'
         }`}
       >

@@ -4,8 +4,10 @@ import { Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../../features/admin/AuthProvider.jsx';
 import HimarEmblem from '../../components/fx/HimarEmblem.jsx';
 import HimarWordmark from '../../components/fx/HimarWordmark.jsx';
+import useAdminTheme from '../../features/admin/useAdminTheme.js';
 
 export default function Login() {
+  useAdminTheme();
   const { user, login } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
