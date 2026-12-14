@@ -1,12 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, Navigate, Link } from 'react-router-dom';
-import { AlertCircle, Eye, EyeOff, Lock, Mail } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../../features/admin/AuthProvider.jsx';
 import HimarEmblem from '../../components/fx/HimarEmblem.jsx';
 import HimarWordmark from '../../components/fx/HimarWordmark.jsx';
-
-const inputClass =
-  'min-h-12 w-full rounded-2xl border border-line-strong bg-roast pl-11 pr-4 text-base text-foam placeholder:text-husk/80 transition-colors focus:border-sand sm:text-sm';
 
 export default function Login() {
   const { user, login } = useAuth();
@@ -40,145 +37,76 @@ export default function Login() {
   };
 
   return (
-    <div className="grid min-h-screen bg-roast text-foam lg:grid-cols-[0.95fr_1.05fr]">
-      <div className="hidden border-r border-line bg-roast-deep p-12 lg:flex lg:flex-col lg:justify-between xl:p-16">
+    <main className="flex min-h-dvh flex-col items-center justify-center bg-roast px-5 py-10 text-foam">
+      <div className="w-full max-w-[22rem]">
         <Link
           to="/"
-          className="inline-flex min-h-11 w-fit items-center gap-3 text-sand"
+          className="mb-8 flex w-fit items-center gap-2.5 text-sand"
           aria-label="Himar Coffee, ke web publik"
         >
-          <HimarEmblem title="" className="h-11 w-auto" />
-          <HimarWordmark title="" className="h-5 w-auto" />
+          <HimarEmblem title="" className="h-9 w-auto" />
+          <HimarWordmark title="" className="h-4 w-auto" />
         </Link>
 
-        <div className="max-w-md">
-          <p className="display text-[clamp(2.5rem,3.8vw,3.5rem)] leading-[0.95]">
-            Atur kedai dari satu layar.
-          </p>
-          <p className="prose-night mt-6 text-base">
-            Pantau antrean kasir, pesanan online, QR meja, katalog menu, dan jadwal event Himar
-            Coffee Garut.
-          </p>
-        </div>
+        <h1 className="text-2xl font-bold text-foam">Masuk admin</h1>
 
-        <p className="text-xs leading-5 text-husk">
-          Masuk dengan akun admin Himar yang terdaftar di Supabase Auth.
-        </p>
-      </div>
+        {errorMessage && (
+          <p role="alert" className="mt-4 border-l-2 border-bara py-0.5 pl-3 text-sm text-bara">
+            {errorMessage}
+          </p>
+        )}
 
-      <main className="flex flex-col justify-center px-5 py-8 sm:px-10 lg:px-14">
-        <div className="mx-auto w-full max-w-md">
-          <div className="mb-8 flex items-center justify-between gap-4 lg:hidden">
-            <Link
-              to="/"
-              className="inline-flex min-h-11 items-center gap-2.5 text-sand"
-              aria-label="Himar Coffee, ke web publik"
-            >
-              <HimarEmblem title="" className="h-9 w-auto" />
-              <HimarWordmark title="" className="h-4 w-auto" />
-            </Link>
-            <Link to="/" className="link-night text-sm">
-              Web publik
-            </Link>
+        <form onSubmit={handleSubmit} className="mt-5 grid gap-4" noValidate>
+          <div>
+            <label htmlFor="admin-email" className="adm-label mb-1.5">
+              Email
+            </label>
+            <input
+              id="admin-email"
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="nama@email.com"
+              autoComplete="email"
+              aria-invalid={Boolean(errorMessage && (!email.trim() || !/\S+@\S+\.\S+/.test(email.trim())))}
+              className="adm-input"
+            />
           </div>
 
-          <Link to="/" className="link-night mb-6 hidden text-sm lg:inline-flex">
-            Kembali ke web publik
-          </Link>
-
-          <section
-            aria-labelledby="admin-login-title"
-            className="rounded-[var(--radius-sheet)] border border-line bg-crema p-6 sm:p-8"
-          >
-            <h1 id="admin-login-title" className="headline text-3xl">
-              Masuk ruang kerja
-            </h1>
-            <p className="mt-2 text-sm leading-6 text-husk">
-              Gunakan email dan kata sandi admin untuk membuka panel Himar.
-            </p>
-
-            {errorMessage && (
-              <div
-                role="alert"
-                className="mt-6 flex items-start gap-3 rounded-2xl border border-sand/45 bg-roast px-4 py-3 text-sm leading-6 text-sand"
-              >
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{errorMessage}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="mt-6 grid gap-5" noValidate>
-              <div>
-                <label htmlFor="admin-email" className="block text-sm font-semibold text-foam">
-                  Email
-                </label>
-                <div className="relative mt-2">
-                  <Mail
-                    className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-husk"
-                    aria-hidden="true"
-                  />
-                  <input
-                    id="admin-email"
-                    type="email"
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                    placeholder="nama@email.com"
-                    autoComplete="email"
-                    aria-invalid={Boolean(errorMessage && (!email.trim() || !/\S+@\S+\.\S+/.test(email.trim())))}
-                    className={inputClass}
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="admin-password" className="block text-sm font-semibold text-foam">
-                  Kata sandi
-                </label>
-                <div className="relative mt-2">
-                  <Lock
-                    className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-husk"
-                    aria-hidden="true"
-                  />
-                  <input
-                    id="admin-password"
-                    type={showPassword ? 'text' : 'password'}
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    placeholder="Masukkan kata sandi"
-                    autoComplete="current-password"
-                    aria-invalid={Boolean(errorMessage && !password)}
-                    className={`${inputClass} pr-14`}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((visible) => !visible)}
-                    className="absolute right-0.5 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-husk transition hover:text-sand"
-                    aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                  >
-                    {showPassword ? (
-                      <EyeOff className="h-4 w-4" aria-hidden="true" />
-                    ) : (
-                      <Eye className="h-4 w-4" aria-hidden="true" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
+          <div>
+            <label htmlFor="admin-password" className="adm-label mb-1.5">
+              Kata sandi
+            </label>
+            <div className="relative">
+              <input
+                id="admin-password"
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                autoComplete="current-password"
+                aria-invalid={Boolean(errorMessage && !password)}
+                className="adm-input pr-11"
+              />
               <button
-                type="submit"
-                disabled={isSubmitting}
-                className="btn-sand mt-2 min-h-12 w-full text-base disabled:opacity-50"
+                type="button"
+                onClick={() => setShowPassword((visible) => !visible)}
+                className="absolute right-0 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center text-husk hover:text-foam"
+                aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
               >
-                {isSubmitting ? 'Memeriksa akses...' : 'Masuk'}
+                {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
               </button>
-            </form>
-          </section>
+            </div>
+          </div>
 
-          <p className="mt-5 text-center text-xs leading-5 text-husk lg:hidden">
-            Akses khusus akun admin Himar yang terdaftar di Supabase Auth.
-          </p>
-        </div>
-      </main>
-    </div>
+          <button type="submit" disabled={isSubmitting} className="adm-btn-primary mt-1 w-full">
+            {isSubmitting ? 'Memeriksa akses...' : 'Masuk'}
+          </button>
+        </form>
+
+        <Link to="/" className="mt-6 inline-flex min-h-10 items-center text-sm text-husk underline-offset-4 hover:text-foam hover:underline">
+          Kembali ke web publik
+        </Link>
+      </div>
+    </main>
   );
 }

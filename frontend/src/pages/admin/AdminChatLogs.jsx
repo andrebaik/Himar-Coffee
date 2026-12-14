@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react';
 import client, { normalizeError } from '../../api/client.js';
 import AdminLayout from '../../features/admin/AdminLayout.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
@@ -8,11 +8,17 @@ import { formatTanggal } from '../../lib/format.js';
 import toast from 'react-hot-toast';
 
 const INTENT_OPTIONS = [
-  { value: '', label: 'Semua' },
+  { value: '', label: 'Semua intent' },
+  { value: 'sapaan', label: 'Sapaan' },
+  { value: 'pamitan', label: 'Pamitan' },
   { value: 'tanya_menu', label: 'Tanya menu' },
+  { value: 'tanya_menu_favorit', label: 'Tanya menu favorit' },
+  { value: 'tanya_harga', label: 'Tanya harga' },
+  { value: 'tanya_jam_buka', label: 'Tanya jam buka' },
+  { value: 'tanya_lokasi', label: 'Tanya lokasi' },
+  { value: 'tanya_pemesanan', label: 'Tanya pemesanan' },
   { value: 'tanya_event', label: 'Tanya event' },
   { value: 'tanya_promo', label: 'Tanya promo' },
-  { value: 'pemesanan', label: 'Pemesanan' },
   { value: 'keluhan', label: 'Keluhan' },
   { value: 'di_luar_konteks', label: 'Di luar konteks' },
 ];
@@ -20,6 +26,18 @@ const INTENT_OPTIONS = [
 const INTENT_MAP = Object.fromEntries(
   INTENT_OPTIONS.filter((opt) => opt.value).map((opt) => [opt.value, opt.label])
 );
+
+const WAKTU = new Intl.DateTimeFormat('id-ID', {
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'Asia/Jakarta',
+});
+const formatWaktu = (iso) => {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '-' : WAKTU.format(d);
+};
 
 const formatIntentLabel = (raw) => {
   if (!raw) return 'Belum diklasifikasikan';
@@ -35,6 +53,7 @@ export default function AdminChatLogs() {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [openId, setOpenId] = useState(null);
   const limit = 20;
 
   const fetchLogs = useCallback(async () => {
@@ -63,129 +82,145 @@ export default function AdminChatLogs() {
 
   const totalPages = Math.ceil(total / limit) || 1;
 
+  const refreshButton = (
+    <button
+      type="button"
+      onClick={fetchLogs}
+      disabled={loading}
+      className="adm-icon-btn"
+      aria-label="Segarkan riwayat chat"
+      title="Segarkan"
+    >
+      <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+    </button>
+  );
+
   return (
     <AdminLayout
       title="Riwayat chat"
-      description="Baca pertanyaan pelanggan ke Tanya barista untuk melihat menu atau info yang perlu diperjelas."
-      meta={!loading && !error && <span className="tabular-nums">{total} interaksi tercatat</span>}
-      actions={
-        <button
-          type="button"
-          onClick={fetchLogs}
-          disabled={loading}
-          className="btn-ghost min-h-11 px-4 text-sm disabled:opacity-45"
-        >
-          <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
-          Segarkan
-        </button>
-      }
+      meta={!loading && !error && <span className="tabular-nums">{total} percakapan</span>}
+      mobileAction={refreshButton}
+      actions={<div className="hidden lg:block">{refreshButton}</div>}
     >
-      <div className="space-y-6">
-        <div
-          role="group"
-          aria-label="Filter intent percakapan"
-          className="no-scrollbar flex flex-wrap gap-2"
-        >
-          {INTENT_OPTIONS.map((opt) => {
-            const active = intent === opt.value;
-            return (
-              <button
-                key={opt.value || 'all'}
-                type="button"
-                aria-pressed={active}
-                onClick={() => {
-                  setIntent(opt.value);
-                  setPage(1);
-                }}
-                className={`min-h-11 rounded-full border px-4 text-sm font-medium transition-colors ${
-                  active
-                    ? 'border-sand bg-sand font-semibold text-roast'
-                    : 'border-line-strong bg-crema text-foam hover:border-sand/60 hover:text-sand'
-                }`}
-              >
+      <div className="space-y-3">
+        <div className="w-full sm:w-64">
+          <label htmlFor="chat-intent" className="sr-only">
+            Filter intent
+          </label>
+          <select
+            id="chat-intent"
+            value={intent}
+            onChange={(e) => {
+              setIntent(e.target.value);
+              setPage(1);
+              setOpenId(null);
+            }}
+            className="adm-select"
+          >
+            {INTENT_OPTIONS.map((opt) => (
+              <option key={opt.value || 'all'} value={opt.value}>
                 {opt.label}
-              </button>
-            );
-          })}
+              </option>
+            ))}
+          </select>
         </div>
 
         {error && !loading ? (
           <ErrorMessage tone="night" message={error} onRetry={fetchLogs} />
         ) : loading ? (
-          <div className="space-y-4" aria-busy="true">
+          <div className="space-y-px" aria-busy="true">
             <span className="sr-only">Memuat riwayat percakapan...</span>
-            {[1, 2, 3].map((idx) => (
-              <div key={idx} className="skeleton-night h-40 rounded-[var(--radius-card)]" />
+            {[1, 2, 3, 4].map((idx) => (
+              <div key={idx} className="skeleton-night h-14 rounded-sm" />
             ))}
           </div>
         ) : logs.length === 0 ? (
-          <EmptyState
-            title="Belum ada riwayat chat"
-            description={
-              intent
-                ? `Belum ada percakapan untuk kategori ${formatIntentLabel(intent).toLowerCase()}.`
-                : 'Percakapan pelanggan lewat Tanya barista akan tercatat di sini.'
-            }
-            action={
-              intent && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIntent('');
-                    setPage(1);
-                  }}
-                  className="btn-ghost min-h-11 px-5 text-sm"
-                >
-                  Tampilkan semua intent
-                </button>
-              )
-            }
-          />
-        ) : (
-          <div className="space-y-4">
-            {logs.map((log) => (
-              <article
-                key={log.id}
-                className="rounded-[var(--radius-card)] border border-line bg-crema p-5"
+          <div className="border-y border-line py-14 text-center">
+            <p className="font-semibold text-foam">Belum ada percakapan</p>
+            <p className="mt-1 text-sm text-husk">
+              {intent
+                ? `Belum ada percakapan dengan intent ${formatIntentLabel(intent).toLowerCase()}.`
+                : 'Pertanyaan pelanggan lewat Tanya barista tercatat di sini.'}
+            </p>
+            {intent && (
+              <button
+                type="button"
+                onClick={() => {
+                  setIntent('');
+                  setPage(1);
+                }}
+                className="adm-btn mt-4"
               >
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3.5">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-facet/35 bg-facet/15 px-3 py-1 text-xs font-semibold text-facet">
-                    {formatIntentLabel(log.intent)}
-                  </span>
-                  <span className="text-xs tabular-nums text-husk">
-                    {formatTanggal(log.created_at)}
-                  </span>
-                </div>
-
-                <div className="mt-4 grid gap-4 lg:grid-cols-[0.85fr_1.15fr] lg:gap-6">
-                  <div>
-                    <p className="text-xs font-medium text-husk">Pesan pelanggan</p>
-                    <p className="mt-2 text-sm font-medium leading-6 text-foam">
-                      {log.user_message}
-                    </p>
-                  </div>
-
-                  <div className="rounded-2xl border border-line bg-roast p-4">
-                    <p className="text-xs font-medium text-husk">Jawaban asisten</p>
-                    <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-foam/85">
-                      {log.bot_response}
-                    </p>
-                  </div>
-                </div>
-              </article>
-            ))}
+                Tampilkan semua intent
+              </button>
+            )}
+          </div>
+        ) : (
+          <>
+            <table className="adm-table">
+              <thead>
+                <tr>
+                  <th scope="col" className="hidden w-32 md:table-cell">
+                    Waktu
+                  </th>
+                  <th scope="col" className="hidden w-44 sm:table-cell">
+                    Intent
+                  </th>
+                  <th scope="col">Percakapan</th>
+                </tr>
+              </thead>
+              <tbody>
+                {logs.map((log) => {
+                  const open = openId === log.id;
+                  const answerId = `chat-answer-${log.id}`;
+                  return (
+                    <tr key={log.id} className="align-top">
+                      <td className="hidden whitespace-nowrap tabular-nums text-husk md:table-cell">
+                        {formatWaktu(log.created_at)}
+                      </td>
+                      <td className="hidden sm:table-cell">
+                        <span className={`adm-badge ${log.intent === 'keluhan' ? 'adm-badge-warn' : 'adm-badge-muted'}`}>
+                          {formatIntentLabel(log.intent)}
+                        </span>
+                      </td>
+                      <td className="w-full max-w-0">
+                        <p className="mb-1 text-xs text-husk sm:hidden">
+                          {formatIntentLabel(log.intent)} · {formatWaktu(log.created_at)}
+                        </p>
+                        <p className="text-[0.9375rem] font-semibold leading-snug text-foam">{log.user_message}</p>
+                        <p id={answerId} className={`mt-1 whitespace-pre-wrap leading-6 text-husk ${open ? '' : 'line-clamp-2'}`}>
+                          {log.bot_response}
+                        </p>
+                        {String(log.bot_response || '').length > 140 && (
+                          <button
+                            type="button"
+                            aria-expanded={open}
+                            aria-controls={answerId}
+                            onClick={() => setOpenId(open ? null : log.id)}
+                            className="mt-1 inline-flex min-h-8 items-center gap-1 text-xs font-semibold text-facet"
+                          >
+                            {open ? 'Ringkas' : 'Jawaban lengkap'}
+                            <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
 
             {totalPages > 1 && (
-              <div className="flex items-center justify-between rounded-[var(--radius-card)] border border-line bg-crema px-5 py-3">
-                <span className="text-xs tabular-nums text-husk">
+              <div className="flex items-center justify-between pt-1">
+                <span className="text-sm tabular-nums text-husk">
                   Halaman {page} dari {totalPages}
                 </span>
-                <div className="flex gap-2">
+                <div className="flex gap-1">
                   <button
                     type="button"
                     onClick={() => setPage((value) => Math.max(1, value - 1))}
                     disabled={page <= 1}
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line-strong bg-roast text-foam transition hover:border-sand hover:text-sand disabled:opacity-40"
+                    className="adm-icon-btn"
                     aria-label="Halaman sebelumnya"
                   >
                     <ChevronLeft className="h-4 w-4" aria-hidden="true" />
@@ -194,7 +229,7 @@ export default function AdminChatLogs() {
                     type="button"
                     onClick={() => setPage((value) => Math.min(totalPages, value + 1))}
                     disabled={page >= totalPages}
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line-strong bg-roast text-foam transition hover:border-sand hover:text-sand disabled:opacity-40"
+                    className="adm-icon-btn"
                     aria-label="Halaman berikutnya"
                   >
                     <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -202,7 +237,7 @@ export default function AdminChatLogs() {
                 </div>
               </div>
             )}
-          </div>
+          </>
         )}
       </div>
     </AdminLayout>
