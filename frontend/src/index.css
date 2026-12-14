@@ -1174,6 +1174,13 @@ html[data-nav-hidden] {
   --adm-late-line: #e0913f;
   --adm-card-shadow: 0 1px 2px rgba(43, 29, 20, 0.06);
   --adm-scrim: rgba(33, 22, 15, 0.32);
+  /* Variabel :root lama (dipakai .btn-ghost, cincin fokus global, ::selection, option). */
+  --roast: #f7f4ef;
+  --crema: #ffffff;
+  --sand: #2b1d14;
+  --foam: #2b1d14;
+  --husk: #6e5f54;
+  --facet: #2f5d66;
   color-scheme: light;
 }
 .admin-dark {
@@ -1188,6 +1195,12 @@ html[data-nav-hidden] {
   --color-line: rgba(239, 217, 189, 0.12);
   --color-line-strong: rgba(239, 217, 189, 0.24);
   --color-bara: #e8a05f;
+  --roast: #21160f;
+  --crema: #33231a;
+  --sand: #efd9bd;
+  --foam: #f8f0e6;
+  --husk: #b3a08e;
+  --facet: #bfd7dc;
   color-scheme: dark;
 }
 
@@ -1195,6 +1208,8 @@ html[data-nav-hidden] {
 [data-admin-theme='light'] .adm-btn-primary { background: #2b1d14; color: #f6e7d2; }
 [data-admin-theme='light'] .adm-btn-primary:hover { background: #3d2a1e; }
 [data-admin-theme='light'] .adm-icon-btn:hover { background: #f0ebe3; }
+[data-admin-theme='light'] .btn-ghost { border-color: rgba(43, 29, 20, 0.55); }
+[data-admin-theme='light'] .btn-ghost:hover { background: rgba(43, 29, 20, 0.04); }
 [data-admin-theme='light'] .admin-dark .adm-icon-btn:hover { background: #33231a; }
 [data-admin-theme='light'] .adm-input::placeholder { color: #8c7d72; }
 [data-admin-theme='light'] .adm-input:focus,

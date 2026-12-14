@@ -374,32 +374,29 @@ export default function AdminKasir() {
                         <h2 className="text-base font-semibold text-foam">{col.title}</h2>
                         <CountNumber value={list.length} className="text-sm text-husk" />
                       </div>
-                      {list.length === 0 ? (
-                        <p className="py-6 text-center text-sm text-husk">Kosong</p>
-                      ) : (
-                        <div className="space-y-3">
-                          <AnimatePresence initial={false}>
-                            {list.map((order) => (
-                              <motion.div
-                                key={order.id}
-                                layout={reduceMotion ? false : 'position'}
-                                initial={reduceMotion ? false : { opacity: 0, y: -8 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={reduceMotion ? undefined : { opacity: 0, transition: { duration: 0.12 } }}
-                                transition={{ duration: 0.2, ease: 'easeOut' }}
-                              >
-                                <KasirOrderCard
-                                  order={order}
-                                  isNew={highlighted.has(order.id)}
-                                  isBusy={busyIds.has(order.id)}
-                                  waitMinutes={waitMinutes(order)}
-                                  onAdvance={handleAdvance}
-                                />
-                              </motion.div>
-                            ))}
-                          </AnimatePresence>
-                        </div>
-                      )}
+                      <div className="space-y-3">
+                        <AnimatePresence initial={false}>
+                          {list.map((order) => (
+                            <motion.div
+                              key={order.id}
+                              layout={reduceMotion ? false : 'position'}
+                              initial={reduceMotion ? false : { opacity: 0, y: -8 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              exit={reduceMotion ? undefined : { opacity: 0, transition: { duration: 0.12 } }}
+                              transition={{ duration: 0.2, ease: 'easeOut' }}
+                            >
+                              <KasirOrderCard
+                                order={order}
+                                isNew={highlighted.has(order.id)}
+                                isBusy={busyIds.has(order.id)}
+                                waitMinutes={waitMinutes(order)}
+                                onAdvance={handleAdvance}
+                              />
+                            </motion.div>
+                          ))}
+                        </AnimatePresence>
+                        {list.length === 0 && <p className="py-6 text-center text-sm text-husk">Kosong</p>}
+                      </div>
                     </section>
                   );
                 })}
