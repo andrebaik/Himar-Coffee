@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
-import { BarChart3, ExternalLink, RefreshCw } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ExternalLink, RefreshCw } from 'lucide-react';
 import AdminLayout from '../../features/admin/AdminLayout.jsx';
 import DeliverySettingsPanel from '../../features/admin/DeliverySettingsPanel.jsx';
+import EmptyState from '../../components/EmptyState.jsx';
 
 const buildEmbedUrl = (rawUrl) => {
   if (!rawUrl) return '';
@@ -21,39 +22,66 @@ export default function AdminDashboard() {
   const [reloadKey, setReloadKey] = useState(0);
   const embedUrl = buildEmbedUrl(dashboardUrl);
 
-  return (
-    <AdminLayout title="Dasbor penjualan">
-      <div className="space-y-8">
-        <div className="border-b border-line-strong pb-6">
-          <p className="max-w-2xl text-sm leading-7 text-husk">Buka ringkasan penjualan dan pola menu yang membantu kamu menyiapkan operasional kedai.</p>
-        </div>
+  useEffect(() => {
+    document.title = 'Dasbor penjualan | Himar';
+  }, []);
 
+  return (
+    <AdminLayout
+      title="Dasbor penjualan"
+      description="Pantau ringkasan penjualan dan tren menu untuk membantu perencanaan operasional kedai."
+    >
+      <div className="space-y-6">
         <DeliverySettingsPanel />
 
         {dashboardUrl ? (
-          <div className="overflow-hidden border border-line-strong bg-crema">
-            <div className="flex flex-col gap-4 border-b border-line-strong bg-crema-high px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-              <div><p className="text-xs font-bold text-facet">Data penjualan</p><p className="mt-1 text-sm text-husk">Dashboard Streamlit terhubung ({dashboardUrl})</p></div>
-              <div className="flex flex-wrap items-center gap-4">
+          <section
+            aria-label="Dasbor Streamlit"
+            className="overflow-hidden rounded-[var(--radius-sheet)] border border-line bg-crema"
+          >
+            <div className="flex flex-col gap-4 border-b border-line bg-crema-high/45 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <p className="inline-flex items-center gap-2 text-sm font-semibold text-foam">
+                  <span aria-hidden="true" className="h-1.5 w-1.5 rotate-45 bg-facet" />
+                  Data penjualan Streamlit
+                </p>
+                <p className="mt-1 truncate text-xs text-husk">{dashboardUrl}</p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5">
                 <button
                   type="button"
                   onClick={() => setReloadKey((k) => k + 1)}
-                  className="inline-flex min-h-11 items-center gap-2 text-xs font-bold text-foam transition hover:text-sand"
+                  className="btn-ghost min-h-11 px-4 text-xs"
                 >
                   <RefreshCw className="h-4 w-4" aria-hidden="true" />
                   Muat ulang
                 </button>
-                <a href={dashboardUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-xs font-bold text-sand transition hover:text-sand"><ExternalLink className="h-4 w-4" aria-hidden="true" /> Buka di tab baru</a>
+                <a
+                  href={dashboardUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-sand min-h-11 px-4 text-xs"
+                >
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                  Buka di tab baru
+                </a>
               </div>
             </div>
-            <iframe key={reloadKey} src={embedUrl} title="Dasbor penjualan Himar Coffee" loading="lazy" className="h-[min(78vh,56rem)] w-full border-0" />
-          </div>
+            <iframe
+              key={reloadKey}
+              src={embedUrl}
+              title="Dasbor penjualan Himar Coffee"
+              width="100%"
+              height="800"
+              loading="lazy"
+              className="block h-[min(78vh,54rem)] w-full border-0 bg-roast"
+            />
+          </section>
         ) : (
-          <div className="mx-auto max-w-xl border-y border-line-strong py-16 text-center">
-            <BarChart3 className="mx-auto h-8 w-8 text-sand" aria-hidden="true" />
-            <h2 className="mt-5 text-3xl leading-none">Dasbor belum dikonfigurasi</h2>
-            <p className="mt-4 text-sm leading-7 text-husk">Isi <code className="bg-crema-high px-1.5 py-0.5 text-xs text-sand">VITE_DASHBOARD_URL</code> lalu build ulang frontend untuk menampilkan dashboard Streamlit di sini.</p>
-          </div>
+          <EmptyState
+            title="Dasbor belum dikonfigurasi"
+            description="Isi VITE_DASHBOARD_URL lalu build ulang frontend untuk menampilkan dasbor Streamlit di halaman ini."
+          />
         )}
       </div>
     </AdminLayout>
