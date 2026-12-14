@@ -131,7 +131,7 @@ export default function AdminOrders() {
   const selectedOrder = orders.find((o) => o.id === selectedId) || null;
 
   const filterSelect = (id, label, value, onChange, options) => (
-    <div className="w-44 shrink-0 md:w-auto md:min-w-0 md:max-w-[12rem] md:flex-1 md:shrink">
+    <div className="shrink-0">
       <label htmlFor={id} className="sr-only">
         {label}
       </label>
@@ -188,7 +188,7 @@ export default function AdminOrders() {
     >
       <div className="space-y-3">
         <div data-order-filters role="search" aria-label="Filter pesanan" className="flex flex-wrap items-center gap-2">
-          <div className="relative w-full md:w-auto md:min-w-[15rem] md:flex-1">
+          <div className="relative w-full md:w-auto md:min-w-[11rem] md:flex-1">
             <label htmlFor="admin-order-search" className="sr-only">
               Cari kode atau pemesan
             </label>
@@ -198,7 +198,7 @@ export default function AdminOrders() {
               type="search"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Cari kode atau nama"
+              placeholder="Cari pesanan"
               className="adm-input pl-9 pr-9 [&::-webkit-search-cancel-button]:hidden"
             />
             {searchInput && (

@@ -219,7 +219,7 @@ export default function AdminEvents() {
                       <span className={past ? 'text-husk' : 'text-foam'}>{formatWaktu(event.event_date)}</span>
                       {past && <span className="block text-xs text-husk">Sudah lewat</span>}
                     </td>
-                    <td className="hidden text-husk lg:table-cell">{event.location || '-'}</td>
+                    <td className="hidden max-w-[12rem] truncate whitespace-nowrap text-husk lg:table-cell" title={event.location || undefined}>{event.location || '-'}</td>
                     <td className="hidden sm:table-cell">
                       <span className={`adm-badge ${event.is_published ? 'adm-badge-ready' : 'adm-badge-muted'}`}>
                         {event.is_published ? 'Terbit' : 'Draft'}
