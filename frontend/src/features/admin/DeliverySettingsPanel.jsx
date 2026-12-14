@@ -195,7 +195,7 @@ export default function DeliverySettingsPanel() {
         </div>
       </SettingRow>
 
-      <div className="flex justify-end pt-4">
+      <div className="flex justify-end py-4">
         <button type="submit" disabled={savingRates} className="adm-btn-primary">
           {savingRates ? 'Menyimpan...' : 'Simpan minimum & ongkir'}
         </button>

@@ -193,6 +193,7 @@ export default function AdminTables() {
                   Belum ada meja. Isi jumlah meja di bawah lalu simpan.
                 </p>
               ) : (
+                <div className="adm-panel">
                 <table className="adm-table">
                   <thead>
                     <tr>
@@ -248,6 +249,7 @@ export default function AdminTables() {
                     })}
                   </tbody>
                 </table>
+                </div>
               )}
 
               <form onSubmit={handleSave} className="mt-5 flex flex-wrap items-end gap-3">
@@ -277,7 +279,7 @@ export default function AdminTables() {
             </div>
 
             {isDesktop && selected && (
-              <aside data-qr-preview aria-label="Pratinjau QR" className="self-start rounded-lg border border-line bg-crema p-5 lg:sticky lg:top-6">
+              <aside data-qr-preview aria-label="Pratinjau QR" className="adm-panel self-start p-5 lg:sticky lg:top-6">
                 <QrPreview table={selected} onCopy={handleCopy} />
               </aside>
             )}

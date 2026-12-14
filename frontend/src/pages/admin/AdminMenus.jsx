@@ -190,6 +190,7 @@ export default function AdminMenus() {
             )}
           </div>
         ) : (
+          <div className="adm-panel">
           <table className="adm-table">
             <thead>
               <tr>
@@ -264,6 +265,7 @@ export default function AdminMenus() {
               })}
             </tbody>
           </table>
+          </div>
         )}
       </div>
 

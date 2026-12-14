@@ -22,9 +22,10 @@ export default function KasirOrderCard({ order, isNew, isBusy, waitMinutes, onAd
     <article
       data-new={isNew ? 'true' : undefined}
       data-order-code={order.order_code}
-      className={`min-w-0 rounded-lg border bg-crema transition-shadow duration-700 motion-reduce:transition-none ${
-        veryLate ? 'border-line border-l-[3px] border-l-bara' : 'border-line'
-      } ${isNew ? 'shadow-[0_0_0_2px_var(--color-facet)]' : ''}`}
+      data-kasir-card
+      className={`min-w-0 rounded-[10px] border bg-crema transition-shadow duration-700 motion-reduce:transition-none ${
+        veryLate ? 'border-line border-l-[3px] border-l-[var(--adm-late-line,var(--color-bara))]' : 'border-line'
+      } ${isNew ? 'shadow-[0_0_0_2px_var(--color-facet)]' : 'shadow-[var(--adm-card-shadow,none)]'}`}
     >
       <header className="flex items-baseline justify-between gap-3 px-4 pt-3.5">
         <div className="flex min-w-0 items-baseline gap-2">

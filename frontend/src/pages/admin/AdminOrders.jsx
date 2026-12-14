@@ -268,14 +268,15 @@ export default function AdminOrders() {
         ) : (
           !error && (
             <>
-              <div className="hidden grid-cols-[8.5rem_minmax(0,1fr)_7rem_7.5rem_9rem] gap-4 border-b border-line-strong px-3 pb-2 text-xs font-semibold text-husk md:grid">
+              <div className="adm-panel">
+              <div data-panel-head className="hidden grid-cols-[8.5rem_minmax(0,1fr)_7rem_7.5rem_9rem] gap-4 border-b border-line-strong px-4 py-2.5 text-xs font-semibold text-husk md:grid">
                 <span>Kode</span>
                 <span>Pemesan</span>
                 <span className="text-right">Total</span>
                 <span>Status</span>
                 <span className="sr-only">Aksi</span>
               </div>
-              <ul className="border-t border-line md:border-t-0">
+              <ul className="[&>li:last-child]:border-b-0">
                 {orders.map((order) => (
                   <OrderRow
                     key={order.id}
@@ -286,6 +287,7 @@ export default function AdminOrders() {
                   />
                 ))}
               </ul>
+              </div>
 
               {totalPages > 1 && (
                 <div className="flex items-center justify-between pt-1">

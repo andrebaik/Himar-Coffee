@@ -48,7 +48,7 @@ export default function AdminDashboard() {
       }
     >
       {dashboardUrl ? (
-        <section aria-label="Dasbor Streamlit" className="overflow-hidden rounded-lg border border-line">
+        <section aria-label="Dasbor Streamlit" className="adm-panel">
           <iframe
             key={reloadKey}
             src={embedUrl}

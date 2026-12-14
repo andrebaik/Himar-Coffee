@@ -15,7 +15,7 @@ export default function OrderRow({ order, busy, onOpen, onAdvance }) {
   return (
     <li
       data-order-row={order.order_code}
-      className="relative flex items-center gap-3 border-b border-line px-1 py-2.5 transition-colors hover:bg-crema/50 md:grid md:grid-cols-[8.5rem_minmax(0,1fr)_7rem_7.5rem_9rem] md:gap-4 md:px-3"
+      className="relative flex items-center gap-3 border-b border-line px-3 py-2.5 transition-colors hover:bg-crema-high/40 md:grid md:grid-cols-[8.5rem_minmax(0,1fr)_7rem_7.5rem_9rem] md:gap-4 md:px-4"
     >
       <button
         type="button"

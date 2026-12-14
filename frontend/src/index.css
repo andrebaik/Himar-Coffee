@@ -1061,6 +1061,18 @@ html[data-nav-hidden] {
   }
   .adm-table tbody tr:hover td { background: rgba(239, 217, 189, 0.03); }
 
+  /* Panel: wadah daftar/tabel di area kerja. Satu-satunya "kartu" besar di admin. */
+  .adm-panel {
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: 10px;
+    background: var(--color-crema);
+    box-shadow: var(--adm-card-shadow, none);
+  }
+  .adm-panel > .adm-table tbody tr:last-child td { border-bottom: 0; }
+  .adm-panel > .adm-table :is(th, td):first-child { padding-left: 1rem; }
+  .adm-panel > .adm-table :is(th, td):last-child { padding-right: 1rem; }
+
   /* Bagian berjudul dipisah garis atas, bukan kartu. */
   .adm-section {
     border-top: 1px solid var(--color-line);
@@ -1186,6 +1198,8 @@ html[data-nav-hidden] {
 [data-admin-theme='light'] .adm-badge-done,
 [data-admin-theme='light'] .adm-badge-muted { color: #6e5f54; background: #eee9e2; }
 [data-admin-theme='light'] .adm-table tbody tr:hover td { background: #faf8f5; }
+[data-admin-theme='light'] .adm-table th { background: #faf8f5; padding-block: 0.625rem; }
+[data-admin-theme='light'] [data-panel-head] { background: #faf8f5; }
 [data-admin-theme='light'] .adm-seg { background: #efe9e1; border-color: transparent; }
 [data-admin-theme='light'] .adm-seg > button[aria-pressed='true'],
 [data-admin-theme='light'] .adm-seg > button[aria-selected='true'] { background: #ffffff; color: #2b1d14; box-shadow: 0 1px 2px rgba(43, 29, 20, 0.12); }

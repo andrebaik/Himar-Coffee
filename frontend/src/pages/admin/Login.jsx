@@ -40,7 +40,7 @@ export default function Login() {
 
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center bg-roast px-5 py-10 text-foam">
-      <div className="w-full max-w-[22rem]">
+      <div className="adm-panel w-full max-w-[22rem] p-6">
         <Link
           to="/"
           className="mb-8 flex w-fit items-center gap-2.5 text-sand"

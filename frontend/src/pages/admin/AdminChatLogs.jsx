@@ -192,6 +192,7 @@ export default function AdminChatLogs() {
           </div>
         ) : (
           <>
+            <div className="adm-panel">
             <table className="adm-table">
               <thead>
                 <tr>
@@ -228,6 +229,7 @@ export default function AdminChatLogs() {
                 })}
               </tbody>
             </table>
+            </div>
 
             {totalPages > 1 && (
               <div className="flex items-center justify-between pt-1">

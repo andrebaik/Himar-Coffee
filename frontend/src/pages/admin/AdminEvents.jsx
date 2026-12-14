@@ -175,6 +175,7 @@ export default function AdminEvents() {
             )}
           </div>
         ) : (
+          <div className="adm-panel">
           <table className="adm-table">
             <thead>
               <tr>
@@ -250,6 +251,7 @@ export default function AdminEvents() {
               })}
             </tbody>
           </table>
+          </div>
         )}
       </div>
 
