@@ -1,9 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, Copy, Printer, QrCode, RefreshCw, RotateCcw, Save, X } from 'lucide-react';
+import { AlertTriangle, Copy, Printer, QrCode, RotateCcw, Save } from 'lucide-react';
 import toast from 'react-hot-toast';
 import AdminLayout from '../../features/admin/AdminLayout.jsx';
+import AdminDialog from '../../features/admin/AdminDialog.jsx';
 import TableQr from '../../features/admin/tables/TableQr.jsx';
+import EmptyState from '../../components/EmptyState.jsx';
+import ErrorMessage from '../../components/ErrorMessage.jsx';
 import { getAdminTables, syncAdminTables, regenerateAdminTableCode } from '../../api/tables.js';
 import { getAdminDeliverySettings, updateAdminDeliverySettings } from '../../api/orders.js';
 import { normalizeError } from '../../api/client.js';
@@ -49,15 +52,6 @@ export default function AdminTables() {
       mountedRef.current = false;
     };
   }, [load]);
-
-  useEffect(() => {
-    if (!confirmTable) return undefined;
-    const onKey = (e) => {
-      if (e.key === 'Escape' && !regenerating) setConfirmTable(null);
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [confirmTable, regenerating]);
 
   const handleToggle = async () => {
     if (toggling) return;
@@ -126,47 +120,81 @@ export default function AdminTables() {
   const showLocalWarning = tables.length > 0 && isLocalUrl(buildTableUrl('x'));
 
   return (
-    <AdminLayout title="Meja & QR">
+    <AdminLayout
+      title="Meja & QR"
+      description="Atur jumlah meja aktif dan cetak kartu QR untuk pemesanan langsung dari meja."
+      meta={
+        !loading &&
+        !error && (
+          <>
+            <span className="tabular-nums">{tables.length} meja aktif</span>
+            <span
+              className={`inline-flex items-center gap-1.5 font-semibold ${
+                enabled ? 'text-facet' : 'text-sand'
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className={`h-1.5 w-1.5 rotate-45 ${enabled ? 'bg-facet' : 'bg-sand'}`}
+              />
+              {enabled ? 'Pesan dari meja terbuka' : 'Pesan dari meja ditutup'}
+            </span>
+          </>
+        )
+      }
+      actions={
+        !loading &&
+        !error &&
+        tables.length > 0 && (
+          <Link to="/adminhimar/meja/cetak" className="btn-sand min-h-11 px-5 text-sm">
+            <Printer className="h-4 w-4" aria-hidden="true" />
+            Cetak semua QR
+          </Link>
+        )
+      }
+    >
       <div className="space-y-6">
         {loading ? (
-          <div className="space-y-4" aria-busy="true">
-            <div className="h-24 animate-pulse border border-line-strong bg-crema-high/70" />
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="space-y-5" aria-busy="true">
+            <span className="sr-only">Memuat data meja dan QR...</span>
+            <div className="grid gap-4 lg:grid-cols-2">
+              <div className="skeleton-night h-32 rounded-[var(--radius-card)]" />
+              <div className="skeleton-night h-32 rounded-[var(--radius-card)]" />
+            </div>
+            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="h-72 animate-pulse border border-line-strong bg-crema-high/70" />
+                <div key={i} className="skeleton-night h-80 rounded-[var(--radius-card)]" />
               ))}
             </div>
           </div>
         ) : error ? (
-          <div role="alert" className="border border-sand bg-crema-high p-5 text-sm text-sand">
-            <p className="font-semibold">{error}</p>
-            <button
-              type="button"
-              onClick={load}
-              className="mt-3 inline-flex min-h-11 items-center gap-2 bg-sand px-4 text-xs font-bold text-roast"
-            >
-              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-              Coba lagi
-            </button>
-          </div>
+          <ErrorMessage tone="night" message={error} onRetry={load} />
         ) : (
           <>
             <div className="grid gap-4 lg:grid-cols-2">
-              <div className="flex items-start justify-between gap-4 border border-line-strong bg-crema p-5">
-                <div className="space-y-1.5">
+              <section
+                aria-label="Status pesan dari meja"
+                className="flex items-start justify-between gap-4 rounded-[var(--radius-card)] border border-line bg-crema p-5 sm:p-6"
+              >
+                <div className="min-w-0 space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <QrCode className="h-4 w-4 text-sand" aria-hidden="true" />
-                    <p className="text-sm font-bold text-foam">Pesan dari meja</p>
+                    <QrCode className="h-4 w-4 shrink-0 text-sand" aria-hidden="true" />
+                    <h2 className="text-base font-semibold text-foam">Pesan dari meja</h2>
                     <span
-                      className={`border px-2 py-0.5 text-[0.6rem] font-bold ${enabled ? 'border-facet/60 bg-crema-high text-facet' : 'border-sand/50 bg-crema-high text-sand'}`}
+                      className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                        enabled
+                          ? 'border-facet/35 bg-facet/15 text-facet'
+                          : 'border-sand/35 bg-sand/15 text-sand'
+                      }`}
                     >
                       {enabled ? 'Aktif' : 'Nonaktif'}
                     </span>
                   </div>
-                  <p className="text-xs leading-5 text-husk">
+                  <p className="text-sm leading-6 text-husk">
                     Matikan saat kedai tutup. QR tetap bisa dipindai, tetapi pelanggan tidak bisa memesan.
                   </p>
                 </div>
+
                 <button
                   type="button"
                   role="switch"
@@ -174,16 +202,27 @@ export default function AdminTables() {
                   aria-label="Pesan dari meja"
                   disabled={toggling}
                   onClick={handleToggle}
-                  className={`relative inline-flex h-7 w-13 shrink-0 items-center rounded-full border transition-colors duration-200 disabled:opacity-50 ${enabled ? 'border-sand bg-sand' : 'border-line-strong bg-crema-high'}`}
+                  className="inline-flex min-h-11 shrink-0 items-center px-1 disabled:opacity-45"
                 >
                   <span
-                    className={`inline-block h-5 w-5 rounded-full bg-roast transition-transform duration-200 ${enabled ? 'translate-x-7' : 'translate-x-1'}`}
-                  />
+                    className={`relative inline-flex h-7 w-13 items-center rounded-full border transition-colors duration-200 ${
+                      enabled ? 'border-sand bg-sand' : 'border-line-strong bg-crema-high'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-5 w-5 rounded-full bg-roast transition-transform duration-200 ${
+                        enabled ? 'translate-x-7' : 'translate-x-1'
+                      }`}
+                    />
+                  </span>
                 </button>
-              </div>
+              </section>
 
-              <form onSubmit={handleSave} className="border border-line-strong bg-crema p-5">
-                <label htmlFor="table-count" className="text-sm font-bold text-foam">
+              <form
+                onSubmit={handleSave}
+                className="rounded-[var(--radius-card)] border border-line bg-crema p-5 sm:p-6"
+              >
+                <label htmlFor="table-count" className="block text-base font-semibold text-foam">
                   Jumlah meja
                 </label>
                 <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -196,18 +235,18 @@ export default function AdminTables() {
                     step="1"
                     value={countInput}
                     onChange={(e) => setCountInput(e.target.value)}
-                    className="min-h-11 w-28 border border-line-strong bg-roast px-3 text-sm tabular-nums text-foam"
+                    className="min-h-12 w-28 rounded-2xl border border-line-strong bg-roast px-4 text-base tabular-nums text-foam transition-colors focus:border-sand sm:text-sm"
                   />
                   <button
                     type="submit"
                     disabled={saving}
-                    className="inline-flex min-h-11 items-center gap-2 bg-sand px-5 text-xs font-bold text-roast transition hover:opacity-90 disabled:opacity-50"
+                    className="btn-sand min-h-12 px-6 text-sm disabled:opacity-45"
                   >
                     <Save className="h-4 w-4" aria-hidden="true" />
                     {saving ? 'Menyimpan...' : 'Simpan'}
                   </button>
                 </div>
-                <p className="mt-2 text-xs leading-5 text-husk">
+                <p className="mt-2.5 text-xs leading-5 text-husk">
                   0 sampai {MAX_TABLES}. Mengurangi jumlah menonaktifkan meja terakhir; menambah lagi memakai kode lama.
                 </p>
               </form>
@@ -216,132 +255,98 @@ export default function AdminTables() {
             {showLocalWarning && (
               <div
                 role="status"
-                className="flex items-start gap-3 border border-sand/60 bg-crema-high p-4 text-xs leading-5 text-sand"
+                className="flex items-start gap-3 rounded-2xl border border-sand/45 bg-crema p-4 text-xs leading-5 text-sand"
               >
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>
                   QR ini mengarah ke localhost dan tidak bisa dibuka dari HP pelanggan. Cetak QR dari web yang sudah
-                  online, atau isi VITE_PUBLIC_SITE_URL.
+                  online, atau isi <code>VITE_PUBLIC_SITE_URL</code>.
                 </span>
               </div>
             )}
 
             {tables.length === 0 ? (
-              <div className="border border-line-strong bg-crema px-6 py-16 text-center">
-                <QrCode className="mx-auto h-10 w-10 text-sand/70" aria-hidden="true" />
-                <p className="mx-auto mt-4 max-w-md text-sm leading-6 text-husk">
-                  Belum ada meja. Isi Jumlah meja lalu klik Simpan untuk membuat QR tiap meja.
-                </p>
-              </div>
+              <EmptyState
+                title="Belum ada meja"
+                description="Isi jumlah meja di atas lalu klik Simpan untuk membuat QR tiap meja."
+              />
             ) : (
-              <>
-                <div className="flex justify-end">
-                  <Link
-                    to="/adminhimar/meja/cetak"
-                    className="inline-flex min-h-11 items-center gap-2 border border-sand bg-crema px-4 text-xs font-bold text-foam transition hover:bg-roast-deep hover:text-sand"
-                  >
-                    <Printer className="h-4 w-4" aria-hidden="true" />
-                    Cetak semua QR
-                  </Link>
-                </div>
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                  {tables.map((table) => {
-                    const url = buildTableUrl(table.code);
-                    return (
-                      <article key={table.id} className="min-w-0 border border-line-strong bg-crema p-5">
-                        <h2 className="font-semibold [font-stretch:110%] text-2xl leading-none text-foam">
-                          Meja {table.number}
-                        </h2>
-                        <div className="mx-auto mt-4 w-44 bg-white p-1">
-                          <TableQr value={url} label={`QR Meja ${table.number}`} className="aspect-square w-full" />
-                        </div>
-                        <p className="mt-3 break-all text-center text-[0.7rem] leading-4 text-husk">{url}</p>
-                        <div className="mt-4 grid grid-cols-2 gap-2">
-                          <Link
-                            to={`/adminhimar/meja/cetak?meja=${table.number}`}
-                            className="inline-flex min-h-11 items-center justify-center gap-2 border border-sand px-3 text-xs font-bold text-foam transition hover:bg-roast-deep hover:text-sand"
-                          >
-                            <Printer className="h-4 w-4" aria-hidden="true" />
-                            Cetak
-                          </Link>
-                          <button
-                            type="button"
-                            onClick={() => handleCopy(table)}
-                            className="inline-flex min-h-11 items-center justify-center gap-2 border border-line-strong px-3 text-xs font-bold text-foam transition hover:border-sand"
-                          >
-                            <Copy className="h-4 w-4" aria-hidden="true" />
-                            Salin link
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setConfirmTable(table)}
-                            className="col-span-2 inline-flex min-h-11 items-center justify-center gap-2 border border-line-strong px-3 text-xs font-bold text-husk transition hover:border-sand hover:text-foam"
-                          >
-                            <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                            Buat ulang kode
-                          </button>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              </>
+              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                {tables.map((table) => {
+                  const url = buildTableUrl(table.code);
+                  return (
+                    <article
+                      key={table.id}
+                      className="min-w-0 rounded-[var(--radius-card)] border border-line bg-crema p-5 sm:p-6"
+                    >
+                      <div className="flex items-baseline justify-between gap-3">
+                        <h2 className="headline text-2xl">Meja {table.number}</h2>
+                        <span className="text-xs tabular-nums text-husk">Kode {table.code}</span>
+                      </div>
+
+                      <div className="mx-auto mt-5 w-44 rounded-2xl bg-white p-3">
+                        <TableQr
+                          value={url}
+                          label={`QR Meja ${table.number}`}
+                          className="aspect-square w-full"
+                        />
+                      </div>
+
+                      <p className="mt-3.5 break-all text-center text-xs leading-5 text-husk">
+                        {url}
+                      </p>
+
+                      <div className="mt-5 grid grid-cols-2 gap-2.5">
+                        <Link
+                          to={`/adminhimar/meja/cetak?meja=${table.number}`}
+                          className="btn-sand min-h-11 px-3 text-xs"
+                        >
+                          <Printer className="h-4 w-4" aria-hidden="true" />
+                          Cetak
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => handleCopy(table)}
+                          className="btn-ghost min-h-11 px-3 text-xs"
+                        >
+                          <Copy className="h-4 w-4" aria-hidden="true" />
+                          Salin link
+                        </button>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => setConfirmTable(table)}
+                        className="mt-2.5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-line px-4 text-xs font-medium text-husk transition hover:border-line-strong hover:text-foam"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                        Buat ulang kode
+                      </button>
+                    </article>
+                  );
+                })}
+              </div>
             )}
           </>
         )}
       </div>
 
-      {confirmTable && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-roast-deep/65 p-0 md:items-center md:p-6"
-          role="presentation"
-        >
-          <div className="fixed inset-0" onClick={() => !regenerating && setConfirmTable(null)} />
-          <div
-            className="relative z-10 w-full max-w-md border border-line-strong bg-crema shadow-[0_24px_60px_-20px_rgba(0,0,0,0.6)]"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="regen-title"
-          >
-            <div className="flex items-center justify-between border-b border-line-strong bg-crema-high p-5">
-              <h2 id="regen-title" className="text-2xl leading-none text-foam">
-                Buat ulang kode Meja {confirmTable.number}
-              </h2>
-              <button
-                type="button"
-                onClick={() => setConfirmTable(null)}
-                disabled={regenerating}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center text-husk transition hover:bg-crema hover:text-foam"
-                aria-label="Tutup"
-              >
-                <X className="h-5 w-5" aria-hidden="true" />
-              </button>
-            </div>
-            <p className="p-5 text-sm leading-6 text-foam">
-              QR lama Meja {confirmTable.number} yang sudah tercetak langsung tidak berlaku. Cetak dan tempel QR baru
-              setelah ini.
-            </p>
-            <div className="flex flex-col-reverse gap-2 border-t border-line-strong p-5 sm:flex-row sm:justify-end">
-              <button
-                type="button"
-                onClick={() => setConfirmTable(null)}
-                disabled={regenerating}
-                className="min-h-11 border border-line-strong px-5 text-xs font-bold text-foam transition hover:border-sand disabled:opacity-50"
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                onClick={handleRegenerate}
-                disabled={regenerating}
-                className="min-h-11 bg-sand px-5 text-xs font-bold text-roast transition hover:opacity-90 disabled:opacity-50"
-              >
-                {regenerating ? 'Membuat...' : 'Buat kode baru'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <AdminDialog
+        open={Boolean(confirmTable)}
+        onClose={() => setConfirmTable(null)}
+        title={confirmTable ? `Buat ulang kode Meja ${confirmTable.number}?` : ''}
+        icon={RotateCcw}
+        confirmLabel={regenerating ? 'Membuat...' : 'Buat kode baru'}
+        busy={regenerating}
+        onConfirm={handleRegenerate}
+      >
+        {confirmTable && (
+          <p>
+            QR lama <strong className="text-foam">Meja {confirmTable.number}</strong> yang sudah
+            tercetak langsung tidak berlaku. Cetak dan tempel QR baru setelah ini.
+          </p>
+        )}
+      </AdminDialog>
     </AdminLayout>
   );
 }
