@@ -5,8 +5,7 @@ import Sheet from '../../components/Sheet.jsx';
 import HimarEmblem from '../../components/fx/HimarEmblem.jsx';
 import toast from 'react-hot-toast';
 
-const inputBase =
-  'mt-2 min-h-12 w-full rounded-2xl border bg-roast px-4 text-base text-foam placeholder:text-husk/80 transition-colors focus:border-sand sm:text-sm';
+const inputBase = 'adm-input mt-1.5';
 
 // Konversi ISO ke nilai datetime-local WIB (UTC+7).
 const formatIsoToInput = (isoStr) => {
@@ -142,19 +141,15 @@ export default function EventFormModal({
         if (!nextOpen && !isSubmitting && !isUploading) onClose();
       }}
       title={isEditing ? 'Ubah event' : 'Tambah event baru'}
-      description={
-        isEditing
-          ? 'Perbarui jadwal, lokasi, poster, atau status terbit event ini.'
-          : 'Buat jadwal acara baru untuk ditampilkan di halaman event Himar.'
-      }
+      tone="admin"
       desktopWidth="32rem"
       footer={
-        <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
+        <div className="flex flex-col-reverse gap-2 pb-1 sm:flex-row sm:justify-end">
           <button
             type="button"
             disabled={isSubmitting || isUploading}
             onClick={onClose}
-            className="btn-ghost min-h-11 px-5 text-sm disabled:opacity-45"
+            className="adm-btn"
           >
             Batal
           </button>
@@ -162,7 +157,7 @@ export default function EventFormModal({
             type="submit"
             form={formId}
             disabled={isSubmitting || isUploading}
-            className="btn-sand min-h-11 px-6 text-sm disabled:opacity-45"
+            className="adm-btn-primary"
           >
             {isSubmitting ? (
               <>
@@ -179,11 +174,11 @@ export default function EventFormModal({
         </div>
       }
     >
-      <form id={formId} onSubmit={handleSubmit} className="space-y-5 px-5 pb-6 pt-2 lg:px-7">
+      <form id={formId} onSubmit={handleSubmit} className="space-y-4 px-5 py-4">
         {generalError && (
           <div
             role="alert"
-            className="flex items-start gap-2.5 rounded-2xl border border-sand/45 bg-roast px-4 py-3 text-sm leading-6 text-sand"
+            className="flex items-start gap-2 border-l-2 border-bara py-0.5 pl-3 text-sm leading-6 text-bara"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{generalError}</span>
@@ -191,8 +186,8 @@ export default function EventFormModal({
         )}
 
         <div>
-          <label htmlFor="event-title" className="block text-sm font-semibold text-foam">
-            Judul event <span className="text-sand">*</span>
+          <label htmlFor="event-title" className="adm-label">
+            Judul event <span className="text-husk">*</span>
           </label>
           <input
             id="event-title"
@@ -201,18 +196,18 @@ export default function EventFormModal({
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Contoh: Live Acoustic Night"
             aria-invalid={Boolean(fieldErrors.title)}
-            className={`${inputBase} ${fieldErrors.title ? 'border-sand' : 'border-line-strong'}`}
+            className={`${inputBase} ${fieldErrors.title ? '!border-bara' : ''}`}
           />
           {fieldErrors.title && (
-            <p className="mt-1.5 text-xs text-sand" role="alert">
+            <p className="mt-1 text-xs text-bara" role="alert">
               {fieldErrors.title}
             </p>
           )}
         </div>
 
         <div>
-          <label htmlFor="event-date" className="block text-sm font-semibold text-foam">
-            Tanggal & waktu (WIB) <span className="text-sand">*</span>
+          <label htmlFor="event-date" className="adm-label">
+            Tanggal & waktu (WIB) <span className="text-husk">*</span>
           </label>
           <input
             id="event-date"
@@ -221,18 +216,18 @@ export default function EventFormModal({
             onChange={(e) => setEventDate(e.target.value)}
             aria-invalid={Boolean(fieldErrors.event_date)}
             className={`${inputBase} ${
-              fieldErrors.event_date ? 'border-sand' : 'border-line-strong'
+              fieldErrors.event_date ? '!border-bara' : ''
             }`}
           />
           {fieldErrors.event_date && (
-            <p className="mt-1.5 text-xs text-sand" role="alert">
+            <p className="mt-1 text-xs text-bara" role="alert">
               {fieldErrors.event_date}
             </p>
           )}
         </div>
 
         <div>
-          <label htmlFor="event-location" className="block text-sm font-semibold text-foam">
+          <label htmlFor="event-location" className="adm-label">
             Lokasi atau panggung (opsional)
           </label>
           <input
@@ -241,12 +236,12 @@ export default function EventFormModal({
             value={location}
             onChange={(e) => setLocation(e.target.value)}
             placeholder="Contoh: Area indoor, Himar Coffee"
-            className={`${inputBase} border-line-strong`}
+            className={`${inputBase}`}
           />
         </div>
 
         <div>
-          <label htmlFor="event-description" className="block text-sm font-semibold text-foam">
+          <label htmlFor="event-description" className="adm-label">
             Deskripsi event (opsional)
           </label>
           <textarea
@@ -256,16 +251,16 @@ export default function EventFormModal({
             placeholder="Jelaskan detail acara, pengisi acara, atau ketentuan peserta"
             rows={3}
             maxLength={2000}
-            className="mt-2 w-full resize-none rounded-2xl border border-line-strong bg-roast px-4 py-3 text-base leading-6 text-foam placeholder:text-husk/80 transition-colors focus:border-sand sm:text-sm"
+            className="adm-input mt-1.5 resize-none py-2.5 leading-6"
           />
         </div>
 
-        <div className="border-t border-line pt-5">
-          <p className="text-sm font-semibold text-foam">Poster atau foto event</p>
+        <div className="border-t border-line pt-4">
+          <p className="adm-label">Poster atau foto event</p>
           <p className="mt-0.5 text-xs text-husk">Format JPEG, PNG, atau WebP maksimal 2 MB.</p>
           <div className="mt-3 flex items-center gap-4">
             {imageUrl ? (
-              <div className="h-20 w-28 shrink-0 overflow-hidden rounded-2xl border border-line-strong bg-roast">
+              <div className="h-20 w-28 shrink-0 overflow-hidden rounded-md border border-line-strong bg-roast">
                 <img
                   src={imageUrl}
                   alt={`Pratinjau poster ${title || 'event'}`}
@@ -277,7 +272,7 @@ export default function EventFormModal({
             ) : (
               <div
                 aria-hidden="true"
-                className="flex h-20 w-28 shrink-0 items-center justify-center rounded-2xl border border-dashed border-line-strong bg-roast text-sand/25"
+                className="flex h-20 w-28 shrink-0 items-center justify-center rounded-md border border-dashed border-line-strong bg-roast text-sand/25"
               >
                 <HimarEmblem title="" className="h-9 w-auto" />
               </div>
@@ -293,7 +288,7 @@ export default function EventFormModal({
                 className="sr-only"
               />
               <div className="flex flex-wrap items-center gap-2">
-                <label htmlFor="event-photo" className="btn-ghost min-h-11 px-4 text-xs">
+                <label htmlFor="event-photo" className="adm-btn cursor-pointer">
                   <Upload className="h-4 w-4" aria-hidden="true" />
                   {isUploading ? 'Mengunggah...' : imageUrl ? 'Ganti poster' : 'Pilih poster'}
                 </label>
@@ -301,7 +296,7 @@ export default function EventFormModal({
                   <button
                     type="button"
                     onClick={() => setImageUrl('')}
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line px-3.5 text-xs font-medium text-husk transition hover:border-sand hover:text-sand"
+                    className="adm-btn-ghost"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     Hapus poster
@@ -312,8 +307,8 @@ export default function EventFormModal({
           </div>
         </div>
 
-        <div className="border-t border-line pt-5">
-          <label className="flex min-h-12 items-start gap-3 rounded-2xl border border-line bg-roast p-4">
+        <div className="border-t border-line pt-4">
+          <label className="flex cursor-pointer items-start gap-3 py-1.5">
             <input
               type="checkbox"
               checked={isPublished}
@@ -321,7 +316,7 @@ export default function EventFormModal({
               className="mt-0.5 h-5 w-5 shrink-0 rounded accent-[var(--sand)]"
             />
             <span>
-              <span className="block text-sm font-semibold text-foam">Terbitkan event</span>
+              <span className="adm-label">Terbitkan event</span>
               <span className="mt-0.5 block text-xs text-husk">
                 Tampilkan jadwal ini ke pengunjung di halaman publik.
               </span>

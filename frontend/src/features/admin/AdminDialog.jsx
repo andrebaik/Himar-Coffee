@@ -13,7 +13,8 @@ export default function AdminDialog({
   cancelLabel = 'Batal',
   onConfirm,
   busy = false,
-  icon: Icon,
+  // eslint-disable-next-line no-unused-vars
+  icon,
   children,
 }) {
   const titleId = useId();
@@ -87,27 +88,17 @@ export default function AdminDialog({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={description ? descId : undefined}
-        className="relative z-10 w-full max-w-md rounded-[var(--radius-sheet)] border border-line-strong bg-crema p-6 text-foam shadow-[0_32px_80px_-16px_rgba(24,15,10,0.95)] outline-none sm:p-7"
+        className="relative z-10 w-full max-w-md rounded-xl border border-line-strong bg-roast-deep p-5 text-foam outline-none"
       >
         <div className="flex items-start justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            {Icon && (
-              <span
-                aria-hidden="true"
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-line bg-roast text-sand"
-              >
-                <Icon className="h-5 w-5" />
-              </span>
-            )}
-            <h2 id={titleId} className="headline text-2xl leading-snug">
-              {title}
-            </h2>
-          </div>
+          <h2 id={titleId} className="pt-1.5 text-lg font-semibold leading-snug text-foam">
+            {title}
+          </h2>
           <button
             type="button"
             disabled={busy}
             onClick={onClose}
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line-strong text-sand transition hover:border-sand hover:bg-sand/10 disabled:opacity-45"
+            className="adm-icon-btn -mr-2 -mt-1"
             aria-label="Tutup dialog"
           >
             <X className="h-5 w-5" aria-hidden="true" />
@@ -115,19 +106,19 @@ export default function AdminDialog({
         </div>
 
         {description && (
-          <p id={descId} className="mt-4 text-sm leading-6 text-husk">
+          <p id={descId} className="mt-2 text-sm leading-6 text-husk">
             {description}
           </p>
         )}
-        {children && <div className="mt-4 text-sm leading-6 text-husk">{children}</div>}
+        {children && <div className="mt-2 text-sm leading-6 text-husk">{children}</div>}
 
-        <div className="mt-7 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
+        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <button
             ref={cancelRef}
             type="button"
             disabled={busy}
             onClick={onClose}
-            className="btn-ghost min-h-11 px-5 text-sm disabled:opacity-45"
+            className="adm-btn"
           >
             {cancelLabel}
           </button>
@@ -135,7 +126,7 @@ export default function AdminDialog({
             type="button"
             disabled={busy}
             onClick={onConfirm}
-            className="btn-sand min-h-11 px-6 text-sm disabled:opacity-45"
+            className="adm-btn-primary"
           >
             {confirmLabel}
           </button>

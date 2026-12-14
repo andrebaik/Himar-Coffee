@@ -5,8 +5,7 @@ import Sheet from '../../components/Sheet.jsx';
 import HimarEmblem from '../../components/fx/HimarEmblem.jsx';
 import toast from 'react-hot-toast';
 
-const inputBase =
-  'mt-2 min-h-12 w-full rounded-2xl border bg-roast px-4 text-base text-foam placeholder:text-husk/80 transition-colors focus:border-sand sm:text-sm';
+const inputBase = 'adm-input mt-1.5';
 
 export default function MenuFormModal({
   open = false,
@@ -158,19 +157,15 @@ export default function MenuFormModal({
         if (!nextOpen && !isSubmitting && !isUploading) onClose();
       }}
       title={isEditing ? 'Ubah menu' : 'Tambah menu baru'}
-      description={
-        isEditing
-          ? 'Perbarui detail, harga, varian, atau ketersediaan menu ini.'
-          : 'Lengkapi detail menu supaya langsung tampil di katalog pelanggan.'
-      }
+      tone="admin"
       desktopWidth="34rem"
       footer={
-        <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
+        <div className="flex flex-col-reverse gap-2 pb-1 sm:flex-row sm:justify-end">
           <button
             type="button"
             disabled={isSubmitting || isUploading}
             onClick={onClose}
-            className="btn-ghost min-h-11 px-5 text-sm disabled:opacity-45"
+            className="adm-btn"
           >
             Batal
           </button>
@@ -178,7 +173,7 @@ export default function MenuFormModal({
             type="submit"
             form={formId}
             disabled={isSubmitting || isUploading}
-            className="btn-sand min-h-11 px-6 text-sm disabled:opacity-45"
+            className="adm-btn-primary"
           >
             {isSubmitting ? (
               <>
@@ -195,11 +190,11 @@ export default function MenuFormModal({
         </div>
       }
     >
-      <form id={formId} onSubmit={handleSubmit} className="space-y-5 px-5 pb-6 pt-2 lg:px-7">
+      <form id={formId} onSubmit={handleSubmit} className="space-y-4 px-5 py-4">
         {generalError && (
           <div
             role="alert"
-            className="flex items-start gap-2.5 rounded-2xl border border-sand/45 bg-roast px-4 py-3 text-sm leading-6 text-sand"
+            className="flex items-start gap-2 border-l-2 border-bara py-0.5 pl-3 text-sm leading-6 text-bara"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{generalError}</span>
@@ -207,8 +202,8 @@ export default function MenuFormModal({
         )}
 
         <div>
-          <label htmlFor="menu-name" className="block text-sm font-semibold text-foam">
-            Nama menu <span className="text-sand">*</span>
+          <label htmlFor="menu-name" className="adm-label">
+            Nama menu <span className="text-husk">*</span>
           </label>
           <input
             id="menu-name"
@@ -217,10 +212,10 @@ export default function MenuFormModal({
             onChange={(e) => setName(e.target.value)}
             placeholder="Contoh: Klepon Milky Coffee"
             aria-invalid={Boolean(fieldErrors.name)}
-            className={`${inputBase} ${fieldErrors.name ? 'border-sand' : 'border-line-strong'}`}
+            className={`${inputBase} ${fieldErrors.name ? '!border-bara' : ''}`}
           />
           {fieldErrors.name && (
-            <p className="mt-1.5 text-xs text-sand" role="alert">
+            <p className="mt-1 text-xs text-bara" role="alert">
               {fieldErrors.name}
             </p>
           )}
@@ -228,8 +223,8 @@ export default function MenuFormModal({
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="menu-category" className="block text-sm font-semibold text-foam">
-              Kategori <span className="text-sand">*</span>
+            <label htmlFor="menu-category" className="adm-label">
+              Kategori <span className="text-husk">*</span>
             </label>
             <input
               id="menu-category"
@@ -240,7 +235,7 @@ export default function MenuFormModal({
               placeholder="Misal: Signature Coffee"
               aria-invalid={Boolean(fieldErrors.category)}
               className={`${inputBase} ${
-                fieldErrors.category ? 'border-sand' : 'border-line-strong'
+                fieldErrors.category ? '!border-bara' : ''
               }`}
             />
             <datalist id="category-suggestions">
@@ -249,15 +244,15 @@ export default function MenuFormModal({
               ))}
             </datalist>
             {fieldErrors.category && (
-              <p className="mt-1.5 text-xs text-sand" role="alert">
+              <p className="mt-1 text-xs text-bara" role="alert">
                 {fieldErrors.category}
               </p>
             )}
           </div>
 
           <div>
-            <label htmlFor="menu-price" className="block text-sm font-semibold text-foam">
-              Harga dasar (Rp) <span className="text-sand">*</span>
+            <label htmlFor="menu-price" className="adm-label">
+              Harga dasar (Rp) <span className="text-husk">*</span>
             </label>
             <input
               id="menu-price"
@@ -270,11 +265,11 @@ export default function MenuFormModal({
               placeholder="25000"
               aria-invalid={Boolean(fieldErrors.price)}
               className={`${inputBase} tabular-nums ${
-                fieldErrors.price ? 'border-sand' : 'border-line-strong'
+                fieldErrors.price ? '!border-bara' : ''
               }`}
             />
             {fieldErrors.price && (
-              <p className="mt-1.5 text-xs text-sand" role="alert">
+              <p className="mt-1 text-xs text-bara" role="alert">
                 {fieldErrors.price}
               </p>
             )}
@@ -282,7 +277,7 @@ export default function MenuFormModal({
         </div>
 
         <div>
-          <label htmlFor="menu-description" className="block text-sm font-semibold text-foam">
+          <label htmlFor="menu-description" className="adm-label">
             Deskripsi menu (opsional)
           </label>
           <textarea
@@ -293,23 +288,21 @@ export default function MenuFormModal({
             rows={3}
             maxLength={1000}
             aria-invalid={Boolean(fieldErrors.description)}
-            className={`mt-2 w-full resize-none rounded-2xl border bg-roast px-4 py-3 text-base leading-6 text-foam placeholder:text-husk/80 transition-colors focus:border-sand sm:text-sm ${
-              fieldErrors.description ? 'border-sand' : 'border-line-strong'
-            }`}
+            className={`adm-input mt-1.5 resize-none py-2.5 leading-6 ${fieldErrors.description ? '!border-bara' : ''}`}
           />
           {fieldErrors.description && (
-            <p className="mt-1.5 text-xs text-sand" role="alert">
+            <p className="mt-1 text-xs text-bara" role="alert">
               {fieldErrors.description}
             </p>
           )}
         </div>
 
-        <div className="border-t border-line pt-5">
-          <p className="text-sm font-semibold text-foam">Foto menu</p>
+        <div className="border-t border-line pt-4">
+          <p className="adm-label">Foto menu</p>
           <p className="mt-0.5 text-xs text-husk">Format JPEG, PNG, atau WebP maksimal 2 MB.</p>
           <div className="mt-3 flex items-center gap-4">
             {imageUrl ? (
-              <div className="h-24 w-24 shrink-0 overflow-hidden rounded-2xl border border-line-strong bg-roast">
+              <div className="h-24 w-24 shrink-0 overflow-hidden rounded-md border border-line-strong bg-roast">
                 <img
                   src={imageUrl}
                   alt={`Pratinjau foto ${name || 'menu'}`}
@@ -321,7 +314,7 @@ export default function MenuFormModal({
             ) : (
               <div
                 aria-hidden="true"
-                className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl border border-dashed border-line-strong bg-roast text-sand/25"
+                className="flex h-24 w-24 shrink-0 items-center justify-center rounded-md border border-dashed border-line-strong bg-roast text-sand/25"
               >
                 <HimarEmblem title="" className="h-11 w-auto" />
               </div>
@@ -337,7 +330,7 @@ export default function MenuFormModal({
                 className="sr-only"
               />
               <div className="flex flex-wrap items-center gap-2">
-                <label htmlFor="menu-photo" className="btn-ghost min-h-11 px-4 text-xs">
+                <label htmlFor="menu-photo" className="adm-btn cursor-pointer">
                   <Upload className="h-4 w-4" aria-hidden="true" />
                   {isUploading ? 'Mengunggah...' : imageUrl ? 'Ganti foto' : 'Pilih foto'}
                 </label>
@@ -345,7 +338,7 @@ export default function MenuFormModal({
                   <button
                     type="button"
                     onClick={() => setImageUrl('')}
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line px-3.5 text-xs font-medium text-husk transition hover:border-sand hover:text-sand"
+                    className="adm-btn-ghost"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     Hapus foto
@@ -357,13 +350,13 @@ export default function MenuFormModal({
           </div>
         </div>
 
-        <div className="border-t border-line pt-5">
+        <div className="border-t border-line pt-4">
           <div className="flex items-center justify-between gap-3">
-            <p className="text-sm font-semibold text-foam">Pilihan varian (opsional)</p>
+            <p className="adm-label">Pilihan varian (opsional)</p>
             <button
               type="button"
               onClick={handleAddVariant}
-              className="btn-ghost min-h-11 px-3.5 text-xs"
+              className="adm-btn-ghost"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               Tambah varian
@@ -379,7 +372,7 @@ export default function MenuFormModal({
               {variants.map((v, idx) => (
                 <div
                   key={idx}
-                  className="flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-roast/75 p-2.5 sm:flex-nowrap"
+                  className="flex items-center gap-2"
                 >
                   <div className="min-w-0 flex-1">
                     <label htmlFor={`variant-name-${idx}`} className="sr-only">
@@ -391,10 +384,10 @@ export default function MenuFormModal({
                       value={v.name}
                       onChange={(e) => handleUpdateVariant(idx, 'name', e.target.value)}
                       placeholder="Nama varian (misal: Dingin)"
-                      className="min-h-11 w-full rounded-xl border border-line-strong bg-roast px-3 text-sm text-foam placeholder:text-husk/80 focus:border-sand"
+                      className="adm-input"
                     />
                   </div>
-                  <div className="flex w-36 shrink-0 items-center gap-1.5">
+                  <div className="flex w-32 shrink-0 items-center gap-1.5">
                     <span className="text-xs text-husk">+Rp</span>
                     <label htmlFor={`variant-price-${idx}`} className="sr-only">
                       Tambahan harga varian {idx + 1}
@@ -407,13 +400,13 @@ export default function MenuFormModal({
                       value={v.extra_price}
                       onChange={(e) => handleUpdateVariant(idx, 'extra_price', e.target.value)}
                       placeholder="0"
-                      className="min-h-11 w-full rounded-xl border border-line-strong bg-roast px-3 text-sm tabular-nums text-foam focus:border-sand"
+                      className="adm-input tabular-nums"
                     />
                   </div>
                   <button
                     type="button"
                     onClick={() => handleRemoveVariant(idx)}
-                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line text-husk transition hover:border-sand hover:text-sand"
+                    className="adm-icon-btn text-husk hover:text-foam"
                     aria-label={`Hapus varian ${idx + 1}`}
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -424,8 +417,8 @@ export default function MenuFormModal({
           )}
         </div>
 
-        <div className="grid gap-3 border-t border-line pt-5">
-          <label className="flex min-h-12 items-start gap-3 rounded-2xl border border-line bg-roast p-4">
+        <div className="grid gap-1 border-t border-line pt-3">
+          <label className="flex cursor-pointer items-start gap-3 py-1.5">
             <input
               type="checkbox"
               checked={isFeatured}
@@ -433,14 +426,14 @@ export default function MenuFormModal({
               className="mt-0.5 h-5 w-5 shrink-0 rounded accent-[var(--sand)]"
             />
             <span>
-              <span className="block text-sm font-semibold text-foam">Menu unggulan</span>
+              <span className="adm-label">Menu unggulan</span>
               <span className="mt-0.5 block text-xs text-husk">
                 Ditampilkan sebagai pilihan utama di halaman beranda.
               </span>
             </span>
           </label>
 
-          <label className="flex min-h-12 items-start gap-3 rounded-2xl border border-line bg-roast p-4">
+          <label className="flex cursor-pointer items-start gap-3 py-1.5">
             <input
               type="checkbox"
               checked={isAvailable}
@@ -448,7 +441,7 @@ export default function MenuFormModal({
               className="mt-0.5 h-5 w-5 shrink-0 rounded accent-[var(--sand)]"
             />
             <span>
-              <span className="block text-sm font-semibold text-foam">Tersedia untuk dipesan</span>
+              <span className="adm-label">Tersedia untuk dipesan</span>
               <span className="mt-0.5 block text-xs text-husk">
                 Matikan sementara bila stok menu sedang habis di kedai.
               </span>
