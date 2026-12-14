@@ -33,35 +33,31 @@ export default function OrderDetail({ order, open, onOpenChange, busy, onSetStat
   const selectId = `detail-progress-${order.id}`;
 
   const footer = isPaid ? (
-    current === 'completed' ? (
-      <p className="pb-1 text-sm text-husk">Pesanan sudah selesai.</p>
-    ) : (
-      <div className="flex flex-wrap items-end gap-3 pb-1">
-        <div className="min-w-[10rem] flex-1">
-          <label htmlFor={selectId} className="adm-label mb-1.5">
-            Progres
-          </label>
-          <select
-            id={selectId}
-            value={current}
-            disabled={busy}
-            onChange={(e) => onSetStatus(e.target.value)}
-            className="adm-select"
-          >
-            {getAllowedFulfillmentOptions(order.fulfillment_type).map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-        </div>
-        {action && (
-          <button type="button" disabled={busy} onClick={() => onSetStatus(action.next)} className="adm-btn-primary">
-            {busy ? 'Menyimpan...' : action.label}
-          </button>
-        )}
+    <div className="flex flex-wrap items-end gap-3 pb-1">
+      <div className="min-w-[10rem] flex-1">
+        <label htmlFor={selectId} className="adm-label mb-1.5">
+          {current === 'completed' ? 'Progres (sudah selesai, ubah bila salah tandai)' : 'Progres'}
+        </label>
+        <select
+          id={selectId}
+          value={current}
+          disabled={busy}
+          onChange={(e) => onSetStatus(e.target.value)}
+          className="adm-select"
+        >
+          {getAllowedFulfillmentOptions(order.fulfillment_type).map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
       </div>
-    )
+      {action && current !== 'completed' && (
+        <button type="button" disabled={busy} onClick={() => onSetStatus(action.next)} className="adm-btn-primary">
+          {busy ? 'Menyimpan...' : action.label}
+        </button>
+      )}
+    </div>
   ) : order.status === 'pending' ? (
     <div className="flex flex-wrap items-center justify-between gap-3 pb-1">
       <p className="text-sm text-husk">Pembayaran belum masuk. Jangan siapkan dulu.</p>
@@ -94,7 +90,7 @@ export default function OrderDetail({ order, open, onOpenChange, busy, onSetStat
                   href={waUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-8 items-center gap-1.5 font-semibold text-facet underline-offset-4 hover:underline"
+                  className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-facet underline-offset-4 hover:underline"
                 >
                   <Phone className="h-3.5 w-3.5" aria-hidden="true" />
                   Hubungi WA
@@ -115,7 +111,7 @@ export default function OrderDetail({ order, open, onOpenChange, busy, onSetStat
                   href={order.delivery_map_url}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-1 flex min-h-8 items-center gap-1.5 font-semibold text-facet underline-offset-4 hover:underline"
+                  className="flex min-h-11 w-fit items-center gap-1.5 font-semibold text-facet underline-offset-4 hover:underline"
                 >
                   <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
                   Buka di Google Maps

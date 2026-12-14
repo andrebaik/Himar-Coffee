@@ -1100,6 +1100,12 @@ html[data-nav-hidden] {
     background: var(--color-roast);
   }
   .adm-switch:disabled { opacity: 0.45; }
+  /* Area sentuh 44px tanpa membesarkan sakelarnya. */
+  .adm-switch::before {
+    content: '';
+    position: absolute;
+    inset: -10px -4px;
+  }
 
   .adm-btn:focus-visible,
   .adm-btn-primary:focus-visible,
@@ -1121,6 +1127,9 @@ html[data-nav-hidden] {
     .adm-input,
     .adm-select { min-height: 2.75rem; }
     .adm-icon-btn { height: 2.75rem; width: 2.75rem; }
-    .adm-seg > button { min-height: 2.5rem; }
+    .adm-seg > button { min-height: 2.75rem; }
+    /* 16px mencegah Safari iOS memperbesar layar saat input disentuh. */
+    .adm-input,
+    .adm-select { font-size: 1rem; }
   }
 }

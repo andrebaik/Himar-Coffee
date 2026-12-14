@@ -212,7 +212,7 @@ export default function AdminOrders() {
               </button>
             )}
           </div>
-          <div className="no-scrollbar -mx-4 flex w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 sm:-mx-6 sm:w-[calc(100%+3rem)] sm:px-6 md:contents">
+          <div className="no-scrollbar relative -mx-4 flex w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 sm:-mx-6 sm:w-[calc(100%+3rem)] sm:px-6 md:contents">
           {filterSelect('filter-payment-status', 'Status pembayaran', statusFilter, setStatusFilter, [
             ['', 'Semua pembayaran'],
             ['paid', 'Sudah dibayar'],

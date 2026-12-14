@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react';
 import client, { normalizeError } from '../../api/client.js';
 import AdminLayout from '../../features/admin/AdminLayout.jsx';
@@ -46,6 +46,43 @@ const formatIntentLabel = (raw) => {
   return cleaned ? cleaned.charAt(0).toUpperCase() + cleaned.slice(1) : 'Belum diklasifikasikan';
 };
 
+// Jawaban dipotong 2 baris; tombol buka muncul hanya bila teksnya memang terpotong (diukur, bukan ditebak).
+function BotAnswer({ id, text }) {
+  const ref = useRef(null);
+  const [open, setOpen] = useState(false);
+  const [clamped, setClamped] = useState(false);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || open) return undefined;
+    const measure = () => setClamped(el.scrollHeight > el.clientHeight + 1);
+    measure();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    ro?.observe(el);
+    return () => ro?.disconnect();
+  }, [text, open]);
+
+  return (
+    <>
+      <p ref={ref} id={id} className={`mt-1 whitespace-pre-wrap leading-6 text-husk ${open ? '' : 'line-clamp-2'}`}>
+        {text}
+      </p>
+      {(clamped || open) && (
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setOpen((v) => !v)}
+          className="mt-1 inline-flex min-h-8 items-center gap-1 text-xs font-semibold text-facet"
+        >
+          {open ? 'Ringkas' : 'Jawaban lengkap'}
+          <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+        </button>
+      )}
+    </>
+  );
+}
+
 export default function AdminChatLogs() {
   const [logs, setLogs] = useState([]);
   const [intent, setIntent] = useState('');
@@ -53,7 +90,6 @@ export default function AdminChatLogs() {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [openId, setOpenId] = useState(null);
   const limit = 20;
 
   const fetchLogs = useCallback(async () => {
@@ -113,7 +149,6 @@ export default function AdminChatLogs() {
             onChange={(e) => {
               setIntent(e.target.value);
               setPage(1);
-              setOpenId(null);
             }}
             className="adm-select"
           >
@@ -171,8 +206,6 @@ export default function AdminChatLogs() {
               </thead>
               <tbody>
                 {logs.map((log) => {
-                  const open = openId === log.id;
-                  const answerId = `chat-answer-${log.id}`;
                   return (
                     <tr key={log.id} className="align-top">
                       <td className="hidden whitespace-nowrap tabular-nums text-husk md:table-cell">
@@ -188,21 +221,7 @@ export default function AdminChatLogs() {
                           {formatIntentLabel(log.intent)} · {formatWaktu(log.created_at)}
                         </p>
                         <p className="text-[0.9375rem] font-semibold leading-snug text-foam">{log.user_message}</p>
-                        <p id={answerId} className={`mt-1 whitespace-pre-wrap leading-6 text-husk ${open ? '' : 'line-clamp-2'}`}>
-                          {log.bot_response}
-                        </p>
-                        {String(log.bot_response || '').length > 140 && (
-                          <button
-                            type="button"
-                            aria-expanded={open}
-                            aria-controls={answerId}
-                            onClick={() => setOpenId(open ? null : log.id)}
-                            className="mt-1 inline-flex min-h-8 items-center gap-1 text-xs font-semibold text-facet"
-                          >
-                            {open ? 'Ringkas' : 'Jawaban lengkap'}
-                            <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
-                          </button>
-                        )}
+                        <BotAnswer id={`chat-answer-${log.id}`} text={log.bot_response} />
                       </td>
                     </tr>
                   );
