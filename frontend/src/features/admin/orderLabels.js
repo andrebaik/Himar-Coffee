@@ -3,7 +3,7 @@
 const TYPE_LABELS = {
   pickup: 'Ambil di kedai',
   delivery: 'Himar Delivery',
-  out_of_town: 'Order Luar Kota',
+  out_of_town: 'Order luar kota',
 };
 
 export const getTypeLabel = (order) => {

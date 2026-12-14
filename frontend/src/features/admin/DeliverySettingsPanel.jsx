@@ -1,9 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Globe, Save, SlidersHorizontal, Truck, AlertCircle, RefreshCw } from 'lucide-react';
+import { Globe, Save, SlidersHorizontal, Truck, AlertCircle } from 'lucide-react';
 import { getAdminDeliverySettings, updateAdminDeliverySettings } from '../../api/orders.js';
 import { normalizeError } from '../../api/client.js';
 import { formatDozenHint, formatDozenQty, formatRupiah } from '../../lib/format.js';
+import ErrorMessage from '../../components/ErrorMessage.jsx';
 import toast from 'react-hot-toast';
+
+const inputClass =
+  'mt-2 min-h-12 w-full rounded-2xl border border-line-strong bg-roast px-4 text-base tabular-nums text-foam transition-colors focus:border-sand sm:text-sm';
 
 export default function DeliverySettingsPanel() {
   const [settings, setSettings] = useState(null);
@@ -82,7 +86,7 @@ export default function DeliverySettingsPanel() {
       !Number.isInteger(payload.out_of_town_fee) ||
       payload.out_of_town_fee < 0
     ) {
-      toast.error('Nominal ongkir dan minimal Himar Delivery harus berupa angka bulat >= 0');
+      toast.error('Nominal ongkir dan minimal Himar Delivery harus angka bulat 0 atau lebih');
       return;
     }
 
@@ -91,7 +95,7 @@ export default function DeliverySettingsPanel() {
       payload.out_of_town_min_qty < 1 ||
       payload.out_of_town_min_qty > 1000
     ) {
-      toast.error('Minimal Order Luar Kota harus berupa angka bulat 1–1000 item');
+      toast.error('Minimal order luar kota harus angka bulat 1 sampai 1000 item');
       return;
     }
 
@@ -113,13 +117,14 @@ export default function DeliverySettingsPanel() {
     return (
       <section
         aria-label="Kontrol layanan pengiriman"
-        className="border border-line-strong bg-crema p-5 md:p-6"
+        className="rounded-[var(--radius-card)] border border-line bg-crema p-5 sm:p-6"
         aria-busy="true"
       >
-        <div className="h-6 w-56 animate-pulse bg-crema-high" />
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <div className="h-24 animate-pulse bg-crema-high" />
-          <div className="h-24 animate-pulse bg-crema-high" />
+        <span className="sr-only">Memuat pengaturan pengiriman...</span>
+        <div className="skeleton-night h-6 w-56 rounded-full" />
+        <div className="mt-5 grid gap-4 md:grid-cols-2">
+          <div className="skeleton-night h-24 rounded-2xl" />
+          <div className="skeleton-night h-24 rounded-2xl" />
         </div>
       </section>
     );
@@ -127,73 +132,62 @@ export default function DeliverySettingsPanel() {
 
   if (error || !settings) {
     return (
-      <section
-        aria-label="Kontrol layanan pengiriman"
-        className="border border-sand bg-crema-high p-5 text-sm text-sand"
-      >
-        <p className="font-semibold">{error || 'Pengaturan pengiriman tidak dapat dimuat.'}</p>
-        <button
-          type="button"
-          onClick={loadSettings}
-          className="mt-3 inline-flex min-h-10 items-center gap-2 bg-sand px-4 text-xs font-bold text-roast"
-        >
-          <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-          Coba lagi
-        </button>
-      </section>
+      <ErrorMessage
+        tone="night"
+        message={error || 'Pengaturan pengiriman tidak dapat dimuat.'}
+        onRetry={loadSettings}
+      />
     );
   }
 
   return (
     <section
       aria-label="Kontrol layanan pengiriman"
-      className="border border-line-strong bg-crema p-5 md:p-6"
+      className="rounded-[var(--radius-card)] border border-line bg-crema p-5 sm:p-6"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-strong pb-4">
+      <div className="flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-bold text-facet">
-            Kontrol Layanan Pengiriman
+          <h2 className="headline text-xl sm:text-2xl">Layanan pengiriman</h2>
+          <p className="mt-1.5 text-sm leading-6 text-husk">
+            Buka atau tutup layanan antar dan sesuaikan minimum pesanan maupun ongkir.
           </p>
-          <h2 className="mt-1 font-semibold [font-stretch:110%] text-2xl leading-none text-foam">
-            Himar Delivery &amp; Order Luar Kota
-          </h2>
         </div>
 
         <button
           type="button"
+          aria-expanded={showRates}
           onClick={() => setShowRates((prev) => !prev)}
-          className="inline-flex min-h-10 items-center gap-2 border border-sand px-3.5 text-xs font-bold text-foam transition hover:bg-roast-deep hover:text-foam"
+          className="btn-ghost min-h-11 w-fit px-4 text-sm"
         >
-          <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-          {showRates ? 'Tutup Tarif & Minimum' : 'Atur Minimum & Ongkir'}
+          <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+          {showRates ? 'Tutup tarif & minimum' : 'Atur minimum & ongkir'}
         </button>
       </div>
 
       {dbWarning && (
         <div
           role="status"
-          className="mt-4 flex items-start gap-2.5 border border-sand/60 bg-crema-high p-3 text-xs leading-5 text-sand"
+          className="mt-4 flex items-start gap-3 rounded-2xl border border-sand/45 bg-roast p-4 text-xs leading-5 text-sand"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>
-            Perubahan sudah aktif di server saat ini, namun tabel <code>store_settings</code> belum ada di Supabase.
-            Jalankan migrasi di <code>docs/schema.sql</code> agar pengaturan tetap tersimpan permanen setelah server restart.
+            Perubahan sudah aktif di server saat ini, tetapi tabel <code>store_settings</code> belum ada di Supabase.
+            Jalankan migrasi di <code>docs/schema.sql</code> supaya pengaturan tetap tersimpan setelah restart.
           </span>
         </div>
       )}
 
       <div className="mt-5 grid gap-4 md:grid-cols-2">
-        {/* Toggle Himar Delivery */}
-        <div className="flex items-start justify-between gap-4 border border-line-strong bg-roast p-4">
-          <div className="space-y-1.5">
+        <div className="flex items-start justify-between gap-4 rounded-2xl border border-line bg-roast p-4 sm:p-5">
+          <div className="min-w-0 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <Truck className="h-4 w-4 text-sand" aria-hidden="true" />
-              <p className="text-sm font-bold text-foam">Himar Delivery (Area Garut)</p>
+              <Truck className="h-4 w-4 shrink-0 text-sand" aria-hidden="true" />
+              <p className="text-sm font-semibold text-foam">Himar Delivery (area Garut)</p>
               <span
-                className={`border px-2 py-0.5 text-[0.6rem] font-bold ${
+                className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
                   settings.delivery_enabled
-                    ? 'border-facet/60 bg-crema-high text-facet'
-                    : 'border-sand/50 bg-crema-high text-sand'
+                    ? 'border-facet/35 bg-facet/15 text-facet'
+                    : 'border-sand/35 bg-sand/15 text-sand'
                 }`}
               >
                 {settings.delivery_enabled ? 'Aktif' : 'Nonaktif'}
@@ -209,44 +203,44 @@ export default function DeliverySettingsPanel() {
             type="button"
             role="switch"
             aria-checked={settings.delivery_enabled}
-            aria-label="Toggle Himar Delivery"
+            aria-label="Aktifkan Himar Delivery"
             disabled={togglingKey === 'delivery_enabled'}
             onClick={() => handleToggle('delivery_enabled', 'Himar Delivery')}
-            className={`relative inline-flex h-7 w-13 shrink-0 items-center rounded-full border transition-colors duration-200 disabled:opacity-50 ${
-              settings.delivery_enabled
-                ? 'border-sand bg-sand'
-                : 'border-line-strong bg-crema-high'
-            }`}
+            className="inline-flex min-h-11 shrink-0 items-center px-1 disabled:opacity-45"
           >
             <span
-              className={`inline-block h-5 w-5 rounded-full bg-roast transition-transform duration-200 ${
-                settings.delivery_enabled ? 'translate-x-7' : 'translate-x-1'
+              className={`relative inline-flex h-7 w-13 items-center rounded-full border transition-colors duration-200 ${
+                settings.delivery_enabled
+                  ? 'border-sand bg-sand'
+                  : 'border-line-strong bg-crema-high'
               }`}
-            />
+            >
+              <span
+                className={`inline-block h-5 w-5 rounded-full bg-roast transition-transform duration-200 ${
+                  settings.delivery_enabled ? 'translate-x-7' : 'translate-x-1'
+                }`}
+              />
+            </span>
           </button>
         </div>
 
-        {/* Toggle Order Luar Kota */}
-        <div className="flex items-start justify-between gap-4 border border-line-strong bg-roast p-4">
-          <div className="space-y-1.5">
+        <div className="flex items-start justify-between gap-4 rounded-2xl border border-line bg-roast p-4 sm:p-5">
+          <div className="min-w-0 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <Globe className="h-4 w-4 text-facet" aria-hidden="true" />
-              <p className="text-sm font-bold text-foam">Order Luar Kota</p>
-              <span className="border border-sand/25 bg-crema px-1.5 py-0.5 text-xs font-bold text-foam">
-                Khusus Signature
-              </span>
+              <Globe className="h-4 w-4 shrink-0 text-facet" aria-hidden="true" />
+              <p className="text-sm font-semibold text-foam">Order luar kota</p>
               <span
-                className={`border px-2 py-0.5 text-[0.6rem] font-bold ${
+                className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
                   settings.out_of_town_enabled
-                    ? 'border-facet/60 bg-crema-high text-facet'
-                    : 'border-sand/50 bg-crema-high text-sand'
+                    ? 'border-facet/35 bg-facet/15 text-facet'
+                    : 'border-sand/35 bg-sand/15 text-sand'
                 }`}
               >
                 {settings.out_of_town_enabled ? 'Aktif' : 'Nonaktif'}
               </span>
             </div>
             <p className="text-xs leading-5 text-husk">
-              Min. {formatDozenQty(settings.out_of_town_min_qty ?? 36)} (gabungan Signature) · Ongkir{' '}
+              Khusus Signature, min. {formatDozenQty(settings.out_of_town_min_qty ?? 36)} · Ongkir{' '}
               {formatRupiah(settings.out_of_town_fee)}
             </p>
           </div>
@@ -255,20 +249,24 @@ export default function DeliverySettingsPanel() {
             type="button"
             role="switch"
             aria-checked={settings.out_of_town_enabled}
-            aria-label="Toggle Order Luar Kota"
+            aria-label="Aktifkan Order luar kota"
             disabled={togglingKey === 'out_of_town_enabled'}
-            onClick={() => handleToggle('out_of_town_enabled', 'Order Luar Kota')}
-            className={`relative inline-flex h-7 w-13 shrink-0 items-center rounded-full border transition-colors duration-200 disabled:opacity-50 ${
-              settings.out_of_town_enabled
-                ? 'border-sand bg-sand'
-                : 'border-line-strong bg-crema-high'
-            }`}
+            onClick={() => handleToggle('out_of_town_enabled', 'Order luar kota')}
+            className="inline-flex min-h-11 shrink-0 items-center px-1 disabled:opacity-45"
           >
             <span
-              className={`inline-block h-5 w-5 rounded-full bg-roast transition-transform duration-200 ${
-                settings.out_of_town_enabled ? 'translate-x-7' : 'translate-x-1'
+              className={`relative inline-flex h-7 w-13 items-center rounded-full border transition-colors duration-200 ${
+                settings.out_of_town_enabled
+                  ? 'border-sand bg-sand'
+                  : 'border-line-strong bg-crema-high'
               }`}
-            />
+            >
+              <span
+                className={`inline-block h-5 w-5 rounded-full bg-roast transition-transform duration-200 ${
+                  settings.out_of_town_enabled ? 'translate-x-7' : 'translate-x-1'
+                }`}
+              />
+            </span>
           </button>
         </div>
       </div>
@@ -276,13 +274,10 @@ export default function DeliverySettingsPanel() {
       {showRates && (
         <form
           onSubmit={handleSaveRates}
-          className="mt-5 grid gap-4 border-t border-line-strong pt-5 sm:grid-cols-2 lg:grid-cols-4"
+          className="mt-5 grid gap-4 border-t border-line pt-5 sm:grid-cols-2 lg:grid-cols-4"
         >
           <div>
-            <label
-              htmlFor="setting-delivery-min"
-              className="block text-xs font-bold text-foam"
-            >
+            <label htmlFor="setting-delivery-min" className="block text-xs font-semibold text-foam">
               Min. Himar Delivery (Rp)
             </label>
             <input
@@ -294,15 +289,12 @@ export default function DeliverySettingsPanel() {
               onChange={(e) =>
                 setFormValues((prev) => ({ ...prev, delivery_min_order: e.target.value }))
               }
-              className="mt-1.5 min-h-11 w-full border border-sand bg-crema px-3 text-sm focus:border-sand focus:outline-none"
+              className={inputClass}
             />
           </div>
 
           <div>
-            <label
-              htmlFor="setting-delivery-fee"
-              className="block text-xs font-bold text-foam"
-            >
+            <label htmlFor="setting-delivery-fee" className="block text-xs font-semibold text-foam">
               Ongkir Himar Delivery (Rp)
             </label>
             <input
@@ -314,16 +306,13 @@ export default function DeliverySettingsPanel() {
               onChange={(e) =>
                 setFormValues((prev) => ({ ...prev, delivery_fee: e.target.value }))
               }
-              className="mt-1.5 min-h-11 w-full border border-sand bg-crema px-3 text-sm focus:border-sand focus:outline-none"
+              className={inputClass}
             />
           </div>
 
           <div>
-            <label
-              htmlFor="setting-oot-min"
-              className="block text-xs font-bold text-foam"
-            >
-              Min. Order Luar Kota (Item)
+            <label htmlFor="setting-oot-min" className="block text-xs font-semibold text-foam">
+              Min. order luar kota (item)
             </label>
             <input
               id="setting-oot-min"
@@ -335,19 +324,16 @@ export default function DeliverySettingsPanel() {
               onChange={(e) =>
                 setFormValues((prev) => ({ ...prev, out_of_town_min_qty: e.target.value }))
               }
-              className="mt-1.5 min-h-11 w-full border border-sand bg-crema px-3 text-sm focus:border-sand focus:outline-none"
+              className={inputClass}
             />
-            <p className="mt-1 text-xs text-husk">
+            <p className="mt-1.5 text-xs text-husk">
               {formatDozenHint(formValues.out_of_town_min_qty)}
             </p>
           </div>
 
           <div>
-            <label
-              htmlFor="setting-oot-fee"
-              className="block text-xs font-bold text-foam"
-            >
-              Ongkir Order Luar Kota (Rp)
+            <label htmlFor="setting-oot-fee" className="block text-xs font-semibold text-foam">
+              Ongkir order luar kota (Rp)
             </label>
             <input
               id="setting-oot-fee"
@@ -358,18 +344,18 @@ export default function DeliverySettingsPanel() {
               onChange={(e) =>
                 setFormValues((prev) => ({ ...prev, out_of_town_fee: e.target.value }))
               }
-              className="mt-1.5 min-h-11 w-full border border-sand bg-crema px-3 text-sm focus:border-sand focus:outline-none"
+              className={inputClass}
             />
           </div>
 
-          <div className="sm:col-span-2 lg:col-span-4 flex justify-end">
+          <div className="flex justify-end sm:col-span-2 lg:col-span-4">
             <button
               type="submit"
               disabled={savingRates}
-              className="inline-flex min-h-11 items-center gap-2 bg-sand px-5 text-xs font-bold text-roast transition hover:bg-foam disabled:opacity-50"
+              className="btn-sand min-h-11 px-6 text-sm disabled:opacity-45"
             >
               <Save className="h-4 w-4" aria-hidden="true" />
-              {savingRates ? 'Menyimpan…' : 'Simpan Tarif & Minimum'}
+              {savingRates ? 'Menyimpan...' : 'Simpan tarif & minimum'}
             </button>
           </div>
         </form>
