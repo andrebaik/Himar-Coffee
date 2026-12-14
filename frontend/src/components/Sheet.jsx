@@ -11,6 +11,7 @@ import RattanHandle from './fx/RattanHandle.jsx';
  * Desktop → panel melayang di kanan.
  * tone="basket" → panel berbentuk keranjang anyaman (dipakai keranjang belanja): pegangan rotan,
  * bibir anyaman, badan anyaman, dan alas kain terang tempat isi supaya tetap mudah dibaca.
+ * tone="admin" → panel ringkas untuk halaman admin: sudut 12px, judul kecil, tombol tutup kotak.
  */
 export default function Sheet({
   open,
@@ -26,16 +27,24 @@ export default function Sheet({
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const direction = isDesktop ? 'right' : 'bottom';
   const basket = tone === 'basket';
+  const admin = tone === 'admin';
 
   const placement = isDesktop ? 'bottom-3 right-3 top-3' : 'inset-x-0 bottom-0 max-h-[92dvh]';
-  const nightFrame = isDesktop
+  const adminFrame = isDesktop
+    ? 'overflow-hidden rounded-xl border border-line-strong bg-roast-deep text-foam'
+    : 'overflow-hidden rounded-t-xl border-t border-line-strong bg-roast-deep text-foam';
+  const nightFrame = admin
+    ? adminFrame
+    : isDesktop
     ? 'overflow-hidden rounded-[var(--radius-sheet)] border border-line-strong bg-crema text-foam shadow-[0_32px_80px_-16px_rgba(24,15,10,0.95),0_0_0_1px_rgba(24,15,10,0.6)]'
     : 'overflow-hidden rounded-t-[var(--radius-sheet)] border-t border-line bg-crema text-foam';
 
   const content = (
     <>
       <div
-        className={`flex shrink-0 items-start justify-between gap-4 px-5 pb-3 lg:px-7 ${basket ? 'pt-5' : 'pt-4 lg:pt-6'} ${hideTitle ? 'sr-only' : ''}`}
+        className={`flex shrink-0 items-start justify-between gap-4 ${
+          admin ? 'border-b border-line px-5 py-3' : `px-5 pb-3 lg:px-7 ${basket ? 'pt-5' : 'pt-4 lg:pt-6'}`
+        } ${hideTitle ? 'sr-only' : ''}`}
       >
         <div className="flex items-center gap-3">
           {basket && (
@@ -44,7 +53,11 @@ export default function Sheet({
             </span>
           )}
           <div>
-            <Drawer.Title className={`headline text-2xl ${basket ? 'text-roast' : ''}`}>{title}</Drawer.Title>
+            <Drawer.Title
+              className={admin ? 'text-lg font-semibold leading-snug text-foam' : `headline text-2xl ${basket ? 'text-roast' : ''}`}
+            >
+              {title}
+            </Drawer.Title>
             {description ? (
               <Drawer.Description className={`mt-1 text-sm ${basket ? 'text-roast/70' : 'text-husk'}`}>{description}</Drawer.Description>
             ) : (
@@ -53,9 +66,13 @@ export default function Sheet({
           </div>
         </div>
         <Drawer.Close
-          className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors ${
-            basket ? 'border-roast/25 text-roast hover:bg-roast/10' : 'border-line-strong text-sand hover:bg-sand/10'
-          }`}
+          className={
+            admin
+              ? 'adm-icon-btn -mr-2'
+              : `inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                  basket ? 'border-roast/25 text-roast hover:bg-roast/10' : 'border-line-strong text-sand hover:bg-sand/10'
+                }`
+          }
           aria-label="Tutup"
         >
           <X className="h-5 w-5" aria-hidden="true" />
@@ -66,7 +83,9 @@ export default function Sheet({
 
       {footer && (
         <div
-          className={`shrink-0 border-t px-5 pt-4 lg:px-7 ${basket ? 'border-dashed border-roast/30 bg-[var(--kraft)]' : 'border-line bg-crema'}`}
+          className={`shrink-0 border-t px-5 pt-4 ${admin ? '' : 'lg:px-7'} ${
+            basket ? 'border-dashed border-roast/30 bg-[var(--kraft)]' : admin ? 'border-line bg-roast-deep' : 'border-line bg-crema'
+          }`}
           style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}
         >
           {footer}
