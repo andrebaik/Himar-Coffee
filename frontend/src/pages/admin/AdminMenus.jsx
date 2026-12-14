@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Plus, Search, Pencil, Trash2, X } from 'lucide-react';
 import client, { normalizeError } from '../../api/client.js';
 import AdminLayout from '../../features/admin/AdminLayout.jsx';
+import AdmSegmented from '../../features/admin/ui/AdmSegmented.jsx';
 import AdminDialog from '../../features/admin/AdminDialog.jsx';
 import MenuFormModal from '../../features/admin/MenuFormModal.jsx';
 import ErrorMessage from '../../components/ErrorMessage.jsx';
@@ -148,18 +149,13 @@ export default function AdminMenus() {
           </div>
 
           {categories.length > 0 && (
-            <div role="group" aria-label="Filter kategori menu" className="adm-seg min-w-0">
-              {['', ...categories].map((cat) => (
-                <button
-                  key={cat || 'all'}
-                  type="button"
-                  aria-pressed={selectedCategory === cat}
-                  onClick={() => setSelectedCategory(cat)}
-                >
-                  {cat || 'Semua'}
-                </button>
-              ))}
-            </div>
+            <AdmSegmented
+              ariaLabel="Filter kategori menu"
+              className="min-w-0"
+              value={selectedCategory}
+              onChange={setSelectedCategory}
+              items={['', ...categories].map((cat) => ({ value: cat, label: cat || 'Semua' }))}
+            />
           )}
         </div>
 

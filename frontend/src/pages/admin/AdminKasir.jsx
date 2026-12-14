@@ -4,6 +4,9 @@ import { RefreshCw, Volume2, VolumeX, WifiOff, AlertCircle } from 'lucide-react'
 import toast from 'react-hot-toast';
 import AdminLayout from '../../features/admin/AdminLayout.jsx';
 import KasirOrderCard from '../../features/admin/kasir/KasirOrderCard.jsx';
+import AdmSegmented from '../../features/admin/ui/AdmSegmented.jsx';
+import CountNumber from '../../features/admin/ui/CountNumber.jsx';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import useOrderChime from '../../features/admin/kasir/useOrderChime.js';
 import { getKasirTag } from '../../features/admin/orderLabels.js';
 import { getActiveOrders, updateOrderFulfillment } from '../../api/orders.js';
@@ -39,6 +42,7 @@ const newOrderMessage = (fresh) =>
     : `${fresh.length} pesanan baru masuk`;
 
 export default function AdminKasir() {
+  const reduceMotion = useReducedMotion();
   const [orders, setOrders] = useState([]);
   const [loaded, setLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);
@@ -229,8 +233,12 @@ export default function AdminKasir() {
       meta={
         loaded && (
           <>
-            <span>{orders.length} aktif</span>
-            {waitingCount > 0 && <span className="text-foam">{waitingCount} menunggu diracik</span>}
+            <span><CountNumber value={orders.length} /> aktif</span>
+            {waitingCount > 0 && (
+              <span className="text-foam">
+                <CountNumber value={waitingCount} /> menunggu diracik
+              </span>
+            )}
           </>
         )
       }
@@ -292,14 +300,12 @@ export default function AdminKasir() {
       }
     >
       <div className="space-y-4">
-        <div className="adm-seg" role="group" aria-label="Filter jenis pesanan">
-          {FILTERS.map((f) => (
-            <button key={f.key} type="button" aria-pressed={filter === f.key} onClick={() => setFilter(f.key)}>
-              {f.label}
-              <span className="tabular-nums text-husk">{filterCounts[f.key]}</span>
-            </button>
-          ))}
-        </div>
+        <AdmSegmented
+          ariaLabel="Filter jenis pesanan"
+          value={filter}
+          onChange={setFilter}
+          items={FILTERS.map((f) => ({ value: f.key, label: f.label, count: filterCounts[f.key] }))}
+        />
 
         {hasError && (
           <p role="alert" className="flex items-center gap-2 border-l-2 border-bara pl-3 text-sm text-bara">
@@ -340,25 +346,19 @@ export default function AdminKasir() {
         ) : (
           loaded && (
             <>
-              <div className="adm-seg grid w-full grid-cols-3 lg:hidden" role="tablist" aria-label="Kolom papan kasir">
-                {COLUMNS.map((col) => {
-                  const count = visible.filter((o) => col.statuses.includes(statusOf(o))).length;
-                  return (
-                    <button
-                      key={col.key}
-                      type="button"
-                      role="tab"
-                      aria-selected={tab === col.key}
-                      aria-pressed={tab === col.key}
-                      onClick={() => setTab(col.key)}
-                      className="justify-center"
-                    >
-                      {col.title}
-                      <span className="tabular-nums text-husk">{count}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              <AdmSegmented
+                role="tablist"
+                ariaLabel="Kolom papan kasir"
+                className="grid w-full grid-cols-3 lg:hidden"
+                buttonClassName="justify-center"
+                value={tab}
+                onChange={setTab}
+                items={COLUMNS.map((col) => ({
+                  value: col.key,
+                  label: col.title,
+                  count: visible.filter((o) => col.statuses.includes(statusOf(o))).length,
+                }))}
+              />
 
               <div className="grid items-start gap-4 lg:grid-cols-3">
                 {COLUMNS.map((col) => {
@@ -372,22 +372,32 @@ export default function AdminKasir() {
                     >
                       <div className="mb-3 hidden items-baseline justify-between border-b border-line pb-2 lg:flex">
                         <h2 className="text-base font-semibold text-foam">{col.title}</h2>
-                        <span className="text-sm tabular-nums text-husk">{list.length}</span>
+                        <CountNumber value={list.length} className="text-sm text-husk" />
                       </div>
                       {list.length === 0 ? (
                         <p className="py-6 text-center text-sm text-husk">Kosong</p>
                       ) : (
                         <div className="space-y-3">
-                          {list.map((order) => (
-                            <KasirOrderCard
-                              key={order.id}
-                              order={order}
-                              isNew={highlighted.has(order.id)}
-                              isBusy={busyIds.has(order.id)}
-                              waitMinutes={waitMinutes(order)}
-                              onAdvance={handleAdvance}
-                            />
-                          ))}
+                          <AnimatePresence initial={false}>
+                            {list.map((order) => (
+                              <motion.div
+                                key={order.id}
+                                layout={reduceMotion ? false : 'position'}
+                                initial={reduceMotion ? false : { opacity: 0, y: -8 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={reduceMotion ? undefined : { opacity: 0, transition: { duration: 0.12 } }}
+                                transition={{ duration: 0.2, ease: 'easeOut' }}
+                              >
+                                <KasirOrderCard
+                                  order={order}
+                                  isNew={highlighted.has(order.id)}
+                                  isBusy={busyIds.has(order.id)}
+                                  waitMinutes={waitMinutes(order)}
+                                  onAdvance={handleAdvance}
+                                />
+                              </motion.div>
+                            ))}
+                          </AnimatePresence>
                         </div>
                       )}
                     </section>

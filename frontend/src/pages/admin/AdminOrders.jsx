@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Search, RefreshCw, ChevronLeft, ChevronRight, AlertTriangle, X } from 'lucide-react';
 import AdminLayout from '../../features/admin/AdminLayout.jsx';
+import CountNumber from '../../features/admin/ui/CountNumber.jsx';
 import AdminDialog from '../../features/admin/AdminDialog.jsx';
 import OrderRow from '../../features/admin/orders/OrderRow.jsx';
 import OrderDetail from '../../features/admin/orders/OrderDetail.jsx';
@@ -158,8 +159,12 @@ export default function AdminOrders() {
       title="Pesanan masuk"
       meta={
         <>
-          <span>{total} pesanan</span>
-          {activePaidCount > 0 && <span className="text-foam">{activePaidCount} perlu diproses</span>}
+          <span><CountNumber value={total} /> pesanan</span>
+          {activePaidCount > 0 && (
+            <span className="text-foam">
+              <CountNumber value={activePaidCount} /> perlu diproses
+            </span>
+          )}
         </>
       }
       mobileAction={
