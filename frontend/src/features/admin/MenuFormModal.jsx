@@ -237,7 +237,7 @@ export default function MenuFormModal({
               list="category-suggestions"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              placeholder="Signature Coffee, Coffee Based..."
+              placeholder="Misal: Signature Coffee"
               aria-invalid={Boolean(fieldErrors.category)}
               className={`${inputBase} ${
                 fieldErrors.category ? 'border-sand' : 'border-line-strong'

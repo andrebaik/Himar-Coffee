@@ -346,7 +346,7 @@ export default function AdminLayout({
             <div className="min-w-0">
               <h1 className="headline text-[clamp(1.75rem,3.2vw,2.5rem)] leading-tight">{title}</h1>
               {description && (
-                <p className="mt-2 max-w-[60ch] text-sm leading-6 text-husk">{description}</p>
+                <p className="mt-2 max-w-[68ch] text-sm leading-6 text-husk">{description}</p>
               )}
               {meta && (
                 <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-husk">

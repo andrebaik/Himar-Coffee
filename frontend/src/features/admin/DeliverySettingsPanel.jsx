@@ -157,7 +157,7 @@ export default function DeliverySettingsPanel() {
           type="button"
           aria-expanded={showRates}
           onClick={() => setShowRates((prev) => !prev)}
-          className="btn-ghost min-h-11 w-fit px-4 text-sm"
+          className="btn-ghost min-h-11 w-fit shrink-0 whitespace-nowrap px-4 text-sm"
         >
           <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
           {showRates ? 'Tutup tarif & minimum' : 'Atur minimum & ongkir'}
