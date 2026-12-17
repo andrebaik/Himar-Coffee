@@ -23,6 +23,7 @@ const AdminTables = lazy(() => import('./pages/admin/AdminTables.jsx'));
 const TablePrint = lazy(() => import('./pages/admin/TablePrint.jsx'));
 const AdminMenus = lazy(() => import('./pages/admin/AdminMenus.jsx'));
 const AdminEvents = lazy(() => import('./pages/admin/AdminEvents.jsx'));
+const AdminGallery = lazy(() => import('./pages/admin/AdminGallery.jsx'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard.jsx'));
 const AdminChatLogs = lazy(() => import('./pages/admin/AdminChatLogs.jsx'));
 
@@ -172,6 +173,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <AdminEvents />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/adminhimar/galeri"
+            element={
+              <ProtectedRoute>
+                <AdminGallery />
               </ProtectedRoute>
             }
           />

@@ -4,6 +4,7 @@ import useAdminTheme from './useAdminTheme.js';
 import {
   Coffee,
   CalendarDays,
+  Images,
   BarChart3,
   MessageSquare,
   ReceiptText,
@@ -37,6 +38,7 @@ const NAV_GROUPS = [
     items: [
       { name: 'Katalog menu', path: '/adminhimar/menus', icon: Coffee },
       { name: 'Jadwal event', path: '/adminhimar/events', icon: CalendarDays },
+      { name: 'Galeri', path: '/adminhimar/galeri', icon: Images },
     ],
   },
   {
