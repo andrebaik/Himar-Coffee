@@ -39,7 +39,7 @@ function GalleryItem({ photo, onOpen }) {
             </>
           )}
         </span>
-        {photo.caption && <span className="mt-2 block px-1 text-sm leading-6 text-husk">{photo.caption}</span>}
+        {photo.caption && <span className="mt-2 block break-words px-1 text-sm leading-6 text-husk">{photo.caption}</span>}
       </button>
     </li>
   );

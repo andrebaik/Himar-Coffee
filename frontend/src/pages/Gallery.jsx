@@ -33,15 +33,19 @@ export default function Gallery() {
   const [openIndex, setOpenIndex] = useState(null);
   const triggerRef = useRef(null);
 
+  // Hanya respons permintaan terakhir yang dipakai, supaya ganti filter cepat tidak tertukar.
+  const requestRef = useRef(0);
   const load = async () => {
+    const requestId = ++requestRef.current;
     setLoading(true);
     setError(null);
     try {
-      setPhotos(await getGallery(category || undefined));
+      const items = await getGallery(category || undefined);
+      if (requestId === requestRef.current) setPhotos(items);
     } catch (err) {
-      setError(normalizeError(err).message);
+      if (requestId === requestRef.current) setError(normalizeError(err).message);
     } finally {
-      setLoading(false);
+      if (requestId === requestRef.current) setLoading(false);
     }
   };
 

@@ -263,6 +263,24 @@ describe('admin galeri', () => {
     expect(res.status).toBe(400);
   });
 
+  it('PUT order: daftar tidak lengkap → 400 dan urutan tidak berubah', async () => {
+    const a = seed({ sort_order: 0 });
+    const b = seed({ sort_order: 1 });
+    const res = await request(app).put('/api/v1/admin/gallery/order').set(AUTH).send({ ids: [b.id] });
+    expect(res.status).toBe(400);
+    expect(h.state.gallery_photos.map((p) => p.sort_order)).toEqual([0, 1]);
+    expect(a.sort_order).toBe(0);
+  });
+
+  it('DELETE tidak menyentuh file di luar folder gallery/ (mis. foto menu)', async () => {
+    const menuImg = 'https://example.supabase.co/storage/v1/object/public/menu-images/menus/kopi.jpg';
+    const p = seed({ image_url: menuImg });
+    const res = await request(app).delete(`/api/v1/admin/gallery/${p.id}`).set(AUTH);
+    expect(res.status).toBe(200);
+    expect(h.state.gallery_photos).toHaveLength(0);
+    expect(h.deleteImage).not.toHaveBeenCalled();
+  });
+
   it('PUT order: sort_order mengikuti indeks', async () => {
     const a = seed({ sort_order: 0 });
     const b = seed({ sort_order: 1 });

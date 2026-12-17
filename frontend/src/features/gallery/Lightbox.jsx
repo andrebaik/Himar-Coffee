@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useIsPresent, useReducedMotion } from 'motion/react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { photoAlt } from './GalleryGrid.jsx';
 
@@ -8,6 +8,7 @@ const SWIPE_THRESHOLD = 80;
 
 export default function Lightbox({ photos, index, onClose, onIndexChange }) {
   const reduceMotion = useReducedMotion();
+  const isPresent = useIsPresent();
   const dialogRef = useRef(null);
   const closeRef = useRef(null);
   const directionRef = useRef(0);
@@ -31,6 +32,8 @@ export default function Lightbox({ photos, index, onClose, onIndexChange }) {
   }, []);
 
   useEffect(() => {
+    // Saat sedang memudar keluar, tombol keyboard tidak boleh membuka/menutup lagi.
+    if (!isPresent) return undefined;
     const onKey = (e) => {
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -41,11 +44,17 @@ export default function Lightbox({ photos, index, onClose, onIndexChange }) {
         go(-1);
       } else if (e.key === 'Tab') {
         // Fokus tetap di dalam dialog.
-        const focusables = dialogRef.current?.querySelectorAll('button:not([disabled])');
-        if (!focusables || focusables.length === 0) return;
+        // Hanya tombol yang terlihat (panah disembunyikan di layar sempit).
+        const focusables = Array.from(
+          dialogRef.current?.querySelectorAll('button:not([disabled])') || []
+        ).filter((el) => el.offsetParent !== null);
+        if (focusables.length === 0) return;
         const first = focusables[0];
         const last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
+        if (!dialogRef.current.contains(document.activeElement)) {
+          e.preventDefault();
+          first.focus();
+        } else if (e.shiftKey && document.activeElement === first) {
           e.preventDefault();
           last.focus();
         } else if (!e.shiftKey && document.activeElement === last) {
@@ -149,7 +158,7 @@ export default function Lightbox({ photos, index, onClose, onIndexChange }) {
       </div>
 
       <div className="min-h-16 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-center sm:px-6">
-        {photo.caption && <p className="mx-auto max-w-[60ch] text-foam/85">{photo.caption}</p>}
+        {photo.caption && <p className="mx-auto max-w-[60ch] break-words text-foam/85">{photo.caption}</p>}
         {total > 1 && <p className="mt-1 text-xs text-husk sm:hidden">Geser untuk foto lain</p>}
       </div>
     </motion.div>,

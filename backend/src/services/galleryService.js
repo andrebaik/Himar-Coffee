@@ -16,6 +16,8 @@ const fail = (error, message) => {
   throw new AppError('INTERNAL_ERROR', 500, message);
 };
 
+const isGalleryFile = (url) => typeof url === 'string' && url.includes('/menu-images/gallery/');
+
 const normalizeCaption = (caption) => {
   if (caption === undefined) return undefined;
   const text = typeof caption === 'string' ? caption.trim() : '';
@@ -93,7 +95,8 @@ export const deletePhoto = async (id) => {
   const { error } = await supabaseAdmin.from(TABLE).delete().eq('id', id);
   if (error) fail(error, 'Gagal menghapus foto');
 
-  await deleteImage(existing.image_url);
+  // Hanya file milik galeri yang ikut dihapus; URL lain (mis. foto menu) bisa dipakai bersama.
+  if (isGalleryFile(existing.image_url)) await deleteImage(existing.image_url);
 };
 
 export const reorderPhotos = async (ids) => {
@@ -102,8 +105,8 @@ export const reorderPhotos = async (ids) => {
 
   // Validasi semua id dulu supaya urutan tidak berubah sebagian.
   const known = new Set((rows || []).map((r) => r.id));
-  if (ids.some((id) => !known.has(id))) {
-    throw new AppError('VALIDATION_ERROR', 400, 'Ada foto yang tidak dikenal di daftar urutan');
+  if (ids.length !== known.size || ids.some((id) => !known.has(id))) {
+    throw new AppError('VALIDATION_ERROR', 400, 'Daftar urutan harus memuat semua foto galeri tepat satu kali');
   }
 
   const now = new Date().toISOString();
