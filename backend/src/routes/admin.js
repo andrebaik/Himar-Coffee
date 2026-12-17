@@ -18,6 +18,13 @@ import { tableCountSchema, tableIdSchema } from '../validators/tableValidator.js
 import * as tableController from '../controllers/tableController.js';
 import { menuIdSchema } from '../validators/menuValidator.js';
 import { eventIdSchema } from '../validators/eventValidator.js';
+import * as galleryController from '../controllers/galleryController.js';
+import {
+  galleryIdSchema,
+  galleryCreateSchema,
+  galleryUpdateSchema,
+  galleryOrderSchema,
+} from '../validators/galleryValidator.js';
 
 const router = Router();
 const upload = multer({
@@ -38,6 +45,18 @@ router.post('/events', validate(eventCreateSchema), adminController.createEvent)
 router.put('/events/:id', validate(eventIdSchema, 'params'), validate(eventCreateSchema), adminController.updateEvent);
 router.delete('/events/:id', validate(eventIdSchema, 'params'), adminController.deleteEvent);
 router.get('/events', adminController.getAllEvents);
+
+// Galeri foto (rute /order sebelum /:id)
+router.get('/gallery', galleryController.getAdminGallery);
+router.post('/gallery', validate(galleryCreateSchema), galleryController.createGalleryPhoto);
+router.put('/gallery/order', validate(galleryOrderSchema), galleryController.reorderGallery);
+router.put(
+  '/gallery/:id',
+  validate(galleryIdSchema, 'params'),
+  validate(galleryUpdateSchema),
+  galleryController.updateGalleryPhoto
+);
+router.delete('/gallery/:id', validate(galleryIdSchema, 'params'), galleryController.deleteGalleryPhoto);
 
 // Upload
 router.post('/uploads', upload.single('file'), adminController.uploadFile);

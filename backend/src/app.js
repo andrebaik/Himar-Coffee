@@ -9,6 +9,7 @@ import { success } from './utils/response.js';
 import { AppError } from './utils/AppError.js';
 import menuRoutes from './routes/menus.js';
 import eventRoutes from './routes/events.js';
+import galleryRoutes from './routes/gallery.js';
 import authRoutes from './routes/auth.js';
 import adminRoutes from './routes/admin.js';
 import orderRoutes from './routes/orders.js';
@@ -60,6 +61,7 @@ app.get('/api/v1/health', (req, res) => {
 
 app.use('/api/v1/menus', menuRoutes);
 app.use('/api/v1/events', eventRoutes);
+app.use('/api/v1/gallery', galleryRoutes);
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/admin', adminRoutes);
 app.use('/api/v1/orders', orderRoutes);
