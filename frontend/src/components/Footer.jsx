@@ -24,6 +24,7 @@ export default function Footer() {
           <Link className="link-night w-fit no-underline hover:underline" to="/beranda">Beranda</Link>
           <Link className="link-night w-fit no-underline hover:underline" to="/menu">Menu</Link>
           <Link className="link-night w-fit no-underline hover:underline" to="/events">Event</Link>
+          <Link className="link-night w-fit no-underline hover:underline" to="/galeri">Galeri</Link>
           <Link className="link-night w-fit no-underline hover:underline" to="/kunjungi">Kunjungi kedai</Link>
           <a className="link-night w-fit no-underline hover:underline" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
             WhatsApp barista

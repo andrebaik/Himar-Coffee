@@ -8,6 +8,7 @@ import Landing from './pages/Landing.jsx';
 const Home = lazy(() => import('./pages/Home.jsx'));
 const Menu = lazy(() => import('./pages/Menu.jsx'));
 const Events = lazy(() => import('./pages/Events.jsx'));
+const Gallery = lazy(() => import('./pages/Gallery.jsx'));
 const Visit = lazy(() => import('./pages/Visit.jsx'));
 const Checkout = lazy(() => import('./pages/Checkout.jsx'));
 const OrderStatus = lazy(() => import('./pages/OrderStatus.jsx'));
@@ -71,6 +72,14 @@ function App() {
             element={
               <Layout>
                 <Events />
+              </Layout>
+            }
+          />
+          <Route
+            path="/galeri"
+            element={
+              <Layout>
+                <Gallery />
               </Layout>
             }
           />

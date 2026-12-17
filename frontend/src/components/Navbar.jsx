@@ -15,6 +15,7 @@ const navLinks = [
   { name: 'Beranda', path: '/beranda' },
   { name: 'Menu', path: '/menu' },
   { name: 'Event', path: '/events' },
+  { name: 'Galeri', path: '/galeri' },
   { name: 'Kunjungi', path: '/kunjungi' },
 ];
 
