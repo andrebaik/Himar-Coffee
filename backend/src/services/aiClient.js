@@ -17,11 +17,13 @@ export const chat = async ({ session_id, message }) => {
   }
 
   try {
+    // Mode 'simple': Space chatbot tim DS (POST /chat { text }, tanpa kunci internal).
+    const simple = config.AI_SERVICE_MODE === 'simple';
     const res = await axios.post(
-      `${config.AI_SERVICE_URL}/api/v1/chat`,
-      { session_id, message },
+      simple ? `${config.AI_SERVICE_URL}/chat` : `${config.AI_SERVICE_URL}/api/v1/chat`,
+      simple ? { text: String(message).slice(0, 500) } : { session_id, message },
       {
-        headers: { 'X-Internal-Key': config.INTERNAL_API_KEY },
+        headers: simple ? {} : { 'X-Internal-Key': config.INTERNAL_API_KEY },
         timeout: Number(config.AI_TIMEOUT_MS) || 20000,
       }
     );
@@ -67,7 +69,8 @@ export const chat = async ({ session_id, message }) => {
 };
 
 export const triggerReindex = async () => {
-  if (config.AI_MOCK === 'true' || !config.AI_SERVICE_URL) {
+  // Mode 'simple' tidak punya endpoint reindex: datanya statis di Space.
+  if (config.AI_MOCK === 'true' || !config.AI_SERVICE_URL || config.AI_SERVICE_MODE === 'simple') {
     return;
   }
 
