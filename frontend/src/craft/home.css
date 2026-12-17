@@ -376,6 +376,17 @@
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--craft-black);
+  /* Dua warna: 54px atas (yang menumpuk di foto) krem, sisanya hitam di latar krem.
+     Angka 54px harus sama dengan margin-top negatif di atas. */
+  --story-word-overlap: 54px;
+  background-image: linear-gradient(
+    to bottom,
+    var(--craft-bg, #fdf8f0) var(--story-word-overlap),
+    var(--craft-black) var(--story-word-overlap)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .craft-scope .craft-story-about-head {

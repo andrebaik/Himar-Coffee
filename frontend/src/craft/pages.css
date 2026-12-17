@@ -282,6 +282,69 @@
   color: #6f4e2a;
 }
 
+/* Gambar garis penghias judul kategori (craft/components/MenuSketch.jsx).
+   Slotnya setinggi 0 sehingga tata letak tidak bergeser: gambar "berdiri" di garis
+   bawah judul (di ujung kanan, atau di tengah bila ada catatan) dan menjulang ke atas.
+   --sketch-box = sisi terpanjang gambar. */
+.craft-scope .craft-menu-section-header {
+  position: relative;
+}
+
+.craft-scope .craft-menu-sketch {
+  --sketch-box: clamp(76px, 7.2vw, 110px);
+  --sketch-h: min(var(--sketch-box), calc(var(--sketch-box) / var(--sketch-ratio, 1)));
+  --sketch-w: calc(var(--sketch-h) * var(--sketch-ratio, 1));
+  position: relative;
+  flex: 0 0 var(--sketch-w);
+  align-self: flex-end;
+  height: 0;
+  color: #a8835c;
+  pointer-events: none;
+}
+
+.craft-scope .craft-menu-sketch svg {
+  position: absolute;
+  right: 0;
+  bottom: -12px;
+  width: var(--sketch-w);
+  height: var(--sketch-h);
+  overflow: visible;
+  opacity: 0.5;
+  stroke-width: 1.3;
+}
+
+.craft-scope .craft-menu-sketch svg * {
+  vector-effect: non-scaling-stroke;
+}
+
+/* Layar lebar: ada ruang kosong di samping isi, jadi gambar pindah ke sana,
+   bergantian kanan dan kiri, di tengah ruang samping dan tidak lebih lebar darinya.
+   --sketch-gutter = jarak tepi isi ke tepi layar (wadah maks 1520px + padding 52px,
+   dikurangi kira-kira lebar scrollbar). */
+@media (min-width: 1700px) {
+  .craft-scope .craft-menu-sketch {
+    --sketch-gutter: calc((100vw - 1520px) / 2 + 52px - 8px);
+    --sketch-box: min(150px, calc(var(--sketch-gutter) - 48px));
+    position: static;
+    flex-basis: 0;
+  }
+
+  .craft-scope .craft-menu-sketch svg {
+    top: -20px;
+    bottom: auto;
+  }
+
+  .craft-scope .craft-menu-sketch.is-right svg {
+    left: calc(100% + (var(--sketch-gutter) - var(--sketch-w)) / 2);
+    right: auto;
+  }
+
+  .craft-scope .craft-menu-sketch.is-left svg {
+    right: calc(100% + (var(--sketch-gutter) - var(--sketch-w)) / 2);
+    left: auto;
+  }
+}
+
 /* Two-column Craft Food Menu Grid (menu.html 418c9ea / 8cf675f) */
 .craft-scope .craft-food-menu-grid {
   display: grid;
@@ -451,25 +514,30 @@
   overflow: hidden;
 }
 
+/* Tombol tambah bergaya sama dengan tombol tutup (craft-close-btn is-on-light):
+   tanpa garis kotak, latar lembut, sudut membulat, keemasan saat disentuh */
 .craft-scope button.craft-food-add-btn {
   flex-shrink: 0;
+  width: 40px;
+  height: 40px;
   min-width: 40px;
   min-height: 40px;
   padding: 0 !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--craft-black) !important;
-  color: var(--craft-white) !important;
-  border: 1px solid var(--craft-black) !important;
+  background-color: rgba(40, 26, 19, 0.07) !important;
+  color: #281a13 !important;
+  border: 0 !important;
+  border-radius: 8px !important;
   cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .craft-scope button.craft-food-add-btn:hover,
 .craft-scope button.craft-food-add-btn:focus-visible {
-  background-color: var(--craft-bg) !important;
-  color: var(--craft-black) !important;
+  background-color: #c7a17a !important;
+  color: #000 !important;
 }
 
 /* ==========================================================================

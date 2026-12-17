@@ -38,6 +38,7 @@ export default function CraftShopGrid({ menus, onSelectMenu }) {
                   alt={`Foto ${menu.name}`}
                   aspectRatio="h-full w-full"
                   fallbackLabel={menu.name}
+                  fallback="emblem"
                 />
               </div>
             </div>

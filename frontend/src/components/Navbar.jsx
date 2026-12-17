@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, ShoppingBag, X } from 'lucide-react';
+import { ArrowRight, MapPin, Menu, ShoppingBag, X } from 'lucide-react';
 import { useCart } from '../features/cart/CartContext.jsx';
 import SocialLinks from './SocialLinks.jsx';
 import StoreStatus from './StoreStatus.jsx';
+import { getStoreStatus } from '../lib/hours.js';
+import { STORE_MAPS_URL } from '../lib/location.js';
 
 export const PUBLIC_NAV_LINKS = [
   { name: 'Beranda', path: '/' },
@@ -20,6 +22,9 @@ const isActivePath = (pathname, path) =>
 export function CraftMobileMenu({ isOpen, onClose }) {
   const location = useLocation();
   const isActive = (path) => isActivePath(location.pathname, path);
+  // Status buka dihitung ulang tiap kali menu dibuka
+  const status = isOpen ? getStoreStatus() : null;
+  const tabIndex = isOpen ? 0 : -1;
 
   return (
     <>
@@ -35,10 +40,15 @@ export function CraftMobileMenu({ isOpen, onClose }) {
       />
 
       <div className="mobile-menu-wrapper" aria-hidden={!isOpen}>
+        <Link to="/" onClick={onClose} className="craft-mobile-menu-brand" tabIndex={tabIndex}>
+          <img src="/logo/himar-emblem.webp" alt="" width="40" height="40" />
+          <span>Himar Coffee</span>
+        </Link>
+
         <button
           type="button"
           id="mobile-menu-close"
-          className="craft-mobile-close-btn"
+          className="craft-mobile-close-btn craft-close-btn is-on-light"
           onClick={onClose}
           aria-label="Tutup menu"
           tabIndex={isOpen ? 0 : -1}
@@ -50,7 +60,7 @@ export function CraftMobileMenu({ isOpen, onClose }) {
           <div className="menu-main-menu-container">
             <nav aria-label="Navigasi mobile">
               <ul id="mobile_main_menu" className="mobile-main-nav">
-                {PUBLIC_NAV_LINKS.map((link) => {
+                {PUBLIC_NAV_LINKS.map((link, index) => {
                   const active = isActive(link.path);
                   return (
                     <li
@@ -63,14 +73,44 @@ export function CraftMobileMenu({ isOpen, onClose }) {
                         aria-current={active ? 'page' : undefined}
                         tabIndex={isOpen ? 0 : -1}
                       >
-                        <span>{link.name}</span>
+                        <span className="craft-mobile-nav-label">
+                          <span className="craft-mobile-nav-index" aria-hidden="true">
+                            {String(index + 1).padStart(2, '0')}
+                          </span>
+                          <span>{link.name}</span>
+                        </span>
+                        <ArrowRight className="craft-mobile-nav-arrow" aria-hidden="true" />
                       </Link>
                     </li>
                   );
                 })}
               </ul>
             </nav>
-            <SocialLinks className="is-mobile-menu" tabIndex={isOpen ? 0 : -1} />
+          </div>
+
+          <div className="craft-mobile-menu-info">
+            {status && (
+              <Link
+                to="/kunjungi"
+                onClick={onClose}
+                tabIndex={tabIndex}
+                className={`craft-mobile-menu-status ${status.isOpen ? 'is-open' : ''}`}
+              >
+                <span className="craft-mobile-menu-status-dot" aria-hidden="true" />
+                {status.title} · {status.note.toLowerCase()}
+              </Link>
+            )}
+            <a
+              href={STORE_MAPS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              tabIndex={tabIndex}
+              className="craft-mobile-menu-address"
+            >
+              <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              Jl. Ahmad Yani No. 202, Garut Kota
+            </a>
+            <SocialLinks className="is-mobile-menu" tabIndex={tabIndex} />
           </div>
         </div>
       </div>
@@ -84,7 +124,6 @@ function BrandLink() {
       <img src="/logo/himar-emblem.webp" alt="" className="craft-brand-emblem" width="60" height="60" />
       <span className="craft-brand-text">
         <span className="craft-brand-name">Himar Coffee</span>
-        <span className="craft-brand-sub">Garut · Est. Priangan</span>
       </span>
     </Link>
   );

@@ -120,6 +120,12 @@ export function CartProvider({ children }) {
     }
   };
 
+  // Mengembalikan isi keranjang setelah dikosongkan (tombol "Batalkan" di notifikasi)
+  const restoreCart = (savedItems, savedNote = '') => {
+    setItems(savedItems);
+    setNote(savedNote);
+  };
+
   const totalQuantity = items.reduce((acc, cur) => acc + cur.quantity, 0);
   const signatureQuantity = items.reduce(
     (acc, cur) => acc + (cur.category === 'Signature Coffee' ? cur.quantity : 0),
@@ -148,6 +154,7 @@ export function CartProvider({ children }) {
         updateQuantity,
         removeFromCart,
         clearCart,
+        restoreCart,
         totalQuantity,
         signatureQuantity,
         estimatedTotal,

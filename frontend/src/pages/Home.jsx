@@ -10,9 +10,11 @@ import ErrorMessage from '../components/ErrorMessage.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import HomeHeroSlider from '../craft/components/HomeHeroSlider.jsx';
 import CraftSignatureGrid from '../craft/components/CraftSignatureGrid.jsx';
+import CraftSignatureMobile from '../craft/components/CraftSignatureMobile.jsx';
 import CraftShopGrid from '../craft/components/CraftShopGrid.jsx';
 import CraftEventListItem from '../craft/components/CraftEventListItem.jsx';
 import { STORE_MAPS_URL } from '../lib/location.js';
+import { useIsMobile } from '../lib/useIsMobile.js';
 import { useCraftPlugins } from '../craft/useCraftPlugins.js';
 
 const storyImage = '/images/himar-editorial-2.jpg';
@@ -53,6 +55,8 @@ function deduplicateMenus(list) {
 }
 
 export default function Home() {
+  const isMobile = useIsMobile();
+  const SignatureMenus = isMobile ? CraftSignatureMobile : CraftSignatureGrid;
   const [featuredMenus, setFeaturedMenus] = useState([]);
   const [catalogMenus, setCatalogMenus] = useState([]);
   const [bestSellerNames, setBestSellerNames] = useState([]);
@@ -157,7 +161,7 @@ export default function Home() {
     }));
   }, [allAvailableMenus, signatureMenus, bestSellerNames, featuredMenus]);
 
-  const dynamicPluginKey = `home-dyn:${signatureMenus.length}-${shopMenus.length}-${upcomingEvents.length}`;
+  const dynamicPluginKey = `home-dyn:${isMobile}-${signatureMenus.length}-${shopMenus.length}-${upcomingEvents.length}`;
   useCraftPlugins(dynamicPluginKey, {
     ready: !loadingMenus && !loadingEvents,
     scopeRef: dynamicScopeRef,
@@ -260,7 +264,7 @@ export default function Home() {
                 }
               />
             ) : (
-              <CraftSignatureGrid menus={signatureMenus} onSelectMenu={setSelectedMenu} />
+              <SignatureMenus menus={signatureMenus} onSelectMenu={setSelectedMenu} />
             )}
           </div>
         </section>

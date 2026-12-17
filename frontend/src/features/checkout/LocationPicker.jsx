@@ -32,6 +32,8 @@ export default function LocationPicker({ value, onChange }) {
       [STORE_COORDS.lat, STORE_COORDS.lng],
       15
     );
+    // Tulisan "Leaflet" dihapus; atribusi OpenStreetMap wajib tetap ada (lisensi ODbL), dibuat samar lewat CSS.
+    map.attributionControl.setPrefix(false);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -83,7 +85,7 @@ export default function LocationPicker({ value, onChange }) {
       ref={containerRef}
       role="application"
       aria-label="Peta untuk memilih titik lokasi pengantaran"
-      className="isolate h-80 w-full border border-black bg-white"
+      className="himar-location-map isolate h-80 w-full border border-black bg-white"
     />
   );
 }

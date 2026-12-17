@@ -89,7 +89,7 @@ export default function EventDetail() {
                 <ImageWithFallback
                   src={getEventImage(event)}
                   alt={`Poster ${event.title}`}
-                  aspectRatio="aspect-[4/5]"
+                  aspectRatio={getEventImage(event) ? 'aspect-[4/5]' : 'aspect-[16/9] md:aspect-[4/5]'}
                   fallbackLabel="Poster event belum tersedia"
                 />
               </div>

@@ -49,6 +49,7 @@ export default function MenuCard({ menu, onSelect }) {
             alt={`Foto ${menu.name}`}
             aspectRatio="h-full w-full"
             fallbackLabel="Foto menu belum tersedia"
+            fallback="emblem"
           />
         </div>
 

@@ -238,12 +238,12 @@ export default function Checkout() {
 
   if (items.length === 0) {
     return (
-      <div className="craft-ui-layer bg-[#fffbf2] py-24 text-black">
+      <div className="craft-ui-layer bg-[#fffbf2] py-14 md:py-24 text-black">
         <div className="mx-auto max-w-2xl px-6 text-center">
           <ShoppingBag className="mx-auto mb-5 h-10 w-10 text-[#6f4e2a]" aria-hidden="true" />
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#6f4e2a]">Keranjang Kosong</p>
           <h1
-            className="mt-4 text-4xl uppercase leading-[0.98] text-black md:text-5xl"
+            className="mt-4 text-3xl uppercase leading-[0.98] text-black md:text-5xl"
             style={{ fontFamily: 'var(--craft-font-display)' }}
           >
             Belum ada pesanan untuk di-checkout.
@@ -266,15 +266,15 @@ export default function Checkout() {
   return (
     <div className="craft-ui-layer bg-[#fffbf2] text-black">
       <section className="border-b border-black bg-[#1e1d19] text-white">
-        <div className="mx-auto max-w-[1520px] px-4 py-12 sm:px-8 md:py-16 lg:px-12">
+        <div className="mx-auto max-w-[1520px] px-4 py-8 sm:px-8 md:py-16 lg:px-12">
           <p
-            className="text-3xl text-[#c7a17a]"
+            className="text-2xl md:text-3xl text-[#c7a17a]"
             style={{ fontFamily: 'var(--craft-font-script)' }}
           >
             Checkout Online · Midtrans
           </p>
           <h1
-            className="mt-2 text-4xl uppercase leading-[0.96] tracking-[0.02em] text-white md:text-6xl"
+            className="mt-2 text-3xl uppercase leading-[0.96] tracking-[0.02em] text-white md:text-6xl"
             style={{ fontFamily: 'var(--craft-font-display)' }}
           >
             Selesaikan pesananmu.
@@ -282,12 +282,12 @@ export default function Checkout() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-[1170px] px-6 py-12 md:py-16">
+      <div className="mx-auto max-w-[1170px] px-4 py-8 sm:px-6 md:py-16">
         <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr]">
           {/* Form pelanggan & metode */}
           <section aria-label="Data pemesan">
             <h2
-              className="border-b border-black pb-3 text-3xl uppercase tracking-[0.03em] text-black"
+              className="border-b border-black pb-3 text-2xl md:text-3xl uppercase tracking-[0.03em] text-black"
               style={{ fontFamily: 'var(--craft-font-display)' }}
             >
               Data Pemesan
@@ -337,7 +337,7 @@ export default function Checkout() {
             </div>
 
             <h2
-              className="mt-10 border-b border-black pb-3 text-3xl uppercase tracking-[0.03em] text-black"
+              className="mt-10 border-b border-black pb-3 text-2xl md:text-3xl uppercase tracking-[0.03em] text-black"
               style={{ fontFamily: 'var(--craft-font-display)' }}
             >
               Metode Pesanan
@@ -551,7 +551,7 @@ export default function Checkout() {
           <Reveal variant="up" delay={100} className="h-fit">
             <section aria-label="Ringkasan pesanan" className="border border-black bg-white p-6 md:p-8">
               <h2
-                className="text-3xl uppercase tracking-[0.03em] text-black"
+                className="text-2xl md:text-3xl uppercase tracking-[0.03em] text-black"
                 style={{ fontFamily: 'var(--craft-font-display)' }}
               >
                 Ringkasan Pesanan
@@ -569,6 +569,7 @@ export default function Checkout() {
                           alt=""
                           aspectRatio="h-full w-full"
                           fallbackLabel=""
+                          fallback="emblem"
                         />
                       </div>
                       <div className="min-w-0 flex-1">
@@ -605,7 +606,7 @@ export default function Checkout() {
                 <div className="flex justify-between border-t border-black pt-3 text-base">
                   <dt className="font-bold uppercase tracking-[0.06em] text-black">Total bayar</dt>
                   <dd
-                    className="text-3xl leading-none text-black"
+                    className="text-2xl md:text-3xl leading-none text-black"
                     style={{ fontFamily: 'var(--craft-font-display)' }}
                   >
                     {formatRupiah(grandTotal)}

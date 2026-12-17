@@ -41,7 +41,7 @@ export default function CraftEventListItem({ event }) {
             <ImageWithFallback
               src={getEventImage(event)}
               alt={`Poster ${event.title}`}
-              aspectRatio="h-full min-h-[240px] w-full"
+              aspectRatio="h-full min-h-[168px] w-full md:min-h-[240px]"
               fallbackLabel="Poster event belum tersedia"
             />
           </div>

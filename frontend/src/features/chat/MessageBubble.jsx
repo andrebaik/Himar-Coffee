@@ -8,7 +8,7 @@ export default function MessageBubble({ message, onRetry, onClosePanel }) {
   if (message.sender === 'user') {
     return (
       <div className="bubble-enter mb-4 flex justify-end">
-        <div className="max-w-[84%] bg-black px-4 py-3 text-sm leading-6 text-white whitespace-pre-wrap">
+        <div className="max-w-[84%] rounded-lg bg-black px-4 py-3 text-sm leading-6 text-white whitespace-pre-wrap">
           {message.text}
         </div>
       </div>
@@ -18,7 +18,7 @@ export default function MessageBubble({ message, onRetry, onClosePanel }) {
   if (message.sender === 'error') {
     return (
       <div className="bubble-enter mb-4 flex justify-start">
-        <div className="max-w-[88%] border-l-2 border-black bg-[#f3ecde] px-4 py-3 text-sm leading-6 text-black">
+        <div className="max-w-[88%] rounded-lg bg-[#f1e8da] px-4 py-3 text-sm leading-6 text-black">
           <div className="flex items-start gap-3">
             <AlertCircle className="mt-1 h-4 w-4 shrink-0 text-black" aria-hidden="true" />
             <span className="whitespace-pre-wrap">{message.text}</span>
@@ -27,7 +27,7 @@ export default function MessageBubble({ message, onRetry, onClosePanel }) {
             <button
               type="button"
               onClick={() => onRetry(message.retryText)}
-              className="mt-3 inline-flex min-h-11 items-center gap-2 border border-black px-3 text-xs font-bold uppercase tracking-[0.08em] !text-black transition hover:!bg-black hover:!text-white"
+              className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-md border-0 !bg-white !px-3 text-xs font-bold uppercase tracking-[0.08em] !text-black transition hover:!bg-black hover:!text-white"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
               Coba lagi
@@ -40,11 +40,11 @@ export default function MessageBubble({ message, onRetry, onClosePanel }) {
 
   return (
     <div className="bubble-enter mb-4 flex items-start gap-3">
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center border border-black bg-white text-black">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#281a13] text-[#c7a17a]">
         <Coffee className="h-4 w-4" aria-hidden="true" />
       </div>
       <div className="max-w-[88%] space-y-3">
-        <div className="border border-black/20 bg-white px-4 py-3 text-sm leading-6 text-black whitespace-pre-wrap">
+        <div className="rounded-lg bg-white px-4 py-3 text-sm leading-6 text-black whitespace-pre-wrap">
           {message.text}
         </div>
 
@@ -60,7 +60,7 @@ export default function MessageBubble({ message, onRetry, onClosePanel }) {
                       navigate(action.path);
                       onClosePanel?.();
                     }}
-                    className="inline-flex min-h-11 items-center gap-2 border border-black !bg-white px-3 text-left text-xs font-bold uppercase tracking-[0.08em] !text-black transition hover:!bg-black hover:!text-white"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-md border-0 !bg-[#f1e8da] !px-3 text-left text-xs font-bold uppercase tracking-[0.08em] !text-[#281a13] transition hover:!bg-black hover:!text-white"
                   >
                     {action.label}
                   </button>
@@ -74,7 +74,7 @@ export default function MessageBubble({ message, onRetry, onClosePanel }) {
                     href={action.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center gap-2 border border-black bg-black px-3 text-xs font-bold uppercase tracking-[0.08em] text-white transition hover:bg-[#1e1d19]"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-md bg-black px-3 text-xs font-bold uppercase tracking-[0.08em] text-white transition hover:bg-[#1e1d19]"
                   >
                     <MessageSquare className="h-4 w-4" aria-hidden="true" />
                     {action.label}

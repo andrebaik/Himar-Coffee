@@ -138,7 +138,7 @@ export default function OrderStatus() {
       <div className="craft-ui-layer mx-auto max-w-3xl px-5 py-20 text-center text-black">
         <XCircle className="mx-auto mb-4 h-10 w-10 text-[#d22226]" aria-hidden="true" />
         <h1
-          className="text-4xl uppercase tracking-[0.03em] text-black"
+          className="text-3xl uppercase tracking-[0.03em] text-black md:text-4xl"
           style={{ fontFamily: 'var(--craft-font-display)' }}
         >
           Pesanan tidak ditemukan
@@ -173,15 +173,15 @@ export default function OrderStatus() {
   return (
     <div className="craft-ui-layer bg-[#fffbf2] text-black">
       <section className="border-b border-black bg-[#1e1d19] text-white">
-        <div className="mx-auto max-w-4xl px-5 py-10 md:py-14">
+        <div className="mx-auto max-w-4xl px-4 py-8 md:px-5 md:py-14">
           <p
-            className="text-3xl text-[#c7a17a]"
+            className="text-2xl md:text-3xl text-[#c7a17a]"
             style={{ fontFamily: 'var(--craft-font-script)' }}
           >
             Pelacakan Pesanan · {order.order_code}
           </p>
           <h1
-            className="mt-2 text-4xl uppercase leading-[0.96] tracking-[0.02em] text-white md:text-6xl"
+            className="mt-2 text-3xl uppercase leading-[0.96] tracking-[0.02em] text-white md:text-6xl"
             style={{ fontFamily: 'var(--craft-font-display)' }}
           >
             {meta.label}
@@ -196,7 +196,7 @@ export default function OrderStatus() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-4xl px-5 py-10 md:py-14">
+      <div className="mx-auto max-w-4xl px-4 py-8 md:px-5 md:py-14">
         <Reveal variant="up">
           <div className={`border p-5 md:p-6 ${meta.tone}`} role="status" aria-live="polite">
             <div className="flex items-center gap-3.5">
@@ -278,7 +278,7 @@ export default function OrderStatus() {
         <Reveal variant="up" delay={160}>
           <section aria-label="Detail pesanan" className="mt-8 border border-black bg-white p-6 md:p-8">
             <h2
-              className="flex items-center gap-2 text-3xl uppercase tracking-[0.03em] text-black"
+              className="flex items-center gap-2 text-2xl md:text-3xl uppercase tracking-[0.03em] text-black"
               style={{ fontFamily: 'var(--craft-font-display)' }}
             >
               <ReceiptText className="h-5 w-5 text-[#6f4e2a]" aria-hidden="true" />
@@ -318,7 +318,7 @@ export default function OrderStatus() {
               <div className="flex justify-between border-t border-black pt-3">
                 <dt className="font-bold uppercase tracking-[0.06em] text-black">Total</dt>
                 <dd
-                  className="text-3xl leading-none text-black"
+                  className="text-2xl md:text-3xl leading-none text-black"
                   style={{ fontFamily: 'var(--craft-font-display)' }}
                 >
                   {formatRupiah(order.total)}

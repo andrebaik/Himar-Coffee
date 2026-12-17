@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { X, Send } from 'lucide-react';
+import { X, Send, Star, CalendarDays, ShoppingBag, MessageCircle } from 'lucide-react';
 import { useChat, SUGGESTIONS } from './useChat.js';
 import MessageBubble from './MessageBubble.jsx';
 import { usePresence } from '../../components/Motion.jsx';
 
 // Setelah digulir sejauh ini, tombol mengecil jadi bulatan logo agar tidak menutupi konten
 const COMPACT_SCROLL_Y = 200;
+// Ikon kecil untuk tiap saran pertanyaan, urutannya mengikuti SUGGESTIONS
+const SUGGESTION_ICONS = [Star, CalendarDays, ShoppingBag];
 
 export default function ChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
@@ -86,7 +88,7 @@ export default function ChatWidget() {
           }`}
         >
           <section
-            className={`flex h-[100dvh] w-full flex-col border border-black bg-[#fffbf2] text-black transition-all duration-300 ease-[var(--ease-out-expo)] md:h-[min(42rem,calc(100dvh-8rem))] md:w-[25rem] md:origin-bottom-right md:shadow-[0_24px_70px_rgba(0,0,0,0.28)] ${
+            className={`flex h-[100dvh] w-full flex-col overflow-hidden bg-[#fdf8f0] md:rounded-xl text-black transition-all duration-300 ease-[var(--ease-out-expo)] md:h-[min(42rem,calc(100dvh-8rem))] md:w-[25rem] md:origin-bottom-right md:shadow-[0_24px_70px_rgba(0,0,0,0.28)] ${
               isEntered ? 'translate-y-0 opacity-100 md:scale-100' : 'translate-y-5 opacity-0 md:scale-95'
             }`}
             role="dialog"
@@ -109,7 +111,7 @@ export default function ChatWidget() {
                 ref={closeButtonRef}
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center border border-white/30 !text-white transition-colors duration-200 hover:border-[#c7a17a] hover:!bg-[#c7a17a] hover:!text-black"
+                className="craft-close-btn"
                 aria-label="Tutup panel tanya barista"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -127,25 +129,29 @@ export default function ChatWidget() {
               ))}
 
               {messages.length === 1 && !isLoading && (
-                <div className="mt-5 border-t border-black/20 pt-4">
-                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#444444]">Bisa mulai dari sini</p>
+                <div className="mt-6">
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#5a4a3e]">Bisa mulai dari sini</p>
                   <div className="mt-3 grid gap-2">
-                    {SUGGESTIONS.map((suggestion) => (
-                      <button
-                        key={suggestion}
-                        type="button"
-                        onClick={() => sendMessage(suggestion)}
-                        className="min-h-11 border border-black/25 !bg-white px-3 text-left text-xs leading-5 !text-black transition-all duration-200 hover:border-black hover:!bg-[#f3ecde] hover:pl-4"
-                      >
-                        {suggestion}
-                      </button>
-                    ))}
+                    {SUGGESTIONS.map((suggestion, index) => {
+                      const SuggestionIcon = SUGGESTION_ICONS[index] || MessageCircle;
+                      return (
+                        <button
+                          key={suggestion}
+                          type="button"
+                          onClick={() => sendMessage(suggestion)}
+                          className="inline-flex min-h-11 items-center gap-3 rounded-md border-0 !bg-[#f1e8da] !px-3 text-left text-xs leading-5 !text-[#281a13] transition-colors duration-200 hover:!bg-[#e8dac4]"
+                        >
+                          <SuggestionIcon className="h-4 w-4 shrink-0 text-[#a57c52]" aria-hidden="true" />
+                          {suggestion}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               )}
 
               {isLoading && (
-                <div className="bubble-enter mt-4 border-l-2 border-black bg-white px-4 py-3 text-sm text-[#444444]">
+                <div className="bubble-enter ml-11 mt-4 inline-block rounded-lg bg-white px-4 py-3 text-sm text-[#444444]">
                   <span className="inline-flex items-center gap-1.5" aria-label="Barista sedang menyiapkan jawaban">
                     <span className="chat-dot h-1.5 w-1.5 rounded-full bg-black" />
                     <span className="chat-dot chat-dot-2 h-1.5 w-1.5 rounded-full bg-black" />
@@ -158,12 +164,12 @@ export default function ChatWidget() {
               <div ref={messagesEndRef} />
             </div>
 
-            <footer className="border-t border-black bg-[#f3ecde] p-4">
+            <footer className="border-t border-black/10 bg-[#f3ecde] p-4">
               <form onSubmit={handleSend}>
                 <label htmlFor="barista-message" className="sr-only">
                   Pesan untuk barista
                 </label>
-                <div className="flex items-end gap-2 border border-black bg-white p-2 transition-colors focus-within:border-[#c7a17a]">
+                <div className="flex items-end gap-2 rounded-lg bg-white p-1.5 pl-2 ring-1 ring-transparent transition-shadow focus-within:ring-[#c7a17a]">
                   <textarea
                     id="barista-message"
                     value={input}
@@ -171,12 +177,12 @@ export default function ChatWidget() {
                     onKeyDown={handleKeyDown}
                     placeholder="Tulis pertanyaanmu"
                     rows={1}
-                    className="max-h-24 min-h-10 flex-1 resize-none bg-transparent px-2 py-2 text-sm text-black placeholder:text-[#54595f]/70 focus:outline-none"
+                    className="max-h-24 min-h-10 flex-1 resize-none !border-0 bg-transparent px-2 py-2 text-sm text-black placeholder:text-[#54595f]/70 focus:outline-none"
                   />
                   <button
                     type="submit"
                     disabled={!input.trim() || isLoading}
-                    className="inline-flex min-h-11 min-w-11 items-center justify-center !bg-black !text-white transition-all duration-200 hover:!bg-[#c7a17a] hover:!text-black active:scale-[0.96] disabled:cursor-not-allowed disabled:!bg-[#54595f] disabled:!text-white"
+                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border-0 !bg-[#c7a17a] !p-0 !text-black transition-all duration-200 hover:!bg-[#b58c62] active:scale-[0.96] disabled:cursor-not-allowed disabled:!bg-[#e8dac4] disabled:!text-[#8a7f74]"
                     aria-label="Kirim pesan"
                   >
                     <Send className="h-4 w-4" aria-hidden="true" />

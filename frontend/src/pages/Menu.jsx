@@ -10,6 +10,11 @@ import ErrorMessage from '../components/ErrorMessage.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import { compareCategories } from '../lib/categories.js';
 import { useCraftPlugins } from '../craft/useCraftPlugins.js';
+import MenuSketch from '../craft/components/MenuSketch.jsx';
+
+// Gambar hiasan cukup di tiap kategori ketiga (1, 4, 7, ...) supaya tidak terlalu ramai.
+// Saat difilter ke satu kategori, kategori itu selalu dapat gambar.
+const SKETCH_EVERY = 3;
 
 export default function Menu() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -209,7 +214,7 @@ export default function Menu() {
                 key={`${selectedCategory}-${debouncedQuery}`}
                 className="craft-menu-sections"
               >
-                {groupedSections.map((section) => (
+                {groupedSections.map((section, index) => (
                   <div
                     key={section.categoryName}
                     className="elementor-element elementor-widget elementor-widget-craftcoffee-food-menu"
@@ -218,6 +223,12 @@ export default function Menu() {
                   >
                     <div className="craft-menu-section-header">
                       <h2 className="craft-menu-section-title">{section.categoryName}</h2>
+                      {index % SKETCH_EVERY === 0 && (
+                        <MenuSketch
+                          category={section.categoryName}
+                          side={(index / SKETCH_EVERY) % 2 === 0 ? 'right' : 'left'}
+                        />
+                      )}
                       {section.categoryName === 'Signature Coffee' && (
                         <span className="craft-menu-section-note">
                           Himar Delivery · Signature Coffee dihitung 2×

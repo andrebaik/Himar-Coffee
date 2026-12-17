@@ -1,0 +1,820 @@
+/* ==========================================================================
+   Ukuran khusus HP (di bawah 768px). Nilai vw di dalam clamp() membuat ukuran
+   ikut lebar layar: kecil di HP 320px, membesar pelan sampai HP lebar.
+   Diimpor setelah home.css dan pages.css, jadi menimpa ukuran desktop.
+   ========================================================================== */
+
+@media (max-width: 767px) {
+  .craft-scope {
+    --m-section: clamp(40px, 12vw, 64px);
+    --m-heading: clamp(32px, 10vw, 56px);
+    --m-subheading: clamp(24px, 7.2vw, 34px);
+    --m-kicker: clamp(26px, 7.8vw, 40px);
+    --m-body: clamp(14px, 3.9vw, 16px);
+  }
+
+  /* --- Judul dan tombol bersama --- */
+  .craft-scope .craft-script-kicker,
+  .craft-scope .craft-page-hero .craft-script-kicker {
+    font-size: var(--m-kicker);
+    margin-bottom: -6px;
+  }
+
+  .craft-scope .craft-display-heading,
+  .craft-scope .craft-story-top-heading .craft-display-heading,
+  .craft-scope .craft-page-hero-title {
+    font-size: var(--m-heading);
+    line-height: 1;
+  }
+
+  .craft-scope .craft-btn-solid,
+  .craft-scope .craft-btn-outline {
+    min-height: 44px;
+    padding: 8px 18px;
+    font-size: 17px;
+    letter-spacing: 1.4px;
+  }
+
+  .craft-scope .craft-inline-link,
+  .craft-scope .craft-continue-link,
+  .craft-scope .craft-black-card-btn {
+    font-size: 17px;
+    letter-spacing: 1.4px;
+  }
+
+  .craft-scope .craft-parallax-desc,
+  .craft-scope .craft-section-head-desc,
+  .craft-scope .craft-story-manifesto,
+  .craft-scope .craft-visit-desc,
+  .craft-scope .craft-page-hero-desc {
+    font-size: var(--m-body);
+    line-height: 1.7;
+  }
+
+  /* --- Beranda: slider --- */
+  .craft-scope .craft-hero-slider.slider-parallax-wrapper {
+    height: clamp(520px, 148vw, 620px);
+  }
+
+  .craft-scope .craft-hero-slider.slider-parallax-wrapper::after {
+    height: 72px;
+  }
+
+  .craft-scope .craft-hero-slider .pagination {
+    bottom: 44px;
+  }
+
+  .craft-scope .craft-hero-heading {
+    font-size: clamp(34px, 10.8vw, 60px) !important;
+  }
+
+  .craft-scope .craft-hero-text.text {
+    margin-top: 12px !important;
+    font-size: var(--m-body) !important;
+    line-height: 1.65;
+  }
+
+  .craft-scope .craft-hero-actions {
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .craft-scope .craft-hero-slider .slide .craft-hero-actions .button {
+    min-height: 44px;
+    padding: 8px clamp(10px, 3.4vw, 20px);
+    font-size: clamp(15px, 4.4vw, 18px) !important;
+    letter-spacing: 1px;
+  }
+
+  /* --- Beranda: cerita kedai --- */
+  .craft-scope .craft-story-section {
+    padding: 20px 0 var(--m-section);
+  }
+
+  .craft-scope .craft-hairline-v {
+    height: 44px;
+    margin-bottom: 18px;
+  }
+
+  .craft-scope .craft-story-top-heading {
+    margin-bottom: 28px;
+  }
+
+  .craft-scope .craft-story-grid,
+  .craft-scope .craft-editorial-feature-grid {
+    gap: 26px;
+  }
+
+  /* Di HP tulisan ini menumpuk foto gelap, jadi ditaruh di bawah foto agar terbaca */
+  .craft-scope .craft-story-floating-word {
+    margin: 12px 0 0;
+    font-size: var(--m-subheading);
+    /* Di HP tulisan ada di bawah foto, jadi cukup satu warna hitam */
+    background-image: none;
+    -webkit-text-fill-color: currentColor;
+  }
+
+  .craft-scope .craft-story-about-head {
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .craft-scope .craft-story-about-line {
+    width: 40px;
+  }
+
+  .craft-scope .craft-story-about-title {
+    font-size: var(--m-subheading);
+  }
+
+  /* --- Beranda: banner foto --- */
+  .craft-scope .craft-parallax-banner,
+  .craft-scope .craft-parallax-banner.is-shop-banner {
+    min-height: clamp(320px, 100vw, 480px);
+    padding: 76px 0;
+  }
+
+  /* --- Beranda: menu signature, kartu kecil digeser ke samping --- */
+  .craft-scope .craft-signature-section {
+    padding: 36px 0 var(--m-section);
+  }
+
+  .craft-scope .craft-signature-layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .craft-scope .craft-signature-layout.is-single {
+    grid-template-columns: minmax(0, 560px);
+    justify-content: center;
+  }
+
+  .craft-scope .craft-signature-side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  /* Jumlah menu ganjil: kartu terakhir melebar agar tidak ada ruang kosong */
+  .craft-scope .craft-signature-side > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .craft-scope button.craft-signature-card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background-color: #12110f !important;
+    color: var(--craft-white) !important;
+    text-align: left;
+    text-transform: none;
+    letter-spacing: 0;
+    white-space: normal;
+    cursor: pointer;
+  }
+
+  .craft-scope button.craft-signature-card:focus-visible {
+    outline: 2px solid var(--craft-accent-dark);
+    outline-offset: 3px;
+  }
+
+  /* Warna latar sama dengan latar foto botol, jadi kartu tanpa foto tetap serasi */
+  .craft-scope .craft-signature-photo {
+    position: relative;
+    flex: 1 1 auto;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background-color: #dcdcdc;
+  }
+
+  .craft-scope .craft-signature-photo img {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    object-fit: cover;
+    object-position: 50% 0;
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .craft-scope .craft-signature-photo img.is-emblem {
+    inset: 22%;
+    width: 56% !important;
+    height: 56% !important;
+    object-fit: contain;
+    object-position: center;
+    filter: brightness(0);
+    opacity: 0.82;
+  }
+
+  .craft-scope .craft-signature-card:hover .craft-signature-photo img {
+    transform: scale(1.04);
+  }
+
+  .craft-scope .craft-signature-body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 14px 16px 16px;
+    border-top: 2px solid var(--craft-accent);
+    background-color: #12110f;
+  }
+
+  .craft-scope .craft-signature-name {
+    font-family: var(--craft-font-display);
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--craft-white);
+    transition: color 0.2s ease;
+  }
+
+  .craft-scope .craft-signature-card:hover .craft-signature-name {
+    color: var(--craft-accent);
+  }
+
+  .craft-scope .craft-signature-desc {
+    margin-top: 5px;
+    font-family: var(--craft-font-body);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.78);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Selalu setinggi dua baris agar batas foto antar-kartu sejajar */
+  .craft-scope .craft-signature-side .craft-signature-desc {
+    min-height: 3em;
+  }
+
+  .craft-scope .craft-signature-price {
+    margin-top: 6px;
+    font-family: var(--craft-font-display);
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: 0.8px;
+    color: var(--craft-accent);
+  }
+
+  .craft-scope .is-featured .craft-signature-body {
+    padding: 22px 28px 26px;
+  }
+
+  .craft-scope .craft-signature-kicker {
+    font-family: var(--craft-font-script);
+    font-size: 34px;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--craft-accent);
+  }
+
+  .craft-scope .is-featured .craft-signature-name {
+    font-size: clamp(36px, 3.6vw, 50px);
+  }
+
+  .craft-scope .is-featured .craft-signature-desc {
+    margin-top: 12px;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .craft-scope .craft-signature-blend {
+    display: block;
+    margin-top: 14px;
+  }
+
+  .craft-scope .craft-signature-blend-bar {
+    display: flex;
+    height: 8px;
+  }
+
+  .craft-scope .craft-signature-blend-bar > span {
+    background-color: #8b6843;
+  }
+
+  .craft-scope .craft-signature-blend-bar > span + span {
+    background-color: var(--craft-accent);
+    border-left: 2px solid #12110f;
+  }
+
+  .craft-scope .craft-signature-blend-labels {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 7px;
+    font-family: var(--craft-font-body);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.82);
+  }
+
+  .craft-scope .craft-signature-blend-labels > span + span {
+    text-align: right;
+  }
+
+  .craft-scope .craft-signature-buy {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 18px;
+  }
+
+  .craft-scope .is-featured .craft-signature-price {
+    margin-top: 0;
+    font-size: 30px;
+  }
+
+  .craft-scope .craft-signature-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 8px 24px;
+    background-color: var(--craft-accent);
+    font-family: var(--craft-font-display);
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: var(--craft-black);
+    transition: background-color 0.2s ease;
+  }
+
+  .craft-scope .craft-signature-card:hover .craft-signature-cta {
+    background-color: var(--craft-white);
+  }
+
+  .craft-scope .craft-signature-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .craft-scope .craft-signature-side {
+    display: flex;
+    gap: 12px;
+    margin: 0 -16px;
+    padding: 0 16px 4px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding: 0 16px;
+    scrollbar-width: none;
+  }
+
+  .craft-scope .craft-signature-side::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Bisa diseret pakai mouse (lib/useDragScroll.js) */
+  .craft-scope .craft-signature-side {
+    cursor: grab;
+  }
+
+  .craft-scope .craft-signature-side.is-dragging {
+    cursor: grabbing;
+    scroll-snap-type: none;
+    user-select: none;
+  }
+
+  .craft-scope .craft-signature-side > button.craft-signature-card {
+    flex: 0 0 clamp(140px, 43vw, 220px);
+    width: auto;
+    scroll-snap-align: start;
+  }
+
+  .craft-scope .craft-signature-photo {
+    flex: 0 0 auto;
+  }
+
+  .craft-scope .is-featured .craft-signature-photo {
+    aspect-ratio: 1 / 0.9;
+  }
+
+  .craft-scope .craft-signature-body {
+    flex: 1;
+    padding: 10px 12px 12px;
+  }
+
+  .craft-scope .craft-signature-name {
+    font-size: clamp(19px, 5.4vw, 24px);
+  }
+
+  .craft-scope .craft-signature-desc {
+    font-size: 12px;
+  }
+
+  .craft-scope .craft-signature-price {
+    margin-top: auto;
+    padding-top: 6px;
+    font-size: 18px;
+  }
+
+  .craft-scope .is-featured .craft-signature-body {
+    padding: 14px 16px 16px;
+  }
+
+  .craft-scope .craft-signature-kicker {
+    font-size: 26px;
+  }
+
+  .craft-scope .is-featured .craft-signature-name {
+    font-size: clamp(29px, 8.6vw, 42px);
+  }
+
+  .craft-scope .is-featured .craft-signature-desc {
+    margin-top: 8px;
+    font-size: 13px;
+  }
+
+  .craft-scope .craft-signature-blend {
+    margin-top: 10px;
+  }
+
+  .craft-scope .craft-signature-blend-labels {
+    font-size: 12px;
+  }
+
+  .craft-scope .craft-signature-buy {
+    margin-top: 12px;
+  }
+
+  .craft-scope .is-featured .craft-signature-price {
+    padding: 0;
+    font-size: 24px;
+  }
+
+  .craft-scope .craft-signature-cta {
+    padding: 8px 18px;
+    font-size: 17px;
+  }
+
+  /* --- Beranda: kutipan dan cara pesan --- */
+  .craft-scope .craft-editorial-feature-section {
+    padding: 12px 0 var(--m-section);
+  }
+
+  .craft-scope .craft-quote-line {
+    height: 48px;
+    margin-bottom: 18px;
+  }
+
+  .craft-scope .craft-quote-title,
+  .craft-scope .craft-black-card-title {
+    font-size: var(--m-subheading);
+  }
+
+  .craft-scope .craft-quote-signature {
+    margin-top: 12px;
+    font-size: 32px;
+  }
+
+  .craft-scope .craft-center-photo-col {
+    height: clamp(210px, 64vw, 340px);
+  }
+
+  .craft-scope .craft-black-overlap-card {
+    padding: 28px 22px;
+  }
+
+  /* --- Beranda: favorit --- */
+  .craft-scope .craft-shop-section {
+    padding: 36px 0 var(--m-section);
+  }
+
+  .craft-scope .craft-shop-title-btn h3.craft-shop-title {
+    font-size: clamp(18px, 5.4vw, 26px) !important;
+  }
+
+  .craft-scope .craft-shop-price {
+    margin-top: 3px;
+    font-size: 14px;
+  }
+
+  /* --- Event --- */
+  .craft-scope .craft-agenda-section {
+    padding: var(--m-section) 0;
+  }
+
+  .craft-scope .craft-section-head-split {
+    gap: 12px;
+    margin-bottom: 26px;
+  }
+
+  .craft-scope .craft-event-list,
+  .craft-scope .craft-timeline-list {
+    gap: 20px;
+  }
+
+  .craft-scope .craft-event-media-frame {
+    min-height: 168px;
+  }
+
+  .craft-scope .craft-event-date-badge.post-featured-date-wrapper {
+    top: 10px !important;
+    left: 10px !important;
+    padding: 10px 10px 8px !important;
+  }
+
+  .craft-scope .craft-event-date-badge .post-featured-date {
+    font-size: 24px !important;
+  }
+
+  .craft-scope .craft-event-date-badge .post-featured-month {
+    font-size: 13px;
+  }
+
+  .craft-scope .craft-event-content.post-content-wrapper {
+    padding: 18px 16px !important;
+  }
+
+  .craft-scope .craft-event-title {
+    font-size: var(--m-subheading) !important;
+  }
+
+  .craft-scope .craft-event-desc {
+    font-size: 14px;
+  }
+
+  /* --- Panel kunjungi --- */
+  .craft-scope .craft-visit-panel {
+    padding: 0 0 var(--m-section);
+  }
+
+  .craft-scope .craft-visit-box {
+    gap: 24px;
+    padding: 24px 18px;
+  }
+
+  .craft-scope .craft-visit-title {
+    font-size: clamp(28px, 8.6vw, 46px);
+  }
+
+  .craft-scope .craft-visit-meta {
+    gap: 18px;
+    padding-top: 22px;
+  }
+
+  .craft-scope .craft-visit-meta-title {
+    font-size: 19px;
+  }
+
+  .craft-scope .craft-visit-meta-sub {
+    font-size: 14px;
+  }
+
+  /* --- Halaman dalam --- */
+  .craft-scope .craft-page-hero {
+    padding: 100px 0 calc(var(--craft-brush-height) + 22px);
+  }
+
+  .craft-scope .craft-page-hero-grid {
+    gap: 16px;
+  }
+
+  .craft-scope .craft-page-hero-aside {
+    padding-top: 14px;
+  }
+
+  .craft-scope .craft-page-hero-count {
+    margin-top: 10px;
+    font-size: 17px;
+  }
+
+  .craft-scope .craft-menu-main,
+  .craft-scope .craft-events-main,
+  .craft-scope .craft-visit-page-main,
+  .craft-scope .craft-event-detail-main {
+    padding: 32px 0 var(--m-section);
+  }
+
+  .craft-scope .craft-map-section,
+  .craft-scope .craft-visit-closing {
+    padding: var(--m-section) 0;
+  }
+
+  .craft-scope .craft-menu-toolbar {
+    padding-bottom: 20px;
+  }
+
+  .craft-scope .craft-search-label {
+    margin-bottom: 8px;
+    font-size: 16px;
+  }
+
+  /* Kategori satu baris yang bisa digeser, jadi menu langsung terlihat */
+  .craft-scope .craft-category-filter {
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin: 16px -16px 0;
+    padding: 0 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .craft-scope .craft-category-filter::-webkit-scrollbar {
+    display: none;
+  }
+
+  .craft-scope button.craft-category-pill {
+    flex-shrink: 0;
+    padding: 8px 14px !important;
+    font-size: 16px !important;
+    letter-spacing: 1px !important;
+    white-space: nowrap;
+  }
+
+  .craft-scope .craft-menu-sections {
+    margin-top: 30px;
+    gap: 36px;
+  }
+
+  .craft-scope .craft-menu-section-header {
+    gap: 6px;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+  }
+
+  .craft-scope .craft-menu-section-title {
+    font-size: clamp(26px, 8vw, 40px);
+  }
+
+  .craft-scope .craft-menu-section-note {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+
+  /* Gambar hiasan kategori hanya untuk layar lebar; di HP daftar menu dibiarkan lega */
+  .craft-scope .craft-menu-sketch {
+    display: none;
+  }
+
+  .craft-scope .craft-food-menu-grid {
+    gap: 12px;
+  }
+
+  .craft-scope .craft-food-row {
+    padding: 12px;
+  }
+
+  /* Kotak 64px terlalu kecil untuk tulisan "Foto menu belum tersedia": cukup ikon cangkir */
+  .craft-scope .craft-food-thumb svg {
+    margin: 0;
+  }
+
+  .craft-scope .craft-food-thumb svg + span {
+    display: none;
+  }
+
+  .craft-scope .craft-food-highlight-bar {
+    padding: 3px 12px;
+  }
+
+  .craft-scope .craft-food-highlight-bar span {
+    font-size: 13px;
+  }
+
+  .craft-scope .craft-food-title {
+    font-size: clamp(19px, 5.6vw, 24px) !important;
+  }
+
+  .craft-scope .craft-food-price {
+    font-size: clamp(17px, 5vw, 21px);
+  }
+
+  .craft-scope .craft-food-desc {
+    font-size: 13px;
+  }
+
+  .craft-scope .craft-timeline-list {
+    margin-top: 24px;
+  }
+
+  .craft-scope .craft-contact-block-heading,
+  .craft-scope .craft-contact-subheading {
+    font-size: clamp(23px, 6.6vw, 30px);
+  }
+
+  .craft-scope .craft-hours-row {
+    padding: 12px 0;
+  }
+
+  .craft-scope .craft-hours-day,
+  .craft-scope .craft-hours-time {
+    font-size: 19px;
+  }
+
+  .craft-scope .craft-contact-note,
+  .craft-scope .craft-event-detail-desc {
+    font-size: var(--m-body);
+  }
+
+  .craft-scope .craft-contact-divider {
+    margin: 24px 0;
+  }
+
+  .craft-scope .craft-map-frame {
+    height: clamp(240px, 76vw, 340px);
+  }
+
+  .craft-scope .craft-event-detail-grid {
+    gap: 24px;
+    margin-top: 20px;
+  }
+
+  .craft-scope .craft-event-detail-info {
+    margin-top: 24px;
+  }
+
+  .craft-scope .craft-event-detail-info > div {
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px 0;
+  }
+
+  .craft-scope .craft-event-detail-info dt {
+    font-size: 16px;
+  }
+
+  .craft-scope .craft-event-detail-info dd {
+    font-size: 14px;
+  }
+
+  /* --- Footer --- */
+  .craft-scope #footer-wrapper .craft-footer-split-copy {
+    padding: 36px 16px;
+  }
+
+  .craft-scope #footer-wrapper .craft-footer-split-heading {
+    font-size: var(--m-subheading);
+  }
+
+  .craft-scope #footer-wrapper .craft-footer-split-desc {
+    margin-top: 10px;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .craft-scope #footer-wrapper .craft-footer-split-sig {
+    margin-top: 12px;
+    font-size: 30px;
+  }
+
+  /* Logo duduk di sambungan bagian gelap dan foto, di sisi kanan */
+  .craft-scope #footer-wrapper .craft-footer-split-photo {
+    align-items: flex-start;
+    justify-content: flex-end;
+    min-height: 210px;
+  }
+
+  .craft-scope #footer-wrapper .craft-footer-seal {
+    --seal-size: clamp(116px, 35vw, 160px);
+    flex-shrink: 0;
+    margin: calc(var(--seal-size) / -2) 26px 0 0;
+    width: var(--seal-size);
+    height: var(--seal-size);
+    padding: 0;
+    border-width: 1px;
+    box-shadow:
+      0 0 0 5px var(--craft-black),
+      0 0 0 6.5px var(--craft-accent),
+      0 12px 28px rgba(0, 0, 0, 0.5);
+  }
+
+  .craft-scope #footer-wrapper .craft-footer-seal img {
+    width: 86%;
+    height: 86%;
+  }
+
+  .craft-scope #footer-wrapper .craft-footer-black-box-wrap {
+    padding: 28px 16px;
+  }
+
+  .craft-scope #footer-wrapper .craft-footer-boxed-cell {
+    gap: 14px;
+    padding: 18px 16px;
+  }
+
+  .craft-scope #footer-wrapper .craft-footer-boxed-icon {
+    width: 38px;
+    height: 38px;
+  }
+}

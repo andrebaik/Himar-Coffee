@@ -8,6 +8,8 @@ export default function ImageWithFallback({
   aspectRatio = 'aspect-4/3',
   fallbackLabel = 'Gambar belum tersedia',
   loading = 'lazy',
+  // "emblem": foto menu kosong diganti logo Himar di latar abu muda (sama seperti kartu Signature)
+  fallback = 'label',
 }) {
   const [hasError, setHasError] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -22,6 +24,24 @@ export default function ImageWithFallback({
       setIsLoaded(true);
     }
   }, []);
+
+  if ((!src || hasError) && fallback === 'emblem') {
+    return (
+      <div
+        className={`${aspectRatio} flex w-full items-center justify-center bg-[#dcdcdc] ${className}`}
+        {...(alt || fallbackLabel
+          ? { role: 'img', 'aria-label': alt || fallbackLabel }
+          : { 'aria-hidden': true })}
+      >
+        <img
+          src="/logo/himar-emblem.webp"
+          alt=""
+          loading={loading}
+          className="h-[62%] w-[62%] object-contain opacity-[0.82] brightness-0"
+        />
+      </div>
+    );
+  }
 
   if (!src || hasError) {
     return (

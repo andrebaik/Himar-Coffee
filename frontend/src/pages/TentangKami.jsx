@@ -142,14 +142,14 @@ export default function TentangKami() {
       {/* 3. Tiga Pilar UMKM Himar */}
       <section
         style={{
-          padding: '72px 0 84px',
+          padding: 'clamp(40px, 9.4vw, 72px) 0 clamp(44px, 11vw, 84px)',
           backgroundColor: 'var(--craft-bg-subtle)',
           borderTop: '1px solid rgba(0,0,0,0.12)',
           borderBottom: '1px solid rgba(0,0,0,0.12)',
         }}
       >
         <div className="craft-home-container">
-          <div className="craft-section-head-split smoove" style={{ marginBottom: '40px' }}>
+          <div className="craft-section-head-split smoove" style={{ marginBottom: 'clamp(24px, 5.3vw, 40px)' }}>
             <div>
               <span className="craft-script-kicker">Nilai Utama</span>
               <h2 className="craft-display-heading">Mengapa Himar Ada</h2>
@@ -164,7 +164,7 @@ export default function TentangKami() {
             style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-              gap: '24px',
+              gap: 'clamp(14px, 3.2vw, 24px)',
             }}
           >
             {PILLARS.map((pillar, index) => {
@@ -176,7 +176,7 @@ export default function TentangKami() {
                   style={{
                     backgroundColor: '#fffbf2',
                     border: '1px solid rgba(0,0,0,0.2)',
-                    padding: '28px',
+                    padding: 'clamp(20px, 3.7vw, 28px)',
                     transitionDelay: `${index * 100}ms`,
                   }}
                 >
@@ -191,7 +191,7 @@ export default function TentangKami() {
                     <span
                       style={{
                         fontFamily: 'var(--craft-font-display)',
-                        fontSize: '32px',
+                        fontSize: 'clamp(26px, 4.2vw, 32px)',
                         color: 'var(--craft-accent-dark)',
                         lineHeight: 1,
                       }}
@@ -203,7 +203,7 @@ export default function TentangKami() {
                   <p
                     style={{
                       fontFamily: 'var(--craft-font-script)',
-                      fontSize: '28px',
+                      fontSize: 'clamp(23px, 3.7vw, 28px)',
                       color: 'var(--craft-accent-dark)',
                       lineHeight: 1.1,
                     }}
@@ -214,7 +214,7 @@ export default function TentangKami() {
                     style={{
                       marginTop: '6px',
                       fontFamily: 'var(--craft-font-display)',
-                      fontSize: '30px',
+                      fontSize: 'clamp(24px, 4vw, 30px)',
                       textTransform: 'uppercase',
                       letterSpacing: '0.8px',
                       color: 'var(--craft-black)',
@@ -240,7 +240,7 @@ export default function TentangKami() {
       </section>
 
       {/* 4. CTA Kunjungi Kedai */}
-      <section style={{ padding: '76px 0', backgroundColor: 'var(--craft-bg)' }}>
+      <section style={{ padding: 'clamp(40px, 9.9vw, 76px) 0', backgroundColor: 'var(--craft-bg)' }}>
         <div className="craft-home-container">
           <div
             className="smoove"
@@ -257,7 +257,7 @@ export default function TentangKami() {
           >
             <div style={{ maxWidth: '640px' }}>
               <span className="craft-script-kicker">Mampir ke Bar</span>
-              <h2 className="craft-display-heading is-light" style={{ fontSize: 'clamp(36px, 4.5vw, 60px)' }}>
+              <h2 className="craft-display-heading is-light" style={{ fontSize: 'max(clamp(28px, 7.5vw, 36px), min(4.5vw, 60px))' }}>
                 Sampai Bertemu di Jl. Ahmad Yani No. 202
               </h2>
               <p style={{ marginTop: '12px', color: 'rgba(255,255,255,0.84)', lineHeight: 1.7 }}>

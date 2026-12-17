@@ -5,6 +5,7 @@
    ========================================================================== */
 @import "./home.css";
 @import "./pages.css";
+@import "./mobile.css";
 
 @font-face {
   font-family: 'bebas_neuebold';
@@ -274,20 +275,10 @@ body.theme-craftcoffee {
 
 .craft-scope .craft-brand-name {
   font-family: 'Fraunces', Georgia, serif;
-  font-size: 20px;
+  font-size: 26px;
   font-weight: 600;
   letter-spacing: -0.3px;
   line-height: 1;
-}
-
-.craft-scope .craft-brand-sub {
-  font-family: var(--craft-font-body);
-  font-size: 8px;
-  font-weight: 700;
-  letter-spacing: 1.3px;
-  line-height: 1;
-  text-transform: uppercase;
-  color: var(--craft-accent);
 }
 
 .craft-scope .craft-header-bar.is-solid-cream .craft-brand-link {
@@ -296,10 +287,6 @@ body.theme-craftcoffee {
 
 .craft-scope .craft-header-bar.is-solid-cream .craft-brand-emblem {
   filter: brightness(0);
-}
-
-.craft-scope .craft-header-bar.is-solid-cream .craft-brand-sub {
-  color: #6f4e2a;
 }
 
 /* Header scroll (tanpa sekat): titik tengah tombol Pesanan di 84% lebar layar */
@@ -517,10 +504,9 @@ body.theme-craftcoffee {
   }
 
   .craft-scope .craft-brand-name {
-    font-size: 16px;
+    font-size: 19px;
   }
 
-  .craft-scope .craft-brand-sub,
   .craft-scope .craft-order-btn > svg {
     display: none;
   }
@@ -795,20 +781,51 @@ body.js-nav .craft-scope .mobile-menu-wrapper {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--craft-black);
-  color: var(--craft-white);
-  border: 1px solid var(--craft-black);
   cursor: pointer;
-  padding: 0;
+}
+
+/* Tombol tutup gaya "Kartu hangat": tanpa garis kotak, latar lembut, sudut sedikit bulat.
+   Dipakai di panel Tanya Barista, Keranjang, detail menu, dan menu HP. */
+.craft-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  cursor: pointer;
   transition:
     background-color 0.2s ease,
     color 0.2s ease;
 }
 
-.craft-scope .craft-mobile-close-btn:hover,
-.craft-scope .craft-mobile-close-btn:focus-visible {
-  background-color: var(--craft-bg);
-  color: var(--craft-black);
+.craft-close-btn:hover,
+.craft-close-btn:focus-visible {
+  background-color: #c7a17a;
+  color: #000;
+}
+
+.craft-close-btn.is-on-photo {
+  background-color: rgba(0, 0, 0, 0.55);
+}
+
+.craft-close-btn.is-on-light {
+  background-color: rgba(40, 26, 19, 0.07);
+  color: #281a13;
+}
+
+.craft-close-btn.is-on-photo:hover,
+.craft-close-btn.is-on-photo:focus-visible,
+.craft-close-btn.is-on-light:hover,
+.craft-close-btn.is-on-light:focus-visible {
+  background-color: #c7a17a;
+  color: #000;
 }
 
 .craft-scope #mobile_main_menu.mobile-main-nav li {
@@ -833,6 +850,140 @@ body.js-nav .craft-scope .mobile-menu-wrapper {
 .craft-scope #mobile_main_menu.mobile-main-nav li.current-menu-item a {
   color: var(--craft-accent-dark);
   padding-left: 6px;
+}
+
+/* Menu HP gaya "Identitas": logo di atas, nomor + panah di tiap tautan,
+   kartu krem berisi status buka, alamat, dan medsos di bawah */
+.craft-scope .mobile-menu-content {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  min-height: 100%;
+}
+
+.craft-scope .craft-mobile-menu-brand {
+  position: absolute;
+  top: 24px;
+  left: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--craft-black);
+  text-decoration: none;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+
+.craft-scope .craft-mobile-menu-brand img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  filter: brightness(0);
+}
+
+.craft-scope .craft-mobile-nav-label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.craft-scope .craft-mobile-nav-index {
+  font-family: var(--craft-font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--craft-accent);
+}
+
+.craft-scope .craft-mobile-nav-arrow {
+  width: 18px;
+  height: 18px;
+  color: var(--craft-accent);
+  opacity: 0.8;
+  transition: transform 0.2s ease;
+}
+
+.craft-scope #mobile_main_menu.mobile-main-nav li a:hover .craft-mobile-nav-arrow {
+  transform: translateX(3px);
+}
+
+/* Halaman yang sedang dibuka tidak perlu panah */
+.craft-scope #mobile_main_menu.mobile-main-nav li.current-menu-item .craft-mobile-nav-arrow {
+  visibility: hidden;
+}
+
+.craft-scope .craft-mobile-menu-info {
+  flex-shrink: 0;
+  margin-top: auto;
+  padding: 16px 18px;
+  border-radius: 10px;
+  background-color: #f1e8da;
+  color: #281a13;
+  font-family: var(--craft-font-body);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.craft-scope .mobile-menu-content > .menu-main-menu-container {
+  /* Bawaan template membatasi tinggi dan memberi scroll sendiri; biar seluruh laci yang menggulir */
+  flex-shrink: 0;
+  max-height: none;
+  overflow: visible;
+  margin-bottom: 28px;
+}
+
+@media (max-width: 359px) {
+  .craft-scope .craft-mobile-menu-brand {
+    gap: 8px;
+    font-size: 16px;
+  }
+
+  .craft-scope .craft-mobile-menu-brand img {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+.craft-scope .craft-mobile-menu-status,
+.craft-scope .craft-mobile-menu-address {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.craft-scope .craft-mobile-menu-status {
+  font-weight: 700;
+}
+
+.craft-scope .craft-mobile-menu-address {
+  margin-top: 4px;
+  color: #6b625b;
+}
+
+.craft-scope .craft-mobile-menu-status-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background-color: #b5532c;
+}
+
+.craft-scope .craft-mobile-menu-status.is-open .craft-mobile-menu-status-dot {
+  background-color: #4f8a52;
+}
+
+.craft-scope .craft-mobile-menu-info .craft-social.is-mobile-menu {
+  margin-top: 10px;
+}
+
+/* Tombol Tanya Barista tidak menutupi kartu info selama menu HP terbuka */
+body.js-nav #himar-chat-toggle {
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* ==========================================================================
@@ -1074,6 +1225,14 @@ body.js-nav .craft-scope .mobile-menu-wrapper {
 }
 
 @media (max-width: 767px) {
+  .craft-scope .craft-header-inner {
+    min-height: 64px;
+  }
+
+  .craft-scope #wrapper:not(.transparent) {
+    padding-top: 64px !important;
+  }
+
   .craft-scope .craft-order-btn {
     padding: 8px 12px;
     font-size: 16px;
@@ -1221,8 +1380,19 @@ body.js-nav .craft-scope .mobile-menu-wrapper {
 
 @media (max-width: 767px) {
   .craft-scope #himar-chat-toggle.barista-toggle {
-    right: 20px;
-    bottom: 20px;
+    right: 16px;
+    bottom: 16px;
+    padding: 4px;
+  }
+
+  .craft-scope .barista-toggle-medal {
+    width: 42px;
+    height: 42px;
+  }
+
+  .craft-scope .barista-toggle-medal img {
+    width: 34px;
+    height: 34px;
   }
 
   .craft-scope .barista-toggle .barista-toggle-label {
@@ -1250,4 +1420,61 @@ body.js-nav .craft-scope .mobile-menu-wrapper {
   #himar-loader {
     transition: none !important;
   }
+}
+
+/* HP sangat kecil: nama kedai dan tombol Pesanan tetap muat berdampingan */
+@media (max-width: 359px) {
+  .craft-scope .craft-brand-emblem {
+    width: 38px;
+    height: 38px;
+  }
+
+  .craft-scope .craft-brand-name {
+    font-size: 15px;
+  }
+
+  .craft-scope .craft-actions-right {
+    gap: 6px;
+  }
+
+  .craft-scope .craft-order-btn {
+    gap: 5px;
+    padding: 8px;
+    letter-spacing: 0.6px;
+  }
+}
+
+/* Menu HP selalu muat satu layar tanpa digulir: jarak dan ukuran huruf ikut tinggi layar (dvh).
+   Ditaruh paling akhir supaya menimpa ukuran bawaan di atas. Layar sangat pendek
+   (mis. HP diputar mendatar) tetap bisa digulir sebagai cadangan. */
+.craft-scope .mobile-menu-wrapper {
+  padding-top: clamp(58px, 10dvh, 84px);
+  padding-bottom: clamp(10px, 3dvh, 40px);
+}
+
+.craft-scope .craft-mobile-menu-brand {
+  top: clamp(14px, 2.6dvh, 24px);
+}
+
+.craft-scope .craft-mobile-close-btn {
+  top: clamp(12px, 2.4dvh, 22px);
+}
+
+.craft-scope #mobile_main_menu.mobile-main-nav li a {
+  padding-top: clamp(4px, 1.3dvh, 14px);
+  padding-bottom: clamp(4px, 1.3dvh, 14px);
+  font-size: clamp(20px, 3.6dvh, 28px);
+}
+
+.craft-scope .mobile-menu-content > .menu-main-menu-container {
+  margin-bottom: clamp(10px, 3dvh, 28px);
+}
+
+.craft-scope .craft-mobile-menu-info {
+  padding: clamp(10px, 1.8dvh, 16px) 18px;
+  font-size: clamp(12px, 1.7dvh, 13px);
+}
+
+.craft-scope .craft-mobile-menu-info .craft-social.is-mobile-menu {
+  margin-top: clamp(4px, 1dvh, 10px);
 }
