@@ -211,7 +211,7 @@ web-himar/
 | Variabel | Deskripsi | Nilai Contoh |
 |----------|-----------|--------------|
 | `VITE_API_BASE_URL` | Base URL API backend | `http://localhost:4000/api/v1` |
-| `VITE_DASHBOARD_URL` | URL publik Dasbor Streamlit | `https://himar-coffee.streamlit.app` |
+| `VITE_DASHBOARD_URL` | URL publik Dasbor Streamlit | `https://dashboard-himar-coffee.streamlit.app/` |
 | `VITE_MIDTRANS_CLIENT_KEY` | Client Key Midtrans untuk popup Snap | `SB-Mid-client-...` |
 
 #### AI Service (`ai-service/.env`):
