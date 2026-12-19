@@ -1,107 +1,327 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { NavLink, useNavigate, Link } from 'react-router-dom';
-import { Coffee, CalendarDays, BarChart3, MessageSquare, ReceiptText, LogOut, Menu, X, ExternalLink } from 'lucide-react';
+import useAdminTheme from './useAdminTheme.js';
+import {
+  Coffee,
+  CalendarDays,
+  Images,
+  BarChart3,
+  MessageSquare,
+  ReceiptText,
+  HandPlatter,
+  QrCode,
+  Settings2,
+  LogOut,
+  Menu,
+  X,
+  ExternalLink,
+  PanelLeftClose,
+  PanelLeftOpen,
+} from 'lucide-react';
 import { useAuth } from './AuthProvider.jsx';
+import HimarEmblem from '../../components/fx/HimarEmblem.jsx';
+import HimarWordmark from '../../components/fx/HimarWordmark.jsx';
 
-const navItems = [
-  { name: 'Pesanan masuk', path: '/admin/orders', icon: ReceiptText },
-  { name: 'Katalog menu', path: '/admin/menus', icon: Coffee },
-  { name: 'Jadwal event', path: '/admin/events', icon: CalendarDays },
-  { name: 'Dasbor penjualan', path: '/admin/dashboard', icon: BarChart3 },
-  { name: 'Riwayat chat', path: '/admin/chat-logs', icon: MessageSquare },
+const RAIL_STORAGE_KEY = 'himar_admin_rail_collapsed';
+
+const NAV_GROUPS = [
+  {
+    label: 'Kedai',
+    items: [
+      { name: 'Kasir', path: '/adminhimar/kasir', icon: HandPlatter },
+      { name: 'Pesanan masuk', path: '/adminhimar/orders', icon: ReceiptText },
+      { name: 'Meja & QR', path: '/adminhimar/meja', icon: QrCode },
+    ],
+  },
+  {
+    label: 'Katalog',
+    items: [
+      { name: 'Katalog menu', path: '/adminhimar/menus', icon: Coffee },
+      { name: 'Jadwal event', path: '/adminhimar/events', icon: CalendarDays },
+      { name: 'Galeri', path: '/adminhimar/galeri', icon: Images },
+    ],
+  },
+  {
+    label: 'Pantauan',
+    items: [
+      { name: 'Dasbor penjualan', path: '/adminhimar/dashboard', icon: BarChart3 },
+      { name: 'Riwayat chat', path: '/adminhimar/chat-logs', icon: MessageSquare },
+      { name: 'Pengaturan', path: '/adminhimar/pengaturan', icon: Settings2 },
+    ],
+  },
 ];
 
-export default function AdminLayout({ children, title = 'Panel admin' }) {
+const readCollapsedPref = () => {
+  try {
+    return localStorage.getItem(RAIL_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+
+export default function AdminLayout({
+  children,
+  title = 'Panel admin',
+  // `description` sengaja tidak dirender lagi (spec: tanpa paragraf penjelasan di bawah judul).
+  meta,
+  actions,
+  mobileAction,
+}) {
+  useAdminTheme();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(readCollapsedPref);
+  const triggerRef = useRef(null);
+  const closeBtnRef = useRef(null);
+  const wasOpenRef = useRef(false);
+
+  const toggleCollapsed = () => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(RAIL_STORAGE_KEY, next ? '1' : '0');
+      } catch {
+        // Abaikan bila storage browser tidak tersedia.
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
+    if (!drawerOpen) {
+      if (wasOpenRef.current) {
+        wasOpenRef.current = false;
+        triggerRef.current?.focus();
+      }
+      return undefined;
+    }
+
+    wasOpenRef.current = true;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const frame = requestAnimationFrame(() => closeBtnRef.current?.focus());
     const closeOnEscape = (event) => {
-      if (event.key === 'Escape') setIsSidebarOpen(false);
+      if (event.key === 'Escape') setDrawerOpen(false);
     };
     document.addEventListener('keydown', closeOnEscape);
-    return () => document.removeEventListener('keydown', closeOnEscape);
-  }, []);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener('keydown', closeOnEscape);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [drawerOpen]);
 
   const handleLogout = () => {
     logout();
-    navigate('/admin/login');
+    navigate('/adminhimar/login');
   };
 
-  return (
-    <div className="min-h-screen bg-[#f7f2e9] text-[#281a13] md:flex">
-      <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between border-b border-[#d3c3ad] bg-[#1a110c] px-4 text-[#fbf7f0] md:hidden">
-        <div className="flex items-center gap-3">
-          <img src="/logo/himar-emblem.webp" alt="Logo Himar Coffee" className="h-9 w-9 object-contain" />
-          <div>
-            <p className="font-serif text-xl leading-none">Himar Coffee</p>
-            <p className="mt-1 text-[0.6rem] font-bold uppercase tracking-[0.16em] text-[#e08b65]">Ruang kerja admin</p>
+  const renderNavContent = ({ isCompact }) => (
+    <>
+      <div
+        className={`flex h-14 shrink-0 items-center border-b border-line ${
+          isCompact ? 'justify-center px-2' : 'justify-between gap-3 px-4'
+        }`}
+      >
+        <Link
+          to="/adminhimar/kasir"
+          onClick={() => setDrawerOpen(false)}
+          className="inline-flex min-h-10 items-center gap-2.5 text-sand"
+          aria-label="Himar Coffee, ke papan kasir"
+          title={isCompact ? 'Himar Coffee' : undefined}
+        >
+          <HimarEmblem title="" className="h-7 w-auto shrink-0" />
+          {!isCompact && <HimarWordmark title="" className="h-3.5 w-auto" />}
+        </Link>
+
+        {!isCompact && (
+          <button
+            ref={closeBtnRef}
+            type="button"
+            onClick={() => setDrawerOpen(false)}
+            className="adm-icon-btn lg:hidden"
+            aria-label="Tutup navigasi admin"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+        )}
+      </div>
+
+      <nav className={`flex-1 overflow-y-auto py-3 ${isCompact ? 'px-2' : 'px-2.5'}`} aria-label="Navigasi admin">
+        {NAV_GROUPS.map((group, groupIdx) => (
+          <div key={group.label} className={groupIdx > 0 ? 'mt-3 border-t border-line pt-3' : ''}>
+            {!isCompact && <p className="px-2.5 pb-1 text-xs text-husk/80">{group.label}</p>}
+            <ul className="grid gap-px">
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <li key={item.path}>
+                    <NavLink
+                      to={item.path}
+                      onClick={() => setDrawerOpen(false)}
+                      title={isCompact ? item.name : undefined}
+                      aria-label={isCompact ? item.name : undefined}
+                      className={({ isActive }) =>
+                        `relative flex min-h-10 items-center rounded-md text-sm transition-colors duration-150 ${
+                          isCompact ? 'justify-center' : 'gap-2.5 px-2.5'
+                        } ${
+                          isActive
+                            ? 'bg-crema font-semibold text-foam before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-sand'
+                            : 'text-husk hover:bg-crema/60 hover:text-foam'
+                        }`
+                      }
+                    >
+                      <Icon className="h-[1.125rem] w-[1.125rem] shrink-0" aria-hidden="true" />
+                      {!isCompact && <span className="truncate">{item.name}</span>}
+                    </NavLink>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
+        ))}
+      </nav>
+
+      <div className={`shrink-0 border-t border-line py-2 ${isCompact ? 'px-2' : 'px-2.5'}`}>
+        {!isCompact && (
+          <p className="truncate px-2.5 pb-1 pt-1 text-xs text-husk" title={user?.email || undefined}>
+            {user?.email || 'Admin Himar'}
+          </p>
+        )}
+        <div className="grid gap-px">
+          <Link
+            to="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title={isCompact ? 'Lihat web publik' : undefined}
+            aria-label={isCompact ? 'Lihat web publik' : undefined}
+            className={`flex min-h-10 items-center rounded-md text-sm text-husk transition-colors hover:bg-crema/60 hover:text-foam ${
+              isCompact ? 'justify-center' : 'gap-2.5 px-2.5'
+            }`}
+          >
+            <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {!isCompact && <span>Web publik</span>}
+          </Link>
+          <button
+            type="button"
+            onClick={handleLogout}
+            title={isCompact ? 'Keluar' : undefined}
+            aria-label={isCompact ? 'Keluar' : undefined}
+            className={`flex min-h-10 items-center rounded-md text-left text-sm text-husk transition-colors hover:bg-crema/60 hover:text-foam ${
+              isCompact ? 'justify-center' : 'gap-2.5 px-2.5'
+            }`}
+          >
+            <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {!isCompact && <span>Keluar</span>}
+          </button>
+          <button
+            type="button"
+            onClick={toggleCollapsed}
+            aria-expanded={!collapsed}
+            aria-label={collapsed ? 'Perluas navigasi admin' : 'Ciutkan navigasi admin'}
+            title={collapsed ? 'Perluas navigasi' : 'Ciutkan navigasi'}
+            className={`hidden min-h-10 items-center rounded-md text-sm text-husk transition-colors hover:bg-crema/60 hover:text-foam lg:flex ${
+              isCompact ? 'justify-center' : 'gap-2.5 px-2.5'
+            }`}
+          >
+            {collapsed ? (
+              <PanelLeftOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+            ) : (
+              <>
+                <PanelLeftClose className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Ciutkan</span>
+              </>
+            )}
+          </button>
         </div>
-        <button type="button" onClick={() => setIsSidebarOpen((open) => !open)} className="inline-flex min-h-11 min-w-11 items-center justify-center border border-[#fffdf8]/25" aria-label={isSidebarOpen ? 'Tutup navigasi admin' : 'Buka navigasi admin'} aria-expanded={isSidebarOpen} aria-controls="admin-sidebar">
-          {isSidebarOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+      </div>
+    </>
+  );
+
+  return (
+    <div className="min-h-screen bg-roast text-foam lg:flex">
+      <a
+        href="#admin-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-sand focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-roast"
+      >
+        Langsung ke isi
+      </a>
+
+      {/* Bar atas HP dan tablet kecil: menu, judul, satu aksi. */}
+      <header
+        data-adm-bar
+        className="admin-dark sticky top-0 z-30 flex h-14 items-center gap-1 border-b border-line bg-roast-deep/95 text-foam pl-1 pr-2 backdrop-blur-sm lg:hidden"
+      >
+        <button
+          ref={triggerRef}
+          type="button"
+          onClick={() => setDrawerOpen((open) => !open)}
+          aria-expanded={drawerOpen}
+          aria-controls="admin-mobile-drawer"
+          aria-label="Buka navigasi admin"
+          className="adm-icon-btn"
+        >
+          <Menu className="h-5 w-5" aria-hidden="true" />
         </button>
+        <p className="min-w-0 flex-1 truncate text-base font-semibold text-foam">{title}</p>
+        {mobileAction && <div className="flex shrink-0 items-center">{mobileAction}</div>}
       </header>
 
-      {isSidebarOpen && <button type="button" className="fixed inset-0 z-40 bg-[#281a13]/60 md:hidden" onClick={() => setIsSidebarOpen(false)} aria-label="Tutup navigasi admin" />}
-
-      <aside id="admin-sidebar" className={`fixed inset-y-0 left-0 z-50 flex w-[18rem] flex-col bg-[#1a110c] text-[#fbf7f0] transition-transform duration-200 md:sticky md:top-0 md:h-screen md:translate-x-0 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-        <div className="border-b border-[#f3ece0]/15 px-6 py-7">
-          <Link to="/admin/orders" className="flex items-center gap-3.5" onClick={() => setIsSidebarOpen(false)}>
-            <img src="/logo/himar-emblem.webp" alt="Logo Himar Coffee" className="h-11 w-11 shrink-0 object-contain" />
-            <span>
-              <span className="block font-serif text-xl leading-none">Himar Coffee</span>
-              <span className="mt-2 block text-[0.6rem] font-bold uppercase tracking-[0.18em] text-[#e08b65]">Ruang kerja admin</span>
-            </span>
-          </Link>
+      {drawerOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden" role="presentation">
+          <button
+            type="button"
+            className="fixed inset-0 bg-[var(--adm-scrim)]"
+            onClick={() => setDrawerOpen(false)}
+            aria-label="Tutup navigasi admin"
+          />
+          <aside
+            id="admin-mobile-drawer"
+            aria-label="Navigasi admin"
+            className="admin-dark relative z-10 flex h-full w-[min(16rem,82vw)] flex-col border-r border-line bg-roast-deep text-foam"
+          >
+            {renderNavContent({ isCompact: false })}
+          </aside>
         </div>
+      )}
 
-        <nav className="flex-1 px-4 py-6" aria-label="Navigasi admin">
-          <p className="px-3 text-[0.62rem] font-bold uppercase tracking-[0.16em] text-[#fffdf8]/42">Kelola</p>
-          <div className="mt-3 grid gap-1">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              return (
-                <NavLink
-                  key={item.path}
-                  to={item.path}
-                  onClick={() => setIsSidebarOpen(false)}
-                  className={({ isActive }) => `flex min-h-12 items-center gap-3 border-l-2 px-3 text-sm transition ${isActive ? 'border-[#b5532c] bg-[#fffdf8]/8 text-[#fffdf8]' : 'border-transparent text-[#fffdf8]/62 hover:border-[#b5532c]/60 hover:text-[#fffdf8]'}`}
-                >
-                  <Icon className="h-4 w-4" aria-hidden="true" />
-                  {item.name}
-                </NavLink>
-              );
-            })}
-          </div>
-        </nav>
-
-        <div className="border-t border-[#fffdf8]/12 px-5 py-5">
-          <p className="text-[0.62rem] font-bold uppercase tracking-[0.14em] text-[#fffdf8]/42">Masuk sebagai</p>
-          <p className="mt-2 truncate text-sm text-[#fffdf8]">{user?.email || 'Admin Himar'}</p>
-          <div className="mt-5 grid gap-1">
-            <Link to="/" target="_blank" className="flex min-h-11 items-center gap-2 text-xs text-[#fffdf8]/62 transition hover:text-[#fffdf8]">
-              <ExternalLink className="h-4 w-4" aria-hidden="true" />
-              Lihat web publik
-            </Link>
-            <button type="button" onClick={handleLogout} className="flex min-h-11 items-center gap-2 text-left text-xs text-[#f5c4b5] transition hover:text-white">
-              <LogOut className="h-4 w-4" aria-hidden="true" />
-              Keluar
-            </button>
-          </div>
-        </div>
+      <aside
+        aria-label="Navigasi samping admin"
+        className={`admin-dark hidden shrink-0 flex-col border-r border-line bg-roast-deep text-foam transition-[width] duration-200 lg:sticky lg:top-0 lg:flex lg:h-screen ${
+          collapsed ? 'lg:w-16' : 'lg:w-[13.75rem]'
+        }`}
+      >
+        {renderNavContent({ isCompact: collapsed })}
       </aside>
 
-      <main className="min-w-0 flex-1">
-        <header className="hidden min-h-20 items-center justify-between border-b border-[#ded2c1] bg-[#fffdf8] px-8 md:flex">
-          <div>
-            <p className="text-[0.65rem] font-bold uppercase tracking-[0.15em] text-[#4f6d52]">Himar Coffee Garut</p>
-            <h1 className="mt-2 text-3xl leading-none text-[#281a13]">{title}</h1>
+      <main id="admin-main" tabIndex={-1} className="min-w-0 flex-1 outline-none">
+        <div className="mx-auto w-full max-w-[90rem] px-4 pb-10 pt-4 sm:px-6 lg:px-8 lg:pt-0">
+          <div
+            data-adm-head
+            className={`${meta || actions ? 'flex' : 'hidden lg:flex'} min-h-14 flex-wrap items-center gap-x-4 gap-y-2 pb-4 lg:min-h-[4.25rem] lg:flex-nowrap lg:border-b lg:border-line lg:py-3`}
+          >
+            <div className="hidden min-w-0 items-baseline gap-x-4 lg:flex">
+              <h1 className="shrink-0 text-2xl font-bold leading-tight text-foam">{title}</h1>
+              {meta && (
+                <div className="flex min-w-0 items-center gap-x-3 truncate text-sm tabular-nums text-husk">{meta}</div>
+              )}
+            </div>
+            {meta && (
+              <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm tabular-nums text-husk lg:hidden">
+                {meta}
+              </div>
+            )}
+            {actions && (
+              <div className="ml-auto flex max-w-full flex-wrap items-center gap-2 lg:shrink-0">{actions}</div>
+            )}
           </div>
-          <p className="text-xs text-[#6b625b]">Atur hal yang pelanggan lihat di web publik.</p>
-        </header>
-        <div className="p-4 md:p-8">{children}</div>
+          <h1 className="sr-only lg:hidden">{title}</h1>
+
+          <div className="lg:pt-5">{children}</div>
+        </div>
       </main>
     </div>
   );

@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import toast from 'react-hot-toast';
+import { getMenuImage } from '../../lib/media.js';
 
 const CartContext = createContext(null);
 
@@ -26,6 +27,8 @@ export function CartProvider({ children }) {
   });
 
   const [isOpen, setIsOpen] = useState(false);
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
 
   useEffect(() => {
     try {
@@ -44,23 +47,26 @@ export function CartProvider({ children }) {
   }, [note]);
 
   const addToCart = (menu, variant = null, quantity = 1) => {
-    setItems((prev) => {
-      const variantName = variant?.name || null;
-      const extraPrice = variant?.extra_price || 0;
+    const variantName = variant?.name || null;
+    const extraPrice = variant?.extra_price || 0;
+    const safeQuantity = Math.max(1, Math.min(MAX_ITEM_QUANTITY, quantity));
 
+    const alreadyInCart = itemsRef.current.some(
+      (i) => i.menu_id === menu.id && (i.variant || null) === variantName
+    );
+
+    setItems((prev) => {
       const existingIndex = prev.findIndex(
         (i) => i.menu_id === menu.id && (i.variant || null) === variantName
       );
 
       if (existingIndex > -1) {
         const next = [...prev];
-        const nextQty = Math.min(MAX_ITEM_QUANTITY, next[existingIndex].quantity + quantity);
+        const nextQty = Math.min(MAX_ITEM_QUANTITY, next[existingIndex].quantity + safeQuantity);
         next[existingIndex] = { ...next[existingIndex], quantity: nextQty };
-        toast.success(`Jumlah ${menu.name} diperbarui di keranjang`);
         return next;
       }
 
-      toast.success(`${menu.name} ditambahkan ke keranjang`);
       return [
         ...prev,
         {
@@ -70,11 +76,18 @@ export function CartProvider({ children }) {
           category: menu.category,
           variant: variantName,
           extra_price: extraPrice,
-          quantity: Math.min(MAX_ITEM_QUANTITY, quantity),
-          image_url: menu.image_url,
+          quantity: safeQuantity,
+          image_url: getMenuImage(menu),
         },
       ];
     });
+
+    const toastId = `cart-add-${menu.id}-${variantName || 'default'}`;
+    if (alreadyInCart) {
+      toast.success(`Jumlah ${menu.name} diperbarui di keranjang`, { id: toastId });
+    } else {
+      toast.success(`${menu.name} ditambahkan ke keranjang`, { id: toastId });
+    }
   };
 
   const updateQuantity = (menu_id, variant, delta) => {
@@ -98,7 +111,9 @@ export function CartProvider({ children }) {
         (i) => !(i.menu_id === menu_id && (i.variant || null) === (variant || null))
       )
     );
-    toast.success('Item dihapus dari keranjang');
+    toast.success('Item dihapus dari keranjang', {
+      id: `cart-remove-${menu_id}-${variant || 'default'}`,
+    });
   };
 
   const clearCart = () => {

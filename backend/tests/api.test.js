@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import request from 'supertest';
+import axios from 'axios';
 
 process.env.AI_MOCK = 'true';
 
@@ -206,7 +207,7 @@ describe('Orders WhatsApp Link Endpoint', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
-    expect(res.body.data.url).toContain('https://wa.me/62895620019593');
+    expect(res.body.data.url).toContain('https://wa.me/6285117842916');
     expect(res.body.data.text).toContain('Americano (Cold) x2');
     expect(res.body.data.text).toContain('Gula sedikit saja');
     // Price: (16000 + 2000) * 2 = 36000
@@ -302,7 +303,7 @@ describe('Chat Endpoint & Mock AI', () => {
     expect(res.body.success).toBe(true);
     expect(res.body.data.intent).toBe('pemesanan');
     expect(res.body.data.actions[0].type).toBe('whatsapp');
-    expect(res.body.data.actions[0].url).toContain('https://wa.me/62895620019593');
+    expect(res.body.data.actions[0].url).toContain('https://wa.me/6285117842916');
   });
 
   it('returns di_luar_konteks with empty actions for unrelated questions', async () => {
@@ -318,5 +319,73 @@ describe('Chat Endpoint & Mock AI', () => {
     expect(res.body.data.intent).toBe('di_luar_konteks');
     expect(res.body.data.actions).toEqual([]);
     expect(res.body.data.reply).toContain('Maaf');
+  });
+});
+
+describe('Chat actions for granular ai-service intents', () => {
+  const chatWithIntent = async (intent) => {
+    const { config } = await import('../src/config/env.js');
+    const prev = { m: config.AI_MOCK, u: config.AI_SERVICE_URL };
+    let spy;
+    // chat log dicegat agar tes tidak menulis baris ke tabel chat_logs asli
+    const logSpy = vi
+      .spyOn(supabaseAdmin, 'from')
+      .mockReturnValue({ insert: vi.fn().mockResolvedValue({ error: null }) });
+    try {
+      config.AI_MOCK = 'false';
+      config.AI_SERVICE_URL = 'http://ai.test';
+      spy = vi
+        .spyOn(axios, 'post')
+        .mockResolvedValue({ data: { intent, confidence: 0.9, reply: 'ok' } });
+      const res = await request(app)
+        .post('/api/v1/chat')
+        .send({ session_id: 'session123456', message: 'halo' });
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(spy.mock.calls[0][2].headers['X-Internal-Key']).toBe(config.INTERNAL_API_KEY);
+      expect(res.body.data.reply).toBe('ok');
+      expect(res.body.data.intent).toBe(intent);
+      return res;
+    } finally {
+      spy?.mockRestore();
+      logSpy.mockRestore();
+      config.AI_MOCK = prev.m;
+      config.AI_SERVICE_URL = prev.u;
+    }
+  };
+
+  it('tanya_harga maps to menu link', async () => {
+    const res = await chatWithIntent('tanya_harga');
+    expect(res.body.data.actions[0]).toEqual({ type: 'link', label: 'Lihat menu', path: '/menu' });
+  });
+
+  it('tanya_menu_favorit maps to menu link', async () => {
+    const res = await chatWithIntent('tanya_menu_favorit');
+    expect(res.body.data.actions[0].path).toBe('/menu');
+  });
+
+  it('tanya_lokasi and tanya_jam_buka map to kunjungi link', async () => {
+    for (const intent of ['tanya_lokasi', 'tanya_jam_buka']) {
+      const res = await chatWithIntent(intent);
+      expect(res.body.data.actions).toEqual([
+        { type: 'link', label: 'Lihat lokasi & jam', path: '/kunjungi' },
+      ]);
+    }
+  });
+
+  it('tanya_pemesanan maps to whatsapp action', async () => {
+    const res = await chatWithIntent('tanya_pemesanan');
+    expect(res.body.data.actions.some((a) => a.type === 'whatsapp')).toBe(true);
+  });
+
+  it('tanya_promo maps to whatsapp action', async () => {
+    const res = await chatWithIntent('tanya_promo');
+    const wa = res.body.data.actions.find((a) => a.type === 'whatsapp');
+    expect(wa.label).toBe('Tanya promo via WhatsApp');
+    expect(decodeURIComponent(wa.url)).toContain('promo');
+  });
+
+  it('other intents have no actions', async () => {
+    const res = await chatWithIntent('sapaan');
+    expect(res.body.data.actions).toEqual([]);
   });
 });

@@ -1,10 +1,25 @@
 import React from 'react';
 import { AlertCircle, RefreshCw } from 'lucide-react';
 
-export default function ErrorMessage({
-  message = 'Gagal memuat data dari server.',
-  onRetry,
-}) {
+export default function ErrorMessage({ message = 'Gagal memuat data dari server.', onRetry, tone = 'legacy' }) {
+  if (tone === 'night') {
+    return (
+      <div role="alert" className="rounded-[var(--radius-card)] border border-line bg-crema p-6">
+        <p className="flex items-center gap-2 font-semibold text-foam">
+          <AlertCircle className="h-5 w-5 text-sand" aria-hidden="true" />
+          Data belum bisa dimuat
+        </p>
+        <p className="mt-2 text-sm leading-6 text-husk">{message}</p>
+        {onRetry && (
+          <button type="button" onClick={onRetry} className="btn-ghost mt-4 min-h-11">
+            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+            Coba lagi
+          </button>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto my-8 max-w-xl border-y border-[#b5532c]/45 bg-[#fff8f3] px-5 py-8 text-center">
       <AlertCircle className="mx-auto mb-4 h-7 w-7 text-[#b5532c]" aria-hidden="true" />

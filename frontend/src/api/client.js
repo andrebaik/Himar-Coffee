@@ -46,7 +46,7 @@ client.interceptors.response.use(
         return client(originalRequest);
       } catch {
         clearSession();
-        window.location.href = '/admin/login';
+        window.location.href = '/adminhimar/login';
       } finally {
         isRefreshing = false;
       }

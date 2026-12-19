@@ -9,11 +9,13 @@ import { success } from './utils/response.js';
 import { AppError } from './utils/AppError.js';
 import menuRoutes from './routes/menus.js';
 import eventRoutes from './routes/events.js';
+import galleryRoutes from './routes/gallery.js';
 import authRoutes from './routes/auth.js';
 import adminRoutes from './routes/admin.js';
 import orderRoutes from './routes/orders.js';
 import paymentRoutes from './routes/payments.js';
 import chatRoutes from './routes/chat.js';
+import tableRoutes from './routes/tables.js';
 
 const app = express();
 
@@ -59,11 +61,13 @@ app.get('/api/v1/health', (req, res) => {
 
 app.use('/api/v1/menus', menuRoutes);
 app.use('/api/v1/events', eventRoutes);
+app.use('/api/v1/gallery', galleryRoutes);
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/admin', adminRoutes);
 app.use('/api/v1/orders', orderRoutes);
 app.use('/api/v1/payments', paymentRoutes);
 app.use('/api/v1/chat', chatRoutes);
+app.use('/api/v1/tables', tableRoutes);
 
 app.use((req, res, next) => {
   next(new AppError('NOT_FOUND', 404, `Rute ${req.method} ${req.originalUrl} tidak ditemukan`));

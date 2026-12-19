@@ -35,6 +35,11 @@ export const updateOrderFulfillment = async (orderId, fulfillmentStatus) => {
   return res.data.data;
 };
 
+export const getActiveOrders = async () => {
+  const res = await client.get('/admin/orders/active');
+  return res.data.data;
+};
+
 export const cancelAdminOrder = async (orderId) => {
   const res = await client.patch(`/admin/orders/${orderId}/cancel`);
   return res.data.data;

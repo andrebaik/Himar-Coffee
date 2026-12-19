@@ -478,6 +478,13 @@ dihitung ganda**) harus ≥ `DELIVERY_MIN_ORDER` (default Rp30.000), dan ongkir
 flat `DELIVERY_FEE` (default Rp8.000) ditambahkan ke total. Pickup tanpa
 minimum dan tanpa ongkir.
 
+**Aturan `dine_in` (pesan dari meja):**
+- `dine_in_enabled` harus `true`. Bila tidak: `400 VALIDATION_ERROR` field `fulfillment_type`, "Pesan dari meja sedang ditutup. Silakan pesan langsung di kasir."
+- `table_code` harus cocok dengan meja aktif. Bila tidak: `400 VALIDATION_ERROR` field `table_code`, "QR meja tidak dikenali. Scan ulang QR di mejamu."
+- Ongkir `0`, tanpa minimum; `delivery_address` dan `delivery_map_url` disimpan null; pesanan menyimpan `table_number` dari database.
+- `customer_details.phone` ke Midtrans hanya dikirim bila nomor HP ada.
+- Bila migrasi belum dijalankan (insert gagal dengan kode 23514, 23502, 42703, atau PGRST204): `500 INTERNAL_ERROR` "Database belum mendukung pesan dari meja. Jalankan docs/migrations/2026-12-13-pesan-dari-meja.sql di SQL Editor Supabase."
+
 **Body (JSON):**
 
 | Field | Tipe | Wajib | Deskripsi |
@@ -488,8 +495,9 @@ minimum dan tanpa ongkir.
 | `items[].variant` | string | Tidak | Nama varian (misal "Hot"/"Cold") |
 | `note` | string | Tidak | Catatan tambahan (max 200 karakter) |
 | `customer_name` | string | Ya | Nama pemesan (2-60 karakter) |
-| `customer_phone` | string | Ya | Nomor HP (9-16 digit, awalan 0/62/8) |
-| `fulfillment_type` | string | Ya | `pickup`, `delivery`, atau `out_of_town` |
+| `customer_phone` | string | Ya (kecuali `dine_in`) | Nomor HP (9-16 digit, awalan 0/62/8). Untuk `dine_in` boleh kosong atau null; bila diisi tetap divalidasi formatnya |
+| `fulfillment_type` | string | Ya | `pickup`, `delivery`, `out_of_town`, atau `dine_in` |
+| `table_code` | string | Kondisional | Wajib untuk `dine_in` (kode dari QR meja, dinormalisasi trim + lowercase). Diabaikan untuk jenis lain. Nomor meja diambil dari database; nomor kiriman klien diabaikan |
 | `delivery_address` | string | Kondisional | Wajib jika `fulfillment_type` adalah `delivery` atau `out_of_town` (max 250 karakter) |
 | `delivery_map_url` | string | Tidak | Link titik lokasi Google Maps (URL http/https, max 500). Disimpan untuk `delivery` dan `out_of_town`; dikosongkan otomatis untuk `pickup` |
 
@@ -555,6 +563,7 @@ GET /api/v1/orders/:code
 
 Cek status pesanan berdasarkan `order_code` (untuk halaman `/order/:code`).
 Status: `pending`, `paid`, `failed`, `expired`, `cancelled`.
+`table_number` berisi nomor meja untuk pesanan `dine_in`, selain itu `null`.
 
 **Respons 200:**
 
@@ -565,6 +574,7 @@ Status: `pending`, `paid`, `failed`, `expired`, `cancelled`.
     "order_code": "HIMAR-4F7A21BC",
     "customer_name": "Budi Santoso",
     "fulfillment_type": "delivery",
+    "table_number": null,
     "delivery_address": "Jl. Raya Garut No. 10, Tarogong Kidul",
     "delivery_map_url": "https://www.google.com/maps?q=-7.150300,107.906500",
     "note": "Tidak pakai gula",
@@ -627,6 +637,20 @@ pesanan hanya berubah** jika semua pemeriksaan lolos:
   "data": { "received": true, "processed": false, "reason": "INVALID_SIGNATURE" }
 }
 ```
+
+---
+
+### 2.12 Cek Meja dari QR (Publik — v2.7)
+
+```
+GET /api/v1/tables/:code
+```
+
+Memvalidasi kode QR meja. Kode dinormalisasi (trim + huruf kecil), 8 karakter `a-z0-9`.
+
+**Respons 200:** `{ "success": true, "data": { "table_number": 5, "dine_in_enabled": true } }`
+
+**Respons 404:** `NOT_FOUND` "QR meja tidak dikenali" untuk kode tak dikenal, meja nonaktif, format salah, atau tabel `dining_tables` belum ada di database (dicatat ke log).
 
 ---
 
@@ -1279,11 +1303,23 @@ Menampilkan daftar pesanan online untuk panel barista/admin dengan filter dan pa
 | `page` | integer | Halaman (default `1`) |
 | `limit` | integer | Jumlah per halaman (default `20`, max `100`) |
 | `status` | string | Filter status bayar: `pending`, `paid`, `failed`, `expired`, `cancelled` |
-| `fulfillment_type` | string | Filter metode: `pickup`, `delivery`, atau `out_of_town` |
+| `fulfillment_type` | string | Filter metode: `pickup`, `delivery`, `out_of_town`, atau `dine_in` |
 | `fulfillment_status` | string | Filter progres: `waiting`, `preparing`, `ready`, `delivering`, `completed` |
 | `q` | string | Pencarian kode pesanan (`HIMAR-...`) atau nama pelanggan |
 
 **Respons 200:** `{ "success": true, "data": { "items": [...], "page": 1, "limit": 20, "total": 12 } }`
+
+---
+
+### 4.10a Antrean Kasir (Admin)
+
+```
+GET /api/v1/admin/orders/active
+```
+
+Pesanan dengan `status = 'paid'` dan `fulfillment_status <> 'completed'`, maksimal 100 pesanan terbaru (menurut `paid_at`), ditampilkan dari yang paling lama. Bila ada lebih dari 100 pesanan aktif, `truncated` bernilai `true` dan pesanan tertua tidak ikut. Bentuk tiap item sama dengan `GET /api/v1/admin/orders` (termasuk `table_number`). Dipakai halaman Kasir (polling).
+
+**Respons 200:** `{ "success": true, "data": { "items": [...], "server_time": "2026-12-13T10:00:00.000Z", "truncated": false } }`
 
 ---
 
@@ -1293,7 +1329,7 @@ Menampilkan daftar pesanan online untuk panel barista/admin dengan filter dan pa
 PATCH /api/v1/admin/orders/:id/fulfillment
 ```
 
-Memperbarui status progres dapur/pengantaran. Hanya berlaku untuk pesanan berstatus `paid`. Status `ready` khusus `pickup`, sedangkan `delivering` khusus `delivery` atau `out_of_town`.
+Memperbarui status progres dapur/pengantaran. Hanya berlaku untuk pesanan berstatus `paid`. Status `ready` untuk `pickup` dan `dine_in`, sedangkan `delivering` khusus `delivery` atau `out_of_town`.
 
 **Body (JSON):** `{ "fulfillment_status": "waiting | preparing | ready | delivering | completed" }`
 
@@ -1317,7 +1353,24 @@ GET /api/v1/admin/settings/delivery (admin, requireAdmin)
 PATCH /api/v1/admin/settings/delivery (admin, requireAdmin)
 ```
 
-Mengambil dan memperbarui status on/off layanan **Himar Delivery** dan **Order Luar Kota** (`out_of_town`) beserta tarif ongkir dan minimal order.
+Mengambil dan memperbarui status on/off layanan **Himar Delivery**, **Order Luar Kota** (`out_of_town`), dan **Pesan dari meja** (`dine_in`) beserta tarif ongkir dan minimal order.
+
+**Respons 200 `GET` (publik dan admin):**
+
+```json
+{
+  "success": true,
+  "data": {
+    "delivery_enabled": true,
+    "delivery_fee": 8000,
+    "delivery_min_order": 30000,
+    "out_of_town_enabled": true,
+    "out_of_town_fee": 25000,
+    "out_of_town_min_qty": 36,
+    "dine_in_enabled": true
+  }
+}
+```
 
 **Body `PATCH` (JSON, minimal 1 field):**
 
@@ -1329,12 +1382,29 @@ Mengambil dan memperbarui status on/off layanan **Himar Delivery** dan **Order L
 | `out_of_town_enabled` | boolean | Aktif/nonaktifkan Order Luar Kota (`out_of_town`) |
 | `out_of_town_fee` | integer | Ongkir Order Luar Kota (Rupiah, `>= 0`) |
 | `out_of_town_min_qty` | integer | Minimal jumlah gabungan item Signature Coffee untuk Order Luar Kota (`1–1000`, default `36` = 3 lusin) |
+| `dine_in_enabled` | boolean | Buka/tutup Pesan dari meja (`dine_in`). Default dari env `DINE_IN_ENABLED` (`true`; hanya `false` yang mematikan) |
 
 **Aturan `out_of_town` pada `POST /api/v1/orders`:**
 - Hanya berlaku jika `out_of_town_enabled = true`.
 - **Hanya mengizinkan produk kategori `Signature Coffee`**. Menu non-signature ditolak (`400 VALIDATION_ERROR`).
 - **Minimal order** dihitung dari **total gabungan jumlah item Signature Coffee** (boleh campur rasa/menu) dan wajib `>= out_of_town_min_qty` (default **36 item / 3 lusin**).
 - Alamat pengiriman lengkap wajib diisi.
+
+---
+
+### 4.14 Meja & QR (Admin — v2.7)
+
+```
+GET  /api/v1/admin/tables
+PUT  /api/v1/admin/tables
+POST /api/v1/admin/tables/:id/regenerate
+```
+
+**`GET`** mengembalikan `{ "success": true, "data": { "items": [{ "id", "number", "code", "is_active", "created_at", "updated_at" }] } }`, urut `number` naik. Bila tabel belum ada di database: `500 INTERNAL_ERROR` dengan pesan "Database belum mendukung pesan dari meja. Jalankan docs/migrations/2026-12-13-pesan-dari-meja.sql di SQL Editor Supabase."
+
+**`PUT`** body `{ "count": 0..100 }` (integer, lainnya `400 VALIDATION_ERROR`) menjadikan meja aktif tepat nomor 1..count. Nomor yang belum ada dibuat dengan kode baru; nomor yang nonaktif diaktifkan kembali dengan kode lamanya; nomor di atas `count` dinonaktifkan (tidak dihapus). Respons sama seperti `GET`.
+
+**`POST .../regenerate`** (`:id` UUID, lainnya `400`) membuat kode baru; kode lama langsung tidak berlaku. Respons 200: objek meja. `404 NOT_FOUND` "Meja tidak ditemukan" bila id tidak ada.
 
 ---
 

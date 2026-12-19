@@ -17,6 +17,7 @@ export const getDefaultSettings = () => ({
   out_of_town_enabled: config.OUT_OF_TOWN_ENABLED,
   out_of_town_fee: config.OUT_OF_TOWN_FEE,
   out_of_town_min_qty: config.OUT_OF_TOWN_MIN_QTY,
+  dine_in_enabled: config.DINE_IN_ENABLED,
 });
 
 const sanitizeSettings = (raw = {}) => {
@@ -41,6 +42,8 @@ const sanitizeSettings = (raw = {}) => {
       Number.isInteger(raw.out_of_town_min_qty) && raw.out_of_town_min_qty >= 1
         ? raw.out_of_town_min_qty
         : defaults.out_of_town_min_qty,
+    dine_in_enabled:
+      typeof raw.dine_in_enabled === 'boolean' ? raw.dine_in_enabled : defaults.dine_in_enabled,
   };
 };
 

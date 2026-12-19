@@ -1,36 +1,46 @@
 import asyncio
+import hmac
 import logging
+import os
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, HTTPException, Header, status
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import Depends, FastAPI, HTTPException, Header, status
 from pydantic import BaseModel, Field
-from .config import INTERNAL_API_KEY
-from .catalog import fetch_catalog
-from .llm import generate_chat_response
+from . import config, rag
+from .rag import refresh_index, refresh_with_retry
+from .router import route
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("main")
+_background: set = set()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Fetch initial catalog asynchronously at startup
-    asyncio.create_task(fetch_catalog())
+    task = None
+    if os.environ.get("AI_SKIP_STARTUP_INDEX") != "1":
+        task = asyncio.create_task(refresh_with_retry())
     yield
+    if task and not task.done():
+        task.cancel()
 
 app = FastAPI(
     title="Himar Coffee Garut AI Service",
-    description="FastAPI service for intent classification & RAG chatbot powered by Groq LLM",
+    description="Chatbot Himar Coffee Garut: klasifikasi intent, FAQ, dan RAG (ChromaDB + LLM). Swagger di /docs.",
     version="1.0.0",
     lifespan=lifespan
 )
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# Tanpa CORS: service ini hanya dipanggil backend (server ke server), bukan browser.
+
+
+def require_internal_key(x_internal_key: str | None = Header(None)) -> None:
+    """Hanya backend (pemegang INTERNAL_API_KEY) yang boleh memanggil endpoint ini.
+    Kunci server kosong berarti salah konfigurasi: semua permintaan ditolak."""
+    expected = config.INTERNAL_API_KEY
+    if not expected or not x_internal_key or not hmac.compare_digest(x_internal_key, expected):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"code": "UNAUTHORIZED", "message": "Kunci internal tidak valid"},
+        )
 
 class ChatRequest(BaseModel):
     session_id: str = Field(..., min_length=8, max_length=64)
@@ -45,10 +55,10 @@ class ChatResponse(BaseModel):
 async def health_check():
     return {"status": "ok"}
 
-@app.post("/api/v1/chat", response_model=ChatResponse)
+@app.post("/api/v1/chat", response_model=ChatResponse, dependencies=[Depends(require_internal_key)])
 async def chat_endpoint(req: ChatRequest):
     try:
-        result = await generate_chat_response(req.message)
+        result = await route(req.message, rag=rag.answer)
         return ChatResponse(
             intent=result["intent"],
             confidence=result["confidence"],
@@ -61,19 +71,15 @@ async def chat_endpoint(req: ChatRequest):
             detail={"code": "INTERNAL_ERROR", "message": "Gagal memproses pesan"}
         )
 
-@app.post("/api/v1/reindex", status_code=status.HTTP_202_ACCEPTED)
-async def reindex_endpoint(x_internal_key: str = Header(None)):
-    if not x_internal_key or x_internal_key != INTERNAL_API_KEY:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail={"code": "UNAUTHORIZED", "message": "Kunci internal tidak valid"}
-        )
-
+@app.post("/api/v1/reindex", status_code=status.HTTP_202_ACCEPTED, dependencies=[Depends(require_internal_key)])
+async def reindex_endpoint():
     # Trigger reindexing asynchronously in background
-    asyncio.create_task(fetch_catalog())
+    t = asyncio.create_task(refresh_index())
+    _background.add(t)
+    t.add_done_callback(_background.discard)
     return {"message": "Reindexing triggered"}
 
 if __name__ == "__main__":
     import uvicorn
     from .config import PORT
-    uvicorn.run("main:app", host="0.0.0.0", port=PORT, reload=True)
+    uvicorn.run("src.main:app", host="0.0.0.0", port=PORT, reload=True)

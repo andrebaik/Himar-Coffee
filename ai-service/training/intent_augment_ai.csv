@@ -1,0 +1,103 @@
+text,intent
+jendela di lantai atas kebuka terus kena angin,keluhan
+pintu kamar mandinya ga bisa dikunci,keluhan
+kursi di pojok udah reyot hampir patah,keluhan
+mejanya goyang terus minumanku tumpah,keluhan
+lantainya licin tadi aku hampir jatuh,keluhan
+colokan listrik di meja ga ada yang nyala,keluhan
+stop kontaknya cuma dikit rebutan ngecas,keluhan
+susah cari tempat ngecas hp di sana,keluhan
+wifinya putus putus terus min,keluhan
+sinyal wifi ga nyampe ke area belakang,keluhan
+kipas anginnya bunyi berisik banget,keluhan
+suara mesin kopinya kenceng ganggu ngobrol,keluhan
+ada suara pintu kebanting terus dari tadi,keluhan
+kebisingan dari jalan raya kedengeran banget,keluhan
+lampu di area outdoor mati jadi gelap,keluhan
+penerangannya redup susah baca menu,keluhan
+asap rokok masuk ke ruangan non smoking,keluhan
+banyak nyamuk di area luar,keluhan
+ada semut di meja saya,keluhan
+wastafelnya mampet,keluhan
+sabun di toilet habis,keluhan
+tisu ga disediain di meja,keluhan
+tempat sampahnya penuh dan bau,keluhan
+AC di dalam bocor netes ke meja,keluhan
+ruangan pengap ga ada ventilasi,keluhan
+kursinya keras bikin pegel lama duduk,keluhan
+tempat duduknya kurang jadi harus nunggu,keluhan
+parkir motornya ga ada yang jaga,keluhan
+tukang parkirnya minta uang lebih,keluhan
+plang nama himar ga keliatan dari jalan,keluhan
+aku nyasar karena papan namanya kecil,keluhan
+lokasi di maps ga sesuai sampai aku muter muter,keluhan
+titik google maps nya salah min,keluhan
+susah nemu pintu masuknya,keluhan
+jalan masuknya gelap pas malam,keluhan
+mushola nya kotor,keluhan
+toiletnya ga ada air,keluhan
+menu fisiknya udah lecek dan sobek,keluhan
+musik live nya terlalu keras sampe ga bisa ngobrol,keluhan
+speakernya kresek kresek,keluhan
+saran min tolong tambah colokan di tiap meja,keluhan
+masukan aja pasang papan nama yang lebih gede di depan,keluhan
+saran dong kasih penunjuk arah di pinggir jalan,keluhan
+kritik dikit pelayanannya kurang ramah,keluhan
+masukan buat himar ruangannya dikasih AC lagi,keluhan
+saran aja kursinya diganti yang lebih nyaman,keluhan
+mungkin bisa dibenerin jendelanya biar ga berisik,keluhan
+tolong diperbaiki wifinya ya min,keluhan
+mohon dibersihin toiletnya lebih sering,keluhan
+sebaiknya tambah lampu di parkiran,keluhan
+kalau bisa area smoking dipisah lebih jauh,keluhan
+semoga ke depan antriannya bisa lebih cepat,keluhan
+masukan: kasirnya ditambah biar ga numpuk,keluhan
+saran supaya ada tempat cuci tangan di luar,keluhan
+kritik dan saran untuk kebersihan mejanya,keluhan
+aku mau kasih masukan soal tempat parkir,keluhan
+boleh kasih saran? musiknya dikecilin dikit,keluhan
+pelayannya cuek pas dipanggil,keluhan
+barista nya salah bikin pesanan saya,keluhan
+pesanan temen saya kelewat ga dibuat,keluhan
+nunggu minuman hampir setengah jam,keluhan
+kembaliannya kurang,keluhan
+struknya ga dikasih,keluhan
+saya dicuekin pas nanya,keluhan
+kopinya dingin pas sampai meja,keluhan
+esnya kebanyakan rasanya hambar,keluhan
+gelas plastiknya bocor,keluhan
+sedotannya ga ada,keluhan
+rotinya keras kayak kemarin,keluhan
+ada rambut di makanan saya,keluhan
+minumannya beda sama foto di menu,keluhan
+porsinya makin kecil sekarang,keluhan
+harganya naik tapi rasanya turun,keluhan
+kecewa banget sama kunjungan kemarin,keluhan
+pengalaman saya kurang menyenangkan di himar,keluhan
+jujur agak zonk kemarin,keluhan
+ga nyaman nongkrong di sana sekarang,keluhan
+ojolnya nunggu lama banget pesanannya,keluhan
+pesanan delivery saya ketuker,keluhan
+kurirnya ga bisa dihubungi,keluhan
+jam berapa tutupnya hari minggu?,tanya_jam_buka
+kalau sabtu buka sampai jam berapa,tanya_jam_buka
+hari ini buka ga min?,tanya_jam_buka
+buka dari jam berapa pagi?,tanya_jam_buka
+ada menu non kopi apa aja?,tanya_menu
+menu yang ga pakai susu ada?,tanya_menu
+ada makanan berat ga?,tanya_menu
+pesan buat diambil sendiri gimana caranya,tanya_pemesanan
+bisa pesan lewat whatsapp?,tanya_pemesanan
+buatin makalah dong,fallback
+tolong kerjakan pr matematika ini,fallback
+bikinin skripsi saya,fallback
+tolong terjemahkan teks ini ke inggris,fallback
+pintunya buka tutup terus bunyinya ganggu,keluhan
+jendelanya kebuka ketutup sendiri kena angin,keluhan
+gordennya buka tutup sendiri berisik,keluhan
+pintu kaca nya kebanting sendiri bunyinya keras,keluhan
+jendela ga bisa ditutup rapat jadi dingin,keluhan
+usul min tambahin menu teh dong,keluhan
+saran tambah varian minuman buat yang ga minum kopi,keluhan
+masukan menu makanannya diperbanyak lagi,keluhan
+saran min tambahin pilihan minuman tanpa gula,keluhan

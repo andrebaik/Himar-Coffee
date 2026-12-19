@@ -1,9 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, Navigate, Link } from 'react-router-dom';
-import { Eye, EyeOff, Lock, Mail } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../../features/admin/AuthProvider.jsx';
+import HimarEmblem from '../../components/fx/HimarEmblem.jsx';
+import HimarWordmark from '../../components/fx/HimarWordmark.jsx';
+import useAdminTheme from '../../features/admin/useAdminTheme.js';
 
 export default function Login() {
+  useAdminTheme();
   const { user, login } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
@@ -12,7 +16,11 @@ export default function Login() {
   const [errorMessage, setErrorMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  if (user) return <Navigate to="/admin/orders" replace />;
+  useEffect(() => {
+    document.title = 'Masuk admin | Himar Coffee Garut';
+  }, []);
+
+  if (user) return <Navigate to="/adminhimar/orders" replace />;
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -26,67 +34,81 @@ export default function Login() {
     const result = await login(email.trim(), password);
     setIsSubmitting(false);
 
-    if (result.success) navigate('/admin/orders');
+    if (result.success) navigate('/adminhimar/orders');
     else setErrorMessage(result.error);
   };
 
   return (
-    <div className="grid min-h-screen bg-[#f3ece0] lg:grid-cols-[0.9fr_1.1fr]">
-      <div className="hidden bg-[#1a110c] p-10 text-[#fbf7f0] lg:flex lg:flex-col lg:justify-between lg:p-16">
-        <div>
-          <Link to="/" className="inline-flex items-center gap-4">
-            <img src="/logo/himar-emblem.webp" alt="Logo Himar Coffee" className="h-12 w-12 object-contain" />
-            <span>
-              <span className="block font-serif text-2xl leading-none">Himar Coffee</span>
-              <span className="mt-2 block text-[0.62rem] font-bold uppercase tracking-[0.2em] text-[#e08b65]">Tarogong Kidul · Garut</span>
-            </span>
-          </Link>
-        </div>
-        <div className="max-w-md">
-          <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#b9c9af]">Ruang kerja admin</p>
-          <h1 className="mt-5 text-6xl leading-[0.95]">Atur apa yang pelanggan temukan di Himar.</h1>
-          <p className="mt-6 text-sm leading-7 text-[#fffdf8]/65">Pantau pesanan masuk, kelola menu, jadwal event, dan percakapan pelanggan dari satu tempat.</p>
-        </div>
-        <p className="text-xs text-[#fffdf8]/42">Gunakan akun admin yang sudah terdaftar di Supabase Auth.</p>
-      </div>
+    <main className="flex min-h-dvh flex-col items-center justify-center bg-roast px-5 py-10 text-foam">
+      <div className="adm-panel w-full max-w-[22rem] p-6">
+        <Link
+          to="/"
+          className="mb-8 flex w-fit items-center gap-2.5 text-sand"
+          aria-label="Himar Coffee, ke web publik"
+        >
+          <HimarEmblem title="" className="h-9 w-auto" />
+          <HimarWordmark title="" className="h-4 w-auto" />
+        </Link>
 
-      <div className="flex items-center justify-center px-5 py-12 md:px-10">
-        <div className="w-full max-w-md">
-          <Link to="/" className="text-xs font-bold uppercase tracking-[0.12em] text-[#6b625b] transition hover:text-[#b5532c]">Kembali ke web publik</Link>
-          <div className="mt-12">
-            <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#4f6d52]">Masuk</p>
-            <h2 className="mt-3 text-5xl leading-[0.95] text-[#281a13]">Selamat datang kembali.</h2>
-            <p className="mt-5 text-sm leading-7 text-[#6b625b]">Masuk untuk memperbarui menu dan jadwal yang tampil di web Himar.</p>
+        <h1 className="text-2xl font-bold text-foam">Masuk admin</h1>
+
+        {errorMessage && (
+          <p role="alert" className="mt-4 border-l-2 border-bara py-0.5 pl-3 text-sm text-bara">
+            {errorMessage}
+          </p>
+        )}
+
+        <form onSubmit={handleSubmit} className="mt-5 grid gap-4" noValidate>
+          <div>
+            <label htmlFor="admin-email" className="adm-label mb-1.5">
+              Email
+            </label>
+            <input
+              id="admin-email"
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="nama@email.com"
+              autoComplete="email"
+              aria-invalid={Boolean(errorMessage && (!email.trim() || !/\S+@\S+\.\S+/.test(email.trim())))}
+              className="adm-input"
+            />
           </div>
 
-          {errorMessage && <div className="mt-8 border-l-2 border-[#b5532c] bg-[#fff8f3] px-4 py-3 text-sm leading-6 text-[#6b625b]" role="alert">{errorMessage}</div>}
-
-          <form onSubmit={handleSubmit} className="mt-8 grid gap-5">
-            <div>
-              <label htmlFor="admin-email" className="block text-xs font-bold uppercase tracking-[0.12em] text-[#281a13]">Email</label>
-              <div className="relative mt-3">
-                <Mail className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-[#b5532c]" aria-hidden="true" />
-                <input id="admin-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="nama@email.com" className="min-h-12 w-full border-b border-[#281a13] bg-transparent pl-8 pr-2 text-sm text-[#281a13] placeholder:text-[#6b625b]/70 focus:border-[#b5532c] focus:outline-none" autoComplete="email" />
-              </div>
+          <div>
+            <label htmlFor="admin-password" className="adm-label mb-1.5">
+              Kata sandi
+            </label>
+            <div className="relative">
+              <input
+                id="admin-password"
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                autoComplete="current-password"
+                aria-invalid={Boolean(errorMessage && !password)}
+                className="adm-input pr-11"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((visible) => !visible)}
+                className="absolute right-0 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center text-husk hover:text-foam"
+                aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+              </button>
             </div>
+          </div>
 
-            <div>
-              <label htmlFor="admin-password" className="block text-xs font-bold uppercase tracking-[0.12em] text-[#281a13]">Kata sandi</label>
-              <div className="relative mt-3">
-                <Lock className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-[#b5532c]" aria-hidden="true" />
-                <input id="admin-password" type={showPassword ? 'text' : 'password'} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Masukkan kata sandi" className="min-h-12 w-full border-b border-[#281a13] bg-transparent pl-8 pr-12 text-sm text-[#281a13] placeholder:text-[#6b625b]/70 focus:border-[#b5532c] focus:outline-none" autoComplete="current-password" />
-                <button type="button" onClick={() => setShowPassword((visible) => !visible)} className="absolute right-0 top-1/2 inline-flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center text-[#6b625b] transition hover:text-[#b5532c]" aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}>
-                  {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
-                </button>
-              </div>
-            </div>
+          <button type="submit" disabled={isSubmitting} className="adm-btn-primary mt-1 w-full">
+            {isSubmitting ? 'Memeriksa akses...' : 'Masuk'}
+          </button>
+        </form>
 
-            <button type="submit" disabled={isSubmitting} className="mt-3 inline-flex min-h-12 items-center justify-center gap-2 bg-[#b5532c] px-5 text-xs font-bold uppercase tracking-[0.1em] text-white transition hover:bg-[#8c3f25] disabled:cursor-wait disabled:bg-[#6b625b]">
-              {isSubmitting ? 'Memeriksa akses' : 'Masuk ke ruang kerja'}
-            </button>
-          </form>
-        </div>
+        <Link to="/" className="mt-6 inline-flex min-h-10 items-center text-sm text-husk underline-offset-4 hover:text-foam hover:underline">
+          Kembali ke web publik
+        </Link>
       </div>
-    </div>
+    </main>
   );
 }

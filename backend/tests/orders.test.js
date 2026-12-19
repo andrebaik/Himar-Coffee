@@ -4,7 +4,7 @@ import request from 'supertest';
 
 // State mock dibuat via vi.hoisted agar bisa dipakai di dalam vi.mock factory.
 const h = vi.hoisted(() => {
-  const state = { menus: [], orders: [], store_settings: [] };
+  const state = { menus: [], orders: [], store_settings: [], dining_tables: [], failInsertWith: null };
 
   const exec = (q) => {
     if (q.table === 'menus') {
@@ -30,8 +30,18 @@ const h = vi.hoisted(() => {
       return { data: q.isSingle ? rows[0] || null : rows, error: null };
     }
 
+    if (q.table === 'dining_tables') {
+      const rows = state.dining_tables.filter((t) =>
+        Object.entries(q.eqFilters).every(([col, val]) => t[col] === val)
+      );
+      return { data: q.isSingle ? rows[0] || null : rows, error: null };
+    }
+
     if (q.table === 'orders') {
       if (q.op === 'insert') {
+        if (state.failInsertWith) {
+          return { data: null, error: { code: state.failInsertWith.code, message: 'mock insert error' } };
+        }
         const row = {
           id: crypto.randomUUID(),
           created_at: new Date().toISOString(),
@@ -53,6 +63,7 @@ const h = vi.hoisted(() => {
       const filtered = state.orders.filter((o) => {
         const eqMatch = Object.entries(q.eqFilters).every(([col, val]) => o[col] === val);
         if (!eqMatch) return false;
+        if (q.neqFilters.some(({ col, val }) => o[col] === val)) return false;
         if (q.ilikeFilter) {
           const needle = q.ilikeFilter.pattern.replace(/%/g, '').toLowerCase();
           const fieldVal = String(o[q.ilikeFilter.col] || '').toLowerCase();
@@ -74,9 +85,10 @@ const h = vi.hoisted(() => {
         });
       }
 
-      const paged = q.rangeBounds
+      const ranged = q.rangeBounds
         ? sorted.slice(q.rangeBounds.from, q.rangeBounds.to + 1)
         : sorted;
+      const paged = q.limitCount != null ? ranged.slice(0, q.limitCount) : ranged;
 
       return { data: paged, count: sorted.length, error: null };
     }
@@ -90,6 +102,8 @@ const h = vi.hoisted(() => {
       op: null,
       payload: null,
       eqFilters: {},
+      neqFilters: [],
+      limitCount: null,
       inFilter: null,
       ilikeFilter: null,
       orderBy: null,
@@ -108,6 +122,14 @@ const h = vi.hoisted(() => {
       },
       eq(col, val) {
         q.eqFilters[col] = val;
+        return builder;
+      },
+      neq(col, val) {
+        q.neqFilters.push({ col, val });
+        return builder;
+      },
+      limit(n) {
+        q.limitCount = n;
         return builder;
       },
       ilike(col, pattern) {
@@ -164,8 +186,9 @@ const h = vi.hoisted(() => {
     auth: { getUser },
   };
   const createTransaction = vi.fn();
+  const midtransStatus = vi.fn();
 
-  return { state, supabaseAdmin, createTransaction, getUser };
+  return { state, supabaseAdmin, createTransaction, midtransStatus, getUser };
 });
 
 vi.mock('../src/config/supabase.js', () => ({
@@ -175,6 +198,7 @@ vi.mock('../src/config/supabase.js', () => ({
 
 vi.mock('../src/config/midtrans.js', () => ({
   getSnapClient: () => ({ createTransaction: h.createTransaction }),
+  getCoreClient: () => ({ transaction: { status: h.midtransStatus } }),
 }));
 
 // Nilai env ditetapkan sebelum import app agar config deterministik.
@@ -232,6 +256,8 @@ const seedState = () => {
   ];
   h.state.orders = [];
   h.state.store_settings = [];
+  h.state.dining_tables = [];
+  h.state.failInsertWith = null;
   resetSettingsCache();
 };
 
@@ -413,7 +439,11 @@ describe('POST /api/v1/orders (Checkout Midtrans)', () => {
 });
 
 describe('GET /api/v1/orders/:code', () => {
-  beforeEach(seedState);
+  beforeEach(() => {
+    seedState();
+    h.midtransStatus.mockReset();
+    h.midtransStatus.mockRejectedValue(new Error('tidak dipanggil pada tes ini'));
+  });
 
   it('mengembalikan status pesanan yang ada', async () => {
     h.state.orders.push({
@@ -443,6 +473,71 @@ describe('GET /api/v1/orders/:code', () => {
     const res = await request(app).get('/api/v1/orders/HIMAR-TIDAKADA');
     expect(res.status).toBe(404);
     expect(res.body.error.code).toBe('NOT_FOUND');
+  });
+
+  it('sinkron status settlement dari Midtrans bila webhook tidak sampai', async () => {
+    h.state.orders.push({
+      order_code: 'HIMAR-TEST0002',
+      customer_name: 'Sari',
+      customer_phone: '081234567890',
+      fulfillment_type: 'pickup',
+      delivery_address: null,
+      note: null,
+      items: [],
+      subtotal: 32000,
+      delivery_fee: 0,
+      total: 32000,
+      status: 'pending',
+      midtrans_payment_type: null,
+      created_at: new Date().toISOString(),
+      paid_at: null,
+    });
+    h.midtransStatus.mockResolvedValue({
+      order_id: 'HIMAR-TEST0002',
+      gross_amount: '32000.00',
+      transaction_status: 'settlement',
+      fraud_status: 'accept',
+      transaction_id: 'trx-sync-1',
+      payment_type: 'qris',
+    });
+
+    const res = await request(app).get('/api/v1/orders/HIMAR-TEST0002');
+    expect(res.status).toBe(200);
+    expect(res.body.data.status).toBe('paid');
+    expect(res.body.data.midtrans_payment_type).toBe('qris');
+    expect(h.state.orders.find((o) => o.order_code === 'HIMAR-TEST0002').status).toBe('paid');
+  });
+
+  it('tidak menandai paid bila nominal status Midtrans tidak cocok', async () => {
+    h.state.orders.push({
+      order_code: 'HIMAR-TEST0003',
+      customer_name: 'Sari',
+      customer_phone: '081234567890',
+      fulfillment_type: 'pickup',
+      delivery_address: null,
+      note: null,
+      items: [],
+      subtotal: 32000,
+      delivery_fee: 0,
+      total: 32000,
+      status: 'pending',
+      midtrans_payment_type: null,
+      created_at: new Date().toISOString(),
+      paid_at: null,
+    });
+    h.midtransStatus.mockResolvedValue({
+      order_id: 'HIMAR-TEST0003',
+      gross_amount: '1000.00',
+      transaction_status: 'settlement',
+      fraud_status: 'accept',
+      transaction_id: 'trx-sync-2',
+      payment_type: 'qris',
+    });
+
+    const res = await request(app).get('/api/v1/orders/HIMAR-TEST0003');
+    expect(res.status).toBe(200);
+    expect(res.body.data.status).toBe('pending');
+    expect(h.state.orders.find((o) => o.order_code === 'HIMAR-TEST0003').status).toBe('pending');
   });
 });
 
@@ -919,5 +1014,223 @@ describe('Delivery Settings Toggle & Order Luar Kota (v2.6)', () => {
       .send({ fulfillment_status: 'delivering' });
     expect(deliveringRes.status).toBe(200);
     expect(deliveringRes.body.data.fulfillment_status).toBe('delivering');
+  });
+});
+
+describe('Pesan dari meja (dine_in)', () => {
+  const TABLE_CODE = 'abcd2345';
+  const adminHeader = ['Authorization', 'Bearer admin-token'];
+
+  const dineInBody = (overrides = {}) => {
+    const { customer_phone: _omit, ...rest } = baseOrderBody();
+    return { ...rest, fulfillment_type: 'dine_in', table_code: TABLE_CODE, ...overrides };
+  };
+
+  const paidOrder = (id, code, extra = {}) => ({
+    id,
+    order_code: code,
+    customer_name: 'Tamu',
+    customer_phone: null,
+    fulfillment_type: 'dine_in',
+    fulfillment_status: 'waiting',
+    table_number: 5,
+    items: [],
+    subtotal: 16000,
+    delivery_fee: 0,
+    total: 16000,
+    status: 'paid',
+    created_at: '2026-12-13T09:00:00.000Z',
+    ...extra,
+  });
+
+  beforeEach(() => {
+    seedState();
+    h.createTransaction.mockReset();
+    h.createTransaction.mockResolvedValue({
+      token: 'snap-token-test',
+      redirect_url: 'https://app.sandbox.midtrans.com/snap/v2/vttoken/snap-token-test',
+    });
+    h.state.dining_tables = [
+      { id: 't-5', number: 5, code: TABLE_CODE, is_active: true },
+      { id: 't-9', number: 9, code: 'zzzz9999', is_active: false },
+    ];
+    const adminEmail = (process.env.ADMIN_EMAILS || 'himar@admin.com').split(',')[0].trim();
+    h.getUser.mockResolvedValue({
+      data: { user: { id: 'admin-1', email: adminEmail } },
+      error: null,
+    });
+  });
+
+  it('dine_in dengan kode meja aktif: 201, nomor meja dari database, tanpa ongkir, HP boleh kosong', async () => {
+    const res = await request(app).post('/api/v1/orders').send(dineInBody({ table_number: 99 }));
+
+    expect(res.status).toBe(201);
+    expect(res.body.data.delivery_fee).toBe(0);
+    expect(res.body.data.total).toBe(32000);
+    expect(h.state.orders).toHaveLength(1);
+    expect(h.state.orders[0]).toMatchObject({
+      fulfillment_type: 'dine_in',
+      table_number: 5,
+      customer_phone: null,
+      delivery_address: null,
+      delivery_map_url: null,
+    });
+    const payload = h.createTransaction.mock.calls[0][0];
+    expect(payload.customer_details).not.toHaveProperty('phone');
+  });
+
+  it('dine_in dengan HP diisi tetap divalidasi formatnya', async () => {
+    const bad = await request(app).post('/api/v1/orders').send(dineInBody({ customer_phone: 'abc' }));
+    expect(bad.status).toBe(400);
+
+    const ok = await request(app)
+      .post('/api/v1/orders')
+      .send(dineInBody({ customer_phone: '081234567890' }));
+    expect(ok.status).toBe(201);
+    expect(h.state.orders[0].customer_phone).toBe('081234567890');
+    expect(h.createTransaction.mock.calls[0][0].customer_details.phone).toBe('081234567890');
+  });
+
+  it('dine_in tanpa table_code ditolak 400 dengan field table_code', async () => {
+    const { table_code: _omit, ...body } = dineInBody();
+    const res = await request(app).post('/api/v1/orders').send(body);
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.details.some((d) => d.field === 'table_code')).toBe(true);
+  });
+
+  it('dine_in dengan kode tak dikenal atau meja nonaktif ditolak 400 field table_code', async () => {
+    for (const code of ['nokode99', 'zzzz9999']) {
+      const res = await request(app).post('/api/v1/orders').send(dineInBody({ table_code: code }));
+      expect(res.status).toBe(400);
+      expect(res.body.error.message).toBe('QR meja tidak dikenali. Scan ulang QR di mejamu.');
+      expect(res.body.error.details.some((d) => d.field === 'table_code')).toBe(true);
+    }
+    expect(h.state.orders).toHaveLength(0);
+    expect(h.createTransaction).not.toHaveBeenCalled();
+  });
+
+  it('dine_in ditolak saat sakelar pesan dari meja dimatikan', async () => {
+    h.state.store_settings = [{ key: 'delivery', value: { dine_in_enabled: false } }];
+    resetSettingsCache();
+
+    const res = await request(app).post('/api/v1/orders').send(dineInBody());
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.message).toBe(
+      'Pesan dari meja sedang ditutup. Silakan pesan langsung di kasir.'
+    );
+    expect(res.body.error.details.some((d) => d.field === 'fulfillment_type')).toBe(true);
+    expect(h.state.orders).toHaveLength(0);
+  });
+
+  it('pickup tetap mewajibkan HP dan mengabaikan table_code', async () => {
+    const { customer_phone: _omit, ...noPhone } = baseOrderBody({ table_code: TABLE_CODE });
+    const missing = await request(app).post('/api/v1/orders').send(noPhone);
+    expect(missing.status).toBe(400);
+    expect(missing.body.error.details.some((d) => d.field === 'customer_phone')).toBe(true);
+
+    const ok = await request(app)
+      .post('/api/v1/orders')
+      .send(baseOrderBody({ table_code: TABLE_CODE }));
+    expect(ok.status).toBe(201);
+    expect(h.state.orders[0]).not.toHaveProperty('table_number');
+  });
+
+  it('pickup yang gagal dengan 23514 tetap berpesan luar kota lama', async () => {
+    h.state.failInsertWith = { code: '23514' };
+    const res = await request(app).post('/api/v1/orders').send(baseOrderBody());
+    expect(res.status).toBe(500);
+    expect(res.body.error.message).toBe(
+      'Skema database orders belum mendukung order luar kota. Jalankan migrasi SQL terbaru di docs/schema.sql terlebih dahulu.'
+    );
+  });
+
+  it('dine_in saat migrasi belum jalan mengembalikan 500 berpesan migrasi', async () => {
+    const { DINE_IN_MIGRATION_MESSAGE } = await import('../src/services/tableService.js');
+    for (const code of ['23514', '23502', '42703', 'PGRST204']) {
+      h.state.failInsertWith = { code };
+      const res = await request(app).post('/api/v1/orders').send(dineInBody());
+      expect(res.status).toBe(500);
+      expect(res.body.error.code).toBe('INTERNAL_ERROR');
+      expect(res.body.error.message).toBe(DINE_IN_MIGRATION_MESSAGE);
+    }
+  });
+
+  it('GET /orders/:code memuat table_number', async () => {
+    h.state.orders.push(paidOrder('o-1', 'HIMAR-DINE0001', { status: 'pending' }));
+    const res = await request(app).get('/api/v1/orders/HIMAR-DINE0001');
+    expect(res.status).toBe(200);
+    expect(res.body.data.table_number).toBe(5);
+  });
+
+  it('GET /admin/orders/active hanya pesanan paid yang belum selesai, urut paid_at terlama', async () => {
+    h.state.orders = [
+      paidOrder('o-1', 'HIMAR-WAIT0005', { paid_at: '2026-12-13T10:05:00.000Z' }),
+      paidOrder('o-2', 'HIMAR-PREP0001', { fulfillment_status: 'preparing', paid_at: '2026-12-13T10:01:00.000Z' }),
+      paidOrder('o-3', 'HIMAR-READY003', { fulfillment_status: 'ready', paid_at: '2026-12-13T10:03:00.000Z' }),
+      paidOrder('o-4', 'HIMAR-DONE0000', { fulfillment_status: 'completed', paid_at: '2026-12-13T09:00:00.000Z' }),
+      paidOrder('o-5', 'HIMAR-PEND0000', { status: 'pending', paid_at: null }),
+    ];
+
+    const res = await request(app).get('/api/v1/admin/orders/active').set(...adminHeader);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.items.map((o) => o.order_code)).toEqual([
+      'HIMAR-PREP0001',
+      'HIMAR-READY003',
+      'HIMAR-WAIT0005',
+    ]);
+    expect(res.body.data.truncated).toBe(false);
+    expect(typeof res.body.data.server_time).toBe('string');
+    expect(Number.isNaN(Date.parse(res.body.data.server_time))).toBe(false);
+
+    const unauth = await request(app).get('/api/v1/admin/orders/active');
+    expect(unauth.status).toBe(401);
+  });
+
+  it('GET /admin/orders/active memuat 100 pesanan terbaru dan menandai truncated', async () => {
+    h.state.orders = Array.from({ length: 101 }, (_, i) =>
+      paidOrder(`o-${i}`, `HIMAR-BULK${String(i).padStart(4, '0')}`, {
+        paid_at: new Date(Date.UTC(2026, 11, 13, 10, 0, i)).toISOString(),
+      })
+    );
+
+    const res = await request(app).get('/api/v1/admin/orders/active').set(...adminHeader);
+
+    expect(res.status).toBe(200);
+    const codes = res.body.data.items.map((o) => o.order_code);
+    expect(res.body.data.truncated).toBe(true);
+    expect(codes).toHaveLength(100);
+    expect(codes).not.toContain('HIMAR-BULK0000');
+    expect(codes[0]).toBe('HIMAR-BULK0001');
+    expect(codes[99]).toBe('HIMAR-BULK0100');
+  });
+
+  it('progres dine_in: ready diizinkan, delivering ditolak', async () => {
+    h.state.orders = [paidOrder('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1', 'HIMAR-DINE0002')];
+    const url = '/api/v1/admin/orders/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1/fulfillment';
+
+    const ready = await request(app).patch(url).set(...adminHeader).send({ fulfillment_status: 'ready' });
+    expect(ready.status).toBe(200);
+    expect(ready.body.data.fulfillment_status).toBe('ready');
+
+    const delivering = await request(app)
+      .patch(url)
+      .set(...adminHeader)
+      .send({ fulfillment_status: 'delivering' });
+    expect(delivering.status).toBe(400);
+  });
+
+  it('filter admin fulfillment_type dine_in diterima', async () => {
+    h.state.orders = [
+      paidOrder('o-1', 'HIMAR-DINE0003'),
+      paidOrder('o-2', 'HIMAR-PICK0003', { fulfillment_type: 'pickup', table_number: null }),
+    ];
+    const res = await request(app)
+      .get('/api/v1/admin/orders?fulfillment_type=dine_in')
+      .set(...adminHeader);
+    expect(res.status).toBe(200);
+    expect(res.body.data.items.map((o) => o.order_code)).toEqual(['HIMAR-DINE0003']);
   });
 });

@@ -1,6 +1,6 @@
 # Himar Coffee Garut — Platform Digital Full-Stack UMKM
 
-Platform etalase digital modern, asisten chatbot AI cerdas, dan dasbor analitik penjualan untuk kedai kopi lokal **Himar Coffee Garut** (Tarogong Kidul, Garut, Jawa Barat)..
+Platform etalase digital modern, asisten chatbot AI cerdas, dan dasbor analitik penjualan untuk kedai kopi lokal **Himar Coffee Garut** (Jl. Ahmad Yani No. 202, Garut Kota, Kabupaten Garut, Jawa Barat).
 
 ---
 
@@ -16,7 +16,7 @@ Platform etalase digital modern, asisten chatbot AI cerdas, dan dasbor analitik 
 - **Katalog Menu Digital Responsif:** Pelanggan dapat menjelajahi menu, mencari minuman, melihat pilihan varian (*Hot/Iced*), dan memeriksa ketersediaan secara *real-time*.
 - **Checkout Online + Pembayaran Midtrans:** Format pesanan tervalidasi dengan kalkulasi harga server-side, pembayaran aman via Midtrans Snap (QRIS, e-wallet, virtual account, kartu), dan status pesanan *real-time* — tanpa perlu chat WhatsApp. *(Amandemen v2)*
 - **Himar Delivery:** Pilihan ambil di kedai (*pickup*) atau delivery dengan ongkir flat, minimum order nominal, dan menu **signature dihitung ganda** untuk memenuhi minimum. *(Amandemen v2)*
-- **Asisten AI Terintegrasi (Groq LLM + RAG):** Chatbot cerdas yang siap menjawab pertanyaan pelanggan 24/7 seputar menu, jadwal event, dan panduan order dengan tombol aksi cepat.
+- **Asisten AI Terintegrasi (LLM Groq + RAG):** Chatbot cerdas yang siap menjawab pertanyaan pelanggan 24/7 seputar menu, jadwal event, dan panduan order dengan tombol aksi cepat.
 - **Portal Admin Mandiri:** Antarmuka pengelola untuk menambah/mengedit/menghapus menu, mengunggah foto, mengatur jadwal event, dan membaca log percakapan.
 - **Dasbor Penjualan Interaktif (Streamlit):** Visualisasi tren pendapatan harian, menu terlaris (*best seller*), dan komposisi kategori penjualan.
 
@@ -28,7 +28,7 @@ Platform etalase digital modern, asisten chatbot AI cerdas, dan dasbor analitik 
 - **Agenda Event Komunitas:** Tab event mendatang dan arsip kegiatan yang telah usai (*live acoustic*, *workshop latte art*, dll).
 - **Checkout Online & Pembayaran Midtrans Snap (Amandemen v2):** Halaman `/checkout` dengan data pemesan, pilihan pickup/delivery, ringkasan biaya, pembayaran via Snap popup (QRIS/e-wallet/VA/kartu), dan halaman status `/order/:code` dengan polling otomatis. Status *paid* hanya ditetapkan lewat webhook Midtrans yang terverifikasi signature.
 - **Himar Delivery (Amandemen v2):** Ongkir flat, minimum order nominal (default Rp30.000), menu signature dihitung ganda untuk minimum, badge & urutan prioritas signature di keranjang/checkout. Fallback pesan via WhatsApp tetap tersedia.
-- **Chatbot Asisten Berbasis AI:** Menggunakan model Groq `llama-3.3-70b-versatile` dengan konteks katalog teraktual (RAG) dan fallback intent classifier deterministik bila offline.
+- **Chatbot Asisten Berbasis AI:** Model intent tim DS (TF-IDF + Logistic Regression) mengarahkan pertanyaan; menu, harga, dan event dijawab lewat RAG (MiniLM + ChromaDB, data live) dan LLM lewat Groq (`openai/gpt-oss-120b`; Gemini tersedia sebagai opsi). Detail: [`ai-service/README.md`](ai-service/README.md).
 - **Portal Manajemen Admin:**
   - Autentikasi aman berbasis Bearer JWT Supabase.
   - CRUD menu lengkap dengan integrasi upload gambar ke Supabase Storage (`menu-images`).
@@ -52,14 +52,14 @@ flowchart TD
     subgraph CoreServices[" Layanan Aplikasi"]
         Backend[" Backend REST API<br/>(Node.js Express ESM)"]
         Streamlit[" Dasbor Penjualan<br/>(Python Streamlit)"]
-        AIService[" AI Service<br/>(FastAPI + Groq LLM)"]
+        AIService[" AI Service<br/>(FastAPI + Intent + RAG)"]
     end
 
     subgraph CloudInfra[" Cloud & Layanan Eksternal"]
         DB[(" PostgreSQL Supabase<br/>(Menus, Events, Orders, Sales, Logs)")]
         Storage[" Supabase Storage<br/>(Bucket menu-images)"]
         Auth[" Supabase Auth<br/>(JWT Token Bearer)"]
-        Groq[" Groq Cloud<br/>(LLaMA 3.3 70B Versatile)"]
+        Groq[" Groq API<br/>(LLM gpt-oss-120b)"]
         Midtrans[" Midtrans Snap<br/>(Pembayaran QRIS/E-wallet/VA)"]
         WhatsApp[" WhatsApp Kasir<br/>(Fallback Pemesanan)"]
     end
@@ -99,7 +99,7 @@ sequenceDiagram
     participant Web as  Frontend (React)
     participant API as  Backend (Express)
     participant AI as  AI Service (FastAPI)
-    participant Groq as  Groq Cloud (LLM)
+    participant Groq as  Groq API (LLM)
     participant DB as  Supabase DB
     participant MT as  Midtrans Snap
 
@@ -108,7 +108,7 @@ sequenceDiagram
     Pelanggan->>Web: Ajukan pertanyaan ("Rekomendasi kopi manis?")
     Web->>API: POST /api/v1/chat
     API->>AI: Forward request (session + message)
-    AI->>Groq: Inference LLaMA dengan konteks katalog teraktual
+    AI->>Groq: Prompt few-shot + konteks hasil retrieval ChromaDB
     Groq-->>AI: Jawaban rekomendasi ramah + tombol aksi rute
     AI-->>API: Response {reply, intent, actions}
     API->>DB: Simpan log ke tabel chat_logs
@@ -153,11 +153,11 @@ web-himar/
 │   ├── scripts/               # seed.js (menus & events), seed_sales.js (sales data)
 │   ├── tests/                 # Vitest integration test suite (25 test cases)
 │   └── vercel.json            # Serverless deployment configuration
-├── ai-service/                # Microservice AI Chatbot (FastAPI + Groq LLM)
+├── ai-service/                # Microservice AI Chatbot (FastAPI, intent, RAG, LLM Groq)
 │   ├── src/
 │   │   ├── config.py          # Konfigurasi env & API keys
 │   │   ├── catalog.py         # Catalog retrieval & RAG context builder
-│   │   ├── llm.py             # Prompting Groq & Fallback keyword classifier
+│   │   ├── llm.py             # Prompt few-shot ke Groq (opsi Gemini) + fallback dari dokumen
 │   │   └── main.py            # FastAPI endpoints (/health, /api/v1/chat, /api/v1/reindex)
 │   ├── requirements.txt
 │   └── vercel.json
@@ -182,7 +182,7 @@ web-himar/
 - **Node.js** v20 atau lebih baru
 - **Python** 3.10 atau lebih baru
 - Akun **Supabase** (dengan database & storage bucket `menu-images`)
-- Akun **Groq Cloud** (untuk API Key LLM)
+- Kunci **Groq** dari console.groq.com (gratis; boleh beberapa kunci). Gemini opsional
 
 ### Tabel Variabel Lingkungan:
 
@@ -196,10 +196,10 @@ web-himar/
 | `SUPABASE_SECRET_KEY` | Service Role / Secret key Supabase | `sb_secret_...` |
 | `FRONTEND_URL` | URL frontend yang diizinkan CORS | `http://localhost:5173,http://localhost:3000` |
 | `ADMIN_EMAILS` | Daftar email berhak akses admin | `himar@admin.com` |
-| `WHATSAPP_NUMBER` | Nomor WhatsApp kedai | `62895620019593` |
+| `WHATSAPP_NUMBER` | Nomor WhatsApp kedai | `6285117842916` |
 | `AI_MOCK` | Gunakan AI mock tanpa memanggil ai-service | `false` (atau `true` untuk offline) |
 | `AI_SERVICE_URL` | URL ai-service FastAPI | `http://localhost:8000` |
-| `INTERNAL_API_KEY` | Kunci rahasia komunikasi antar-layanan | `himar_internal_2024_secret_key` |
+| `INTERNAL_API_KEY` | Kunci rahasia komunikasi antar-layanan | `ganti_dengan_kunci_acak` |
 | `AI_TIMEOUT_MS` | Batas waktu request ke AI (ms) | `20000` |
 | `MIDTRANS_SERVER_KEY` | Server Key Midtrans (prefix `SB-Mid-server-` untuk sandbox) | `SB-Mid-server-...` |
 | `MIDTRANS_CLIENT_KEY` | Client Key Midtrans (prefix `SB-Mid-client-` untuk sandbox) | `SB-Mid-client-...` |
@@ -211,16 +211,25 @@ web-himar/
 | Variabel | Deskripsi | Nilai Contoh |
 |----------|-----------|--------------|
 | `VITE_API_BASE_URL` | Base URL API backend | `http://localhost:4000/api/v1` |
-| `VITE_DASHBOARD_URL` | URL publik Dasbor Streamlit | `https://himar-coffee.streamlit.app` |
+| `VITE_DASHBOARD_URL` | URL publik Dasbor Streamlit | `https://dashboard-himar-coffee.streamlit.app/` |
 | `VITE_MIDTRANS_CLIENT_KEY` | Client Key Midtrans untuk popup Snap | `SB-Mid-client-...` |
 
 #### AI Service (`ai-service/.env`):
 | Variabel | Deskripsi | Nilai Contoh |
 |----------|-----------|--------------|
 | `PORT` | Port service AI | `8000` |
-| `GROQ_API_KEY` | API Key dari Groq Cloud | `gsk_...` |
-| `INTERNAL_API_KEY` | Kunci internal sinkronisasi | `himar_internal_2024_secret_key` |
+| `GROQ_API_KEYS` | Satu atau beberapa API Key Groq, dipisah koma (pindah otomatis saat kena batas) | `gsk_a...,gsk_b...` |
+| `GROQ_API_KEY` | API Key Groq tunggal (dipakai bila `GROQ_API_KEYS` kosong) | `gsk_...` |
+| `GEMINI_API_KEY` | Opsional, berbayar: bila diisi Gemini menggantikan Groq | kosong |
+| `LLM_PROVIDER` | `gemini`, `groq`, atau kosong (otomatis) | kosong |
+| `GEMINI_MODEL` | Model Gemini | `gemini-flash-latest` |
+| `INTERNAL_API_KEY` | Kunci internal backend ↔ ai-service (`/chat` dan `/reindex`), harus sama di backend | `ganti_dengan_kunci_acak` |
 | `BACKEND_URL` | URL backend untuk fetch katalog | `http://localhost:4000` |
+| `GROQ_MODEL` | Model Groq | `openai/gpt-oss-120b` |
+| `LLM_TIMEOUT_S` | Batas waktu panggilan LLM (detik) | `12` |
+| `BATAS_JARAK` | Jarak cosine maksimum retrieval RAG | `0.60` |
+
+Detail model, evaluasi, dan Docker: [ai-service/README.md](ai-service/README.md).
 
 #### Dasbor (`dashboard/.env`):
 | Variabel | Deskripsi | Nilai Contoh |
@@ -287,18 +296,18 @@ npm run dev
 ```
 
 ### 3. Menjalankan AI Service FastAPI
+Membutuhkan Python 3.11 dan [uv](https://docs.astral.sh/uv/). Pastikan backend sudah jalan agar data menu dan event live.
 ```bash
 cd ai-service
-python -m venv venv
-# Windows:
-venv\Scripts\activate
-# Linux/macOS:
-# source venv/bin/activate
+uv venv --python 3.11 .venv
+uv pip install -r requirements.txt --torch-backend=cpu   # torch versi CPU
+cp .env.example .env    # isi GROQ_API_KEYS (atau GROQ_API_KEY) dan INTERNAL_API_KEY
+.venv/bin/uvicorn src.main:app --reload --port 8000
+# Service AI aktif di http://localhost:8000 (Swagger: /docs)
 
-pip install -r requirements.txt
-uvicorn src.main:app --reload --port 8000
-# Service AI aktif di http://localhost:8000
+.venv/bin/pytest -q     # jalankan tes
 ```
+Penjelasan arsitektur, evaluasi model, dan Docker ada di [ai-service/README.md](ai-service/README.md).
 
 ### 4. Menjalankan Frontend React
 ```bash
@@ -371,7 +380,7 @@ npm run build
 | Komponen | Pustaka / Layanan | Kegunaan |
 |----------|-------------------|----------|
 | **Database & Auth** | [Supabase](https://supabase.com/) | Postgres Database, Autentikasi Pengguna, dan Cloud Object Storage |
-| **LLM Model** | [Groq Cloud](https://groq.com/) | Model `llama-3.3-70b-versatile` dengan inferensi berkecepatan tinggi |
+| **LLM Model** | [Groq](https://groq.com/) | Model open-weight `gpt-oss-120b` untuk jawaban chatbot; [Gemini](https://ai.google.dev/) tersedia sebagai opsi |
 | **Backend Core** | Express, Helmet, CORS, Morgan | HTTP Server, Keamanan Header, dan Middleware Logging |
 | **Validasi Skema** | Joi | Validasi input ketat di setiap rute backend |
 | **Rate Limiter** | express-rate-limit | Proteksi DoS dan pembatasan request spam |

@@ -53,14 +53,31 @@ export const createOrderSchema = Joi.object({
       }
       return value;
     })
-    .required()
+    .when('fulfillment_type', {
+      is: 'dine_in',
+      then: Joi.optional().allow('', null),
+      otherwise: Joi.required(),
+    })
     .messages({
       format: 'Nomor HP tidak valid (contoh: 081234567890)',
       'any.required': 'Nomor HP wajib diisi',
     }),
-  fulfillment_type: Joi.string().valid('pickup', 'delivery', 'out_of_town').required().messages({
-    'any.only': 'Metode pesanan harus pickup, delivery, atau out_of_town',
-    'any.required': 'Metode pesanan wajib dipilih',
+  fulfillment_type: Joi.string()
+    .valid('pickup', 'delivery', 'out_of_town', 'dine_in')
+    .required()
+    .messages({
+      'any.only': 'Metode pesanan harus pickup, delivery, out_of_town, atau dine_in',
+      'any.required': 'Metode pesanan wajib dipilih',
+    }),
+  table_code: Joi.when('fulfillment_type', {
+    is: 'dine_in',
+    then: Joi.string().trim().max(32).required().messages({
+      'any.required': 'QR meja tidak dikenali. Scan ulang QR di mejamu.',
+      'string.empty': 'QR meja tidak dikenali. Scan ulang QR di mejamu.',
+      'string.base': 'QR meja tidak dikenali. Scan ulang QR di mejamu.',
+      'string.max': 'QR meja tidak dikenali. Scan ulang QR di mejamu.',
+    }),
+    otherwise: Joi.any().strip(),
   }),
   delivery_address: Joi.string().trim().max(250).optional().allow('', null).messages({
     'string.max': 'Alamat maksimal 250 karakter',

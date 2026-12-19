@@ -46,7 +46,7 @@ Platform digital Himar Coffee Garut dapat diakses langsung melalui peramban (bro
 Portal Admin dirancang khusus agar tim pengelola Himar Coffee dapat memperbarui katalog menu dan jadwal acara secara mandiri kapan pun dibutuhkan.
 
 ### 2.1 Masuk ke Portal Admin
-1. Akses halaman `/admin/login` melalui peramban.
+1. Akses halaman `/adminhimar/login` melalui peramban.
 2. Masukkan alamat email admin terdaftar (contoh: `himar@admin.com`) dan kata sandi yang telah ditentukan.
 3. Klik **"Masuk ke Dasbor"**. Sistem akan memverifikasi kredensial dan mengarahkan Anda ke ruang kerja admin.
 
@@ -93,14 +93,44 @@ Portal Admin dirancang khusus agar tim pengelola Himar Coffee dapat memperbarui 
 2. Anda dapat melihat percakapan pelanggan dengan asisten AI, kategori maksud pertanyaan (*intent*), tingkat keyakinan (*confidence*), serta jawaban yang diberikan.
 3. Fitur ini sangat berguna untuk mengevaluasi pertanyaan apa yang paling sering diajukan pelanggan serta membaca keluhan yang masuk.
 
-### 2.6 Mengelola Pesanan Masuk Online (`/admin/orders`)
-1. Klik menu **"Pesanan Masuk"** di urutan teratas navigasi admin.
+### 2.6 Mengelola Pesanan Masuk Online (`/adminhimar/orders`)
+1. Klik menu **"Pesanan Masuk"** di navigasi admin (urutan kedua, setelah **"Kasir"**).
 2. Pesanan yang sudah dibayar pelanggan lewat Midtrans ditandai badge hijau **Dibayar**. Jangan meracik pesanan yang masih berstatus **Menunggu bayar**.
 3. Gunakan tombol aksi cepat satu klik di sisi kanan kartu pesanan:
    - **Mulai Racik** → memberi tahu pelanggan bahwa minuman sedang disiapkan.
    - **Siap Diambil** (*khusus Ambil di kedai*) atau **Kirim Kurir** (*khusus Himar Delivery*).
    - **Selesaikan** → menandai pesanan tuntas.
 4. Untuk pesanan **Himar Delivery**, klik **"Buka Titik Google Maps"** untuk navigasi kurir, atau klik **"Hubungi WA"** untuk menghubungi nomor pelanggan secara langsung.
+
+### 2.7 Pesan dari Meja (QR)
+Pelanggan yang duduk di kedai bisa scan QR di mejanya, memesan, dan membayar dari HP. Pesanan yang sudah lunas langsung muncul di halaman **Kasir**.
+
+**Persiapan sekali saja (pengelola web)**
+1. Jalankan berkas `docs/migrations/2026-12-13-pesan-dari-meja.sql` di **SQL Editor Supabase**. Sebelum ini dijalankan, halaman **Meja & QR** menampilkan pesan bahwa database belum mendukung pesan dari meja.
+
+**Mengatur meja dan mencetak QR**
+1. Buka web yang **sudah online** (bukan `localhost`), lalu masuk ke menu **"Meja & QR"** (`/adminhimar/meja`). QR yang dicetak dari `localhost` tidak bisa dibuka dari HP pelanggan. Bila muncul peringatan localhost, cetak dari web online atau isi `VITE_PUBLIC_SITE_URL` di `frontend/.env`.
+2. Isi **Jumlah meja** (0 sampai 100), lalu klik **Simpan**. Setiap meja mendapat satu QR tetap.
+3. Klik **Cetak** di kartu satu meja, atau **Cetak semua QR** untuk semuanya. Kartu dicetak 4 per lembar A4 dengan garis potong. Gunting, lalu tempel di meja yang sesuai.
+4. Tombol **Salin link** menyalin alamat meja bila ingin mengujinya dari HP.
+
+**Memakai halaman Kasir** (`/adminhimar/kasir`)
+1. Biarkan halaman Kasir terbuka di tablet atau laptop kasir. Halaman diperbarui otomatis tiap 10 detik selama tab terlihat.
+2. Klik **"Nyalakan bunyi"** sekali agar ada bunyi saat pesanan baru masuk. Pesanan baru juga disorot di kolom **Baru masuk**.
+3. Pesanan meja tampil dengan label **Makan di tempat, Meja N**. Pindahkan lewat tombol status: **Mulai racik**, lalu **Siap diantar**, lalu **Selesai** setelah minuman sampai di meja.
+4. Pelanggan meja boleh tidak mengisi nomor WhatsApp. Pesanan seperti itu tampil sebagai **Tanpa nomor HP**.
+
+**Membuka dan menutup pesan dari meja**
+- Pakai sakelar **Pesan dari meja** di halaman Meja & QR. **Matikan saat kedai tutup.** QR tetap bisa dipindai, tetapi pelanggan hanya melihat pemberitahuan bahwa pesan dari meja sedang ditutup.
+
+**Membuat ulang kode bila QR tersebar**
+1. Di kartu meja, klik **Buat ulang kode**, lalu **Buat kode baru**.
+2. QR lama meja itu langsung tidak berlaku. Cetak QR baru dan tempel menggantikan yang lama.
+
+**Yang dilihat pelanggan**
+1. Pelanggan scan QR dan membuka menu dengan tanda **Makan di tempat, Meja N**.
+2. Di keranjang dan checkout, pilihan **Makan di tempat** otomatis terpilih. Pelanggan cukup mengisi nama (nomor WhatsApp opsional), lalu membayar dengan QRIS, e-wallet, atau kartu.
+3. Setelah bayar, pelanggan memantau status pesanan sampai minuman diantar ke mejanya. Pelanggan yang ingin bayar tunai diminta memesan langsung di kasir.
 
 ---
 

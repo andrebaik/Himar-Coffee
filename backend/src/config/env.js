@@ -13,6 +13,7 @@ const envSchema = Joi.object({
   ADMIN_EMAILS: Joi.string().allow('').default(''),
   WHATSAPP_NUMBER: Joi.string().required(),
   AI_SERVICE_URL: Joi.string().allow('').default(''),
+  AI_SERVICE_MODE: Joi.string().valid('internal', 'simple').default('internal'),
   AI_MOCK: Joi.string().allow('').default('true'),
   AI_TIMEOUT_MS: Joi.number().default(20000),
   INTERNAL_API_KEY: Joi.string().allow('').default(''),
@@ -25,6 +26,7 @@ const envSchema = Joi.object({
   OUT_OF_TOWN_ENABLED: Joi.string().allow('').default('true'),
   OUT_OF_TOWN_FEE: Joi.number().integer().min(0).default(25000),
   OUT_OF_TOWN_MIN_QTY: Joi.number().integer().min(1).max(1000).default(36),
+  DINE_IN_ENABLED: Joi.string().allow('').default('true'),
 }).unknown(true);
 
 const { error, value } = envSchema.validate(process.env, {
@@ -49,6 +51,7 @@ const config = {
   ADMIN_EMAILS: value.ADMIN_EMAILS,
   WHATSAPP_NUMBER: value.WHATSAPP_NUMBER,
   AI_SERVICE_URL: value.AI_SERVICE_URL,
+  AI_SERVICE_MODE: value.AI_SERVICE_MODE,
   AI_MOCK: value.AI_MOCK,
   AI_TIMEOUT_MS: value.AI_TIMEOUT_MS,
   INTERNAL_API_KEY: value.INTERNAL_API_KEY,
@@ -61,6 +64,7 @@ const config = {
   OUT_OF_TOWN_ENABLED: value.OUT_OF_TOWN_ENABLED !== 'false',
   OUT_OF_TOWN_FEE: value.OUT_OF_TOWN_FEE,
   OUT_OF_TOWN_MIN_QTY: value.OUT_OF_TOWN_MIN_QTY,
+  DINE_IN_ENABLED: value.DINE_IN_ENABLED !== 'false',
 };
 
 export default config;

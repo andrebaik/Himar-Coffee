@@ -74,6 +74,17 @@ export const chatLogQuerySchema = Joi.object({
   intent: Joi.string().trim().optional(),
 });
 
+export const chatLogIdSchema = Joi.object({
+  id: Joi.string().uuid().required().messages({
+    'string.guid': 'ID riwayat chat harus berformat UUID valid',
+    'any.required': 'ID riwayat chat wajib diisi',
+  }),
+});
+
+export const chatLogDeleteQuerySchema = Joi.object({
+  intent: Joi.string().trim().optional(),
+});
+
 export const orderIdSchema = Joi.object({
   id: Joi.string().uuid().required().messages({
     'string.guid': 'ID pesanan harus berformat UUID valid',
@@ -92,11 +103,11 @@ export const adminOrderQuerySchema = Joi.object({
       'any.only': 'Filter status pembayaran tidak valid',
     }),
   fulfillment_type: Joi.string()
-    .valid('pickup', 'delivery', 'out_of_town')
+    .valid('pickup', 'delivery', 'out_of_town', 'dine_in')
     .allow('')
     .optional()
     .messages({
-      'any.only': 'Filter tipe pemenuhan harus pickup, delivery, atau out_of_town',
+      'any.only': 'Filter tipe pemenuhan harus pickup, delivery, out_of_town, atau dine_in',
     }),
   fulfillment_status: Joi.string()
     .valid('waiting', 'preparing', 'ready', 'delivering', 'completed')
@@ -124,6 +135,7 @@ export const deliverySettingsUpdateSchema = Joi.object({
   delivery_min_order: Joi.number().integer().min(0).max(5000000).optional(),
   out_of_town_enabled: Joi.boolean().optional(),
   out_of_town_fee: Joi.number().integer().min(0).max(500000).optional(),
+  dine_in_enabled: Joi.boolean().optional(),
   out_of_town_min_qty: Joi.number().integer().min(1).max(1000).optional().messages({
     'number.min': 'Minimal order luar kota sekurang-kurangnya 1 item',
     'number.max': 'Minimal order luar kota maksimal 1000 item',

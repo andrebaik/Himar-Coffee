@@ -1,164 +1,235 @@
-import React, { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Menu, ShoppingBag, X } from 'lucide-react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Menu as MenuIcon, MessageCircle, X } from 'lucide-react';
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react';
+import useBagWiggle from '../lib/useBagWiggle.js';
+import RattanBasket from './fx/RattanBasket.jsx';
 import { useCart } from '../features/cart/CartContext.jsx';
-import { usePresence } from './Motion.jsx';
+import { formatRupiah } from '../lib/format.js';
+import HimarWordmark from './fx/HimarWordmark.jsx';
+import HimarEmblem from './fx/HimarEmblem.jsx';
+import HoursList from './HoursList.jsx';
+import { STORE, WHATSAPP_URL } from '../lib/store.js';
 
 const navLinks = [
-  { name: 'Beranda', path: '/' },
+  { name: 'Beranda', path: '/beranda' },
   { name: 'Menu', path: '/menu' },
   { name: 'Event', path: '/events' },
+  { name: 'Galeri', path: '/galeri' },
   { name: 'Kunjungi', path: '/kunjungi' },
 ];
 
+const EASE = [0.16, 1, 0.3, 1];
+
+// Penanda halaman aktif: satu berlian (dari logo Himar) yang meluncur ke tautan aktif.
+// Satu elemen tetap, posisinya diukur dari tautan aktif, agar tidak berkedip atau meleset
+// saat lebar navbar sedang beranimasi.
+function useActiveIndicator(navRef, pathname) {
+  const [pos, setPos] = useState(null);
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return undefined;
+    const measure = () => {
+      const active = nav.querySelector('a[aria-current="page"]');
+      if (!active) return setPos(null);
+      setPos(active.offsetLeft + active.offsetWidth / 2);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(nav);
+    nav.querySelectorAll('a').forEach((a) => ro.observe(a));
+    return () => ro.disconnect();
+  }, [navRef, pathname]);
+  return pos;
+}
+
 export default function Navbar() {
-  const location = useLocation();
-  const { totalQuantity, setIsOpen } = useCart();
+  const { totalQuantity, estimatedTotal, setIsOpen } = useCart();
+  const bagWiggle = useBagWiggle(totalQuantity);
+  const { pathname } = useLocation();
+  const reduceMotion = useReducedMotion();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const { shouldRender: shouldRenderMenu, isEntered: isMenuEntered } = usePresence(isMenuOpen, 320);
+  const [isHidden, setIsHidden] = useState(false);
+  const { scrollY } = useScroll();
+  const navRef = useRef(null);
+  const indicatorX = useActiveIndicator(navRef, pathname);
+
+  // Bar menyusut jadi kapsul setelah scroll; sembunyi saat turun, muncul saat naik.
+  useMotionValueEvent(scrollY, 'change', (y) => {
+    const prev = scrollY.getPrevious() ?? 0;
+    setIsScrolled(y > 24);
+    if (Math.abs(y - prev) < 4) return;
+    setIsHidden(y > prev && y > 320);
+  });
+
+  useEffect(() => setIsMenuOpen(false), [pathname]);
+
+  // Elemen sticky lain (mis. filter kategori Menu) membaca --nav-offset agar ikut naik saat navbar sembunyi.
+  const navHidden = isHidden && !isMenuOpen;
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-nav-hidden', navHidden);
+    return () => document.documentElement.removeAttribute('data-nav-hidden');
+  }, [navHidden]);
 
   useEffect(() => {
-    const onScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  useEffect(() => {
-    const closeOnEscape = (event) => {
-      if (event.key === 'Escape') setIsMenuOpen(false);
-    };
-
-    document.addEventListener('keydown', closeOnEscape);
-    document.body.classList.toggle('overlay-open', isMenuOpen);
-
+    if (!isMenuOpen) return undefined;
+    const onKey = (e) => e.key === 'Escape' && setIsMenuOpen(false);
+    document.addEventListener('keydown', onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     return () => {
-      document.removeEventListener('keydown', closeOnEscape);
-      document.body.classList.remove('overlay-open');
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevOverflow;
     };
   }, [isMenuOpen]);
 
-  const isActive = (path) => location.pathname === path;
-  const closeMenu = () => setIsMenuOpen(false);
+  const close = () => setIsMenuOpen(false);
+  const compact = isScrolled && !isMenuOpen;
 
   return (
-    <header
-      className={`sticky top-0 z-40 border-b transition-all duration-500 ease-[var(--ease-out-expo)] ${
-        isScrolled
-          ? 'border-[#d3c3ad] bg-[#fbf7f0]/90 shadow-[0_12px_34px_rgba(26,17,12,0.08)] backdrop-blur-md'
-          : 'border-[#d3c3ad] bg-[#f3ece0]/95 backdrop-blur-sm'
-      }`}
+    <motion.header
+      className="sticky top-0 z-40 h-16 lg:h-[4.5rem]"
+      animate={{ y: navHidden ? '-115%' : '0%' }}
+      transition={{ duration: reduceMotion ? 0 : 0.45, ease: EASE }}
     >
       <div
-        className={`editorial-container flex items-center justify-between gap-6 transition-all duration-500 ease-[var(--ease-out-expo)] ${
-          isScrolled ? 'min-h-[4.15rem]' : 'min-h-[4.75rem]'
+        style={{
+          width: compact
+            ? 'min(100% - (var(--page-gutter) * 2), 58rem)'
+            : 'min(100% - (var(--page-gutter) * 2), var(--content-width))',
+        }}
+        className={`mx-auto flex items-center justify-between gap-6 transition-[width,margin,padding,background-color,border-color,border-radius] duration-500 ease-[var(--ease-out-quart)] ${
+          compact
+            ? 'mt-2 h-[3.5rem] rounded-full border border-line-strong bg-roast/80 pl-3 pr-2 backdrop-blur-md lg:h-[3.75rem]'
+            : 'mt-0 h-full rounded-none border border-transparent bg-transparent px-0'
         }`}
       >
-        <Link to="/" className="group inline-flex min-h-11 items-center gap-3.5" onClick={closeMenu}>
-          <span className="flex h-10 w-10 items-center justify-center bg-[#1a110c] p-1 transition-all duration-300 ease-[var(--ease-out-quart)] group-hover:scale-105 group-hover:bg-[#b5451d]">
-            <img
-              src="/logo/himar-emblem.webp"
-              alt="Logo Himar Coffee Garut"
-              className="h-full w-full object-contain"
-            />
-          </span>
-          <span className="leading-none">
-            <span className="block font-serif text-xl font-medium tracking-[-0.04em] text-[#1a110c] transition-colors duration-300 group-hover:text-[#b5451d]">
-              Himar Coffee
-            </span>
-            <span className="mt-1 block text-[0.6rem] font-bold uppercase tracking-[0.22em] text-[#38533b]">
-              Garut · Est. Priangan
-            </span>
-          </span>
+        <Link to="/" onClick={close} className="group inline-flex min-h-11 items-center gap-3 text-sand" aria-label="Himar Coffee, ke halaman awal">
+          <HimarEmblem className="h-9 w-auto transition-transform duration-500 ease-[var(--ease-out-quart)] group-hover:rotate-[-8deg]" title="" />
+          <HimarWordmark className="h-[1.1rem] w-auto" title="" />
         </Link>
 
-        <nav id="public-navigation" className="hidden items-center gap-9 lg:flex" aria-label="Navigasi utama">
-          {navLinks.map((link) => {
-            const active = isActive(link.path);
-            return (
-              <Link
-                key={link.path}
-                to={link.path}
-                onClick={closeMenu}
-                className={`relative inline-flex min-h-11 items-center text-[0.7rem] font-bold uppercase tracking-[0.16em] transition-colors duration-300 after:absolute after:bottom-1.5 after:left-0 after:h-[2px] after:w-full after:origin-left after:bg-[#b5451d] after:transition-transform after:duration-300 after:ease-[var(--ease-out-quart)] ${
-                  active
-                    ? 'text-[#b5451d] after:scale-x-100'
-                    : 'text-[#594d44] hover:text-[#1a110c] after:scale-x-0 hover:after:scale-x-100'
-                }`}
-              >
-                {link.name}
-              </Link>
-            );
-          })}
+        <nav ref={navRef} className="relative hidden items-center gap-2 lg:flex" aria-label="Navigasi utama">
+          {navLinks.map((link) => (
+            <NavLink
+              key={link.path}
+              to={link.path}
+              className={({ isActive }) =>
+                `relative inline-flex min-h-11 items-center px-3 text-[0.95rem] font-medium transition-colors duration-300 ${
+                  isActive ? 'text-sand' : 'text-foam/65 hover:text-sand'
+                }`
+              }
+            >
+              {link.name}
+            </NavLink>
+          ))}
+          {indicatorX !== null && (
+            <motion.span
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-0.5 left-0 h-1.5 w-1.5 bg-facet"
+              initial={false}
+              animate={{ x: indicatorX - 3, rotate: 45 }}
+              transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 30 }}
+            />
+          )}
         </nav>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
+          {/* Tombol keranjang: keranjang rotan mini (sama dengan panelnya) + nama dan total belanja */}
           <button
             type="button"
             onClick={() => setIsOpen(true)}
-            className="relative inline-flex min-h-11 items-center gap-2.5 border border-[#1a110c] bg-[#fbf7f0] px-4 text-[0.7rem] font-bold uppercase tracking-[0.14em] text-[#1a110c] transition-all duration-300 ease-[var(--ease-out-quart)] hover:bg-[#1a110c] hover:text-[#fbf7f0] active:scale-[0.97]"
-            aria-label="Buka keranjang pesanan"
+            className="group relative hidden min-h-14 items-center gap-4 rounded-2xl py-1 pl-2 pr-3 text-left transition-colors duration-300 hover:bg-crema active:scale-[0.98] lg:inline-flex"
+            aria-label={totalQuantity > 0 ? `Buka keranjang, ${totalQuantity} item, total ${formatRupiah(estimatedTotal)}` : 'Buka keranjang, masih kosong'}
           >
-            <ShoppingBag className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5" aria-hidden="true" />
-            <span className="hidden sm:inline">Pesanan</span>
-            {totalQuantity > 0 && (
-              <span
-                key={totalQuantity}
-                className="animate-badge-pop absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center bg-[#b5451d] px-1 text-[0.62rem] font-bold text-[#fbf7f0]"
-              >
-                {totalQuantity > 99 ? '99+' : totalQuantity}
+            <span key={bagWiggle.key} className={`block transition-transform duration-300 group-hover:-translate-y-0.5 ${bagWiggle.className}`}>
+              <RattanBasket count={totalQuantity} />
+            </span>
+            <span className="flex flex-col leading-tight">
+              <span className="font-semibold text-sand">Keranjang</span>
+              <span className="text-sm tabular-nums text-husk">
+                {totalQuantity > 0 ? formatRupiah(estimatedTotal) : 'Masih kosong'}
               </span>
-            )}
+            </span>
           </button>
 
           <button
             type="button"
-            onClick={() => setIsMenuOpen((open) => !open)}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center border border-[#1a110c]/25 text-[#1a110c] transition-colors duration-300 hover:border-[#1a110c] lg:hidden"
-            aria-label={isMenuOpen ? 'Tutup menu' : 'Buka menu'}
+            onClick={() => setIsMenuOpen((o) => !o)}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line-strong text-sand lg:hidden"
+            aria-label={isMenuOpen ? 'Tutup navigasi' : 'Buka navigasi'}
             aria-expanded={isMenuOpen}
             aria-controls="mobile-navigation"
           >
-            <span className="transition-transform duration-300 ease-[var(--ease-out-quart)]">
-              {isMenuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
-            </span>
+            {isMenuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <MenuIcon className="h-5 w-5" aria-hidden="true" />}
           </button>
         </div>
       </div>
 
-      {shouldRenderMenu && (
-        <div
-          id="mobile-navigation"
-          className={`overflow-hidden border-t border-[#d3c3ad] bg-[#1a110c] text-[#fbf7f0] transition-all duration-300 ease-[var(--ease-out-expo)] lg:hidden ${
-            isMenuEntered ? 'translate-y-0 opacity-100' : '-translate-y-3 opacity-0'
-          }`}
-        >
-          <nav className="editorial-container grid divide-y divide-[#f3ece0]/15 py-2" aria-label="Navigasi mobile">
-            {navLinks.map((link, idx) => (
-              <Link
-                key={link.path}
-                to={link.path}
-                onClick={closeMenu}
-                style={{ transitionDelay: isMenuEntered ? `${idx * 45}ms` : '0ms' }}
-                className={`flex min-h-14 items-center justify-between font-serif text-2xl transition-all duration-300 ${
-                  isMenuEntered ? 'translate-x-0 opacity-100' : '-translate-x-3 opacity-0'
-                } ${
-                  isActive(link.path) ? 'italic text-[#e08b65]' : 'text-[#fbf7f0] hover:pl-2 hover:text-[#e08b65]'
-                }`}
-              >
-                <span>{link.name}</span>
-                <span className="font-sans text-[0.62rem] font-bold uppercase tracking-[0.2em] text-[#f3ece0]/45">
-                  0{idx + 1}
-                </span>
-              </Link>
-            ))}
-          </nav>
-        </div>
-      )}
-    </header>
+      {/* HP: panel layar penuh */}
+      <AnimatePresence>
+        {isMenuOpen && (
+          <motion.nav
+            id="mobile-navigation"
+            aria-label="Navigasi mobile"
+            initial={reduceMotion ? { opacity: 0 } : { clipPath: 'inset(0 0 100% 0)' }}
+            animate={reduceMotion ? { opacity: 1 } : { clipPath: 'inset(0 0 0% 0)' }}
+            exit={reduceMotion ? { opacity: 0 } : { clipPath: 'inset(0 0 100% 0)' }}
+            transition={{ duration: 0.5, ease: EASE }}
+            className="fixed inset-x-0 bottom-0 top-16 flex flex-col overflow-y-auto bg-roast lg:hidden"
+          >
+            <ul className="wrap pt-6">
+              {navLinks.map((link, i) => (
+                <motion.li
+                  key={link.path}
+                  initial={reduceMotion ? false : { opacity: 0, y: 24 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: 0.12 + i * 0.06, ease: EASE }}
+                >
+                  <NavLink
+                    to={link.path}
+                    end
+                    onClick={close}
+                    className={({ isActive }) =>
+                      `headline flex min-h-[4.5rem] items-center justify-between border-b border-line text-[2.5rem] leading-none ${
+                        isActive ? 'text-sand' : 'text-foam/55'
+                      }`
+                    }
+                  >
+                    {({ isActive }) => (
+                      <>
+                        {link.name}
+                        {isActive && <span aria-hidden="true" className="h-2.5 w-2.5 rotate-45 bg-facet" />}
+                      </>
+                    )}
+                  </NavLink>
+                </motion.li>
+              ))}
+            </ul>
+
+            <motion.div
+              initial={reduceMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.5, delay: 0.4 }}
+              className="wrap mt-auto grid gap-5 pb-28 pt-10 text-foam/75"
+            >
+              <div>
+                <p className="text-sm text-husk">Alamat</p>
+                <p className="mt-1">{STORE.street}, {STORE.shortArea}</p>
+              </div>
+              <div>
+                <p className="text-sm text-husk">Jam buka</p>
+                <HoursList className="mt-1" timeClassName="text-sand" />
+              </div>
+              <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="btn-ghost w-fit">
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                Hubungi lewat WhatsApp
+              </a>
+            </motion.div>
+          </motion.nav>
+        )}
+      </AnimatePresence>
+    </motion.header>
   );
 }
