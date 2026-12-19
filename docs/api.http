@@ -202,3 +202,11 @@ Content-Type: application/json
 ### Admin: Batalkan Pesanan Pending (ganti UUID dan token)
 PATCH http://localhost:4000/api/v1/admin/orders/UUID_HERE/cancel
 Authorization: Bearer ACCESS_TOKEN_HERE
+
+### Admin: Hapus Riwayat Pesanan Sesuai Filter (atau semua tanpa query)
+DELETE http://localhost:4000/api/v1/admin/orders?status=cancelled
+Authorization: Bearer ACCESS_TOKEN_HERE
+
+### Admin: Hapus Satu Pesanan (ganti UUID dan token)
+DELETE http://localhost:4000/api/v1/admin/orders/UUID_HERE
+Authorization: Bearer ACCESS_TOKEN_HERE

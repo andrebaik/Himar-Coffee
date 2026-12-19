@@ -1,5 +1,5 @@
 import React from 'react';
-import { MapPin, Phone, StickyNote } from 'lucide-react';
+import { MapPin, Phone, StickyNote, Trash2 } from 'lucide-react';
 import Sheet from '../../../components/Sheet.jsx';
 import { formatRupiah, formatTanggal } from '../../../lib/format.js';
 import { getPaymentLabel, getTypeLabel } from '../orderLabels.js';
@@ -21,7 +21,7 @@ function Field({ label, children }) {
 }
 
 // Panel detail satu pesanan (kanan di desktop, bawah di HP).
-export default function OrderDetail({ order, open, onOpenChange, busy, onSetStatus, onCancel }) {
+export default function OrderDetail({ order, open, onOpenChange, busy, onSetStatus, onCancel, onDelete }) {
   if (!order) return null;
   const items = Array.isArray(order.items) ? order.items : [];
   const isPaid = order.status === 'paid';
@@ -32,41 +32,56 @@ export default function OrderDetail({ order, open, onOpenChange, busy, onSetStat
   const paymentLabel = getPaymentLabel(order.midtrans_payment_type);
   const selectId = `detail-progress-${order.id}`;
 
-  const footer = isPaid ? (
-    <div className="flex flex-wrap items-end gap-3 pb-1">
-      <div className="min-w-[10rem] flex-1">
-        <label htmlFor={selectId} className="adm-label mb-1.5">
-          {current === 'completed' ? 'Progres (sudah selesai, ubah bila salah tandai)' : 'Progres'}
-        </label>
-        <select
-          id={selectId}
-          value={current}
+  const footer = (
+    <div className="space-y-2 pb-1">
+      {isPaid ? (
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="min-w-[10rem] flex-1">
+            <label htmlFor={selectId} className="adm-label mb-1.5">
+              {current === 'completed' ? 'Progres (sudah selesai, ubah bila salah tandai)' : 'Progres'}
+            </label>
+            <select
+              id={selectId}
+              value={current}
+              disabled={busy}
+              onChange={(e) => onSetStatus(e.target.value)}
+              className="adm-select"
+            >
+              {getAllowedFulfillmentOptions(order.fulfillment_type).map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          {action && current !== 'completed' && (
+            <button type="button" disabled={busy} onClick={() => onSetStatus(action.next)} className="adm-btn-primary">
+              {busy ? 'Menyimpan...' : action.label}
+            </button>
+          )}
+        </div>
+      ) : order.status === 'pending' ? (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-husk">Pembayaran belum masuk. Jangan siapkan dulu.</p>
+          <button type="button" onClick={onCancel} className="adm-btn">
+            Batalkan pesanan
+          </button>
+        </div>
+      ) : (
+        <p className="text-sm text-husk">Pesanan berakhir ({payMeta.label.toLowerCase()}). Tidak perlu tindakan.</p>
+      )}
+      {onDelete && (
+        <button
+          type="button"
           disabled={busy}
-          onChange={(e) => onSetStatus(e.target.value)}
-          className="adm-select"
+          onClick={onDelete}
+          className="adm-btn-ghost -ml-2 text-husk hover:text-[var(--adm-danger,#b42318)]"
         >
-          {getAllowedFulfillmentOptions(order.fulfillment_type).map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
-      </div>
-      {action && current !== 'completed' && (
-        <button type="button" disabled={busy} onClick={() => onSetStatus(action.next)} className="adm-btn-primary">
-          {busy ? 'Menyimpan...' : action.label}
+          <Trash2 className="h-4 w-4" aria-hidden="true" />
+          Hapus pesanan
         </button>
       )}
     </div>
-  ) : order.status === 'pending' ? (
-    <div className="flex flex-wrap items-center justify-between gap-3 pb-1">
-      <p className="text-sm text-husk">Pembayaran belum masuk. Jangan siapkan dulu.</p>
-      <button type="button" onClick={onCancel} className="adm-btn">
-        Batalkan pesanan
-      </button>
-    </div>
-  ) : (
-    <p className="pb-1 text-sm text-husk">Pesanan berakhir ({payMeta.label.toLowerCase()}). Tidak perlu tindakan.</p>
   );
 
   return (

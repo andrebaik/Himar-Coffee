@@ -9,6 +9,7 @@ import {
   getActiveOrders,
   updateOrderFulfillment,
   cancelPendingOrder,
+  deleteAdminOrders,
 } from '../services/orderService.js';
 import { getDeliverySettings, updateDeliverySettings } from '../services/settingsService.js';
 
@@ -260,6 +261,25 @@ export const cancelOrderHandler = async (req, res, next) => {
   try {
     const data = await cancelPendingOrder(req.params.id);
     return success(res, data, 'Pesanan berhasil dibatalkan');
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const deleteOrderHandler = async (req, res, next) => {
+  try {
+    const data = await deleteAdminOrders({ id: req.params.id });
+    if (data.deleted === 0) throw new AppError('NOT_FOUND', 404, 'Pesanan tidak ditemukan');
+    return success(res, data, 'Pesanan berhasil dihapus');
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const deleteOrdersHandler = async (req, res, next) => {
+  try {
+    const data = await deleteAdminOrders(req.query);
+    return success(res, data, 'Riwayat pesanan berhasil dihapus');
   } catch (err) {
     next(err);
   }

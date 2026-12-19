@@ -1345,6 +1345,26 @@ Membatalkan pesanan yang masih menunggu pembayaran (`status = 'pending'` → `'c
 
 ---
 
+### 4.12a Hapus Riwayat Pesanan (Admin)
+
+```
+DELETE /api/v1/admin/orders
+```
+
+Menghapus permanen pesanan yang cocok dengan filter (atau seluruh riwayat bila tanpa filter). Query filter sama dengan `GET /api/v1/admin/orders`: `status`, `fulfillment_type`, `fulfillment_status`, `q`. Mengembalikan `{ "success": true, "data": { "deleted": 3 } }`.
+
+---
+
+### 4.12b Hapus Satu Pesanan (Admin)
+
+```
+DELETE /api/v1/admin/orders/:id
+```
+
+Menghapus permanen satu pesanan berdasarkan UUID. Mengembalikan `404 NOT_FOUND` bila tidak ada.
+
+---
+
 ### 4.13 Pengaturan Pengiriman (Publik & Admin — v2.6)
 
 ```

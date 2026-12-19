@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Search, RefreshCw, ChevronLeft, ChevronRight, AlertTriangle, X } from 'lucide-react';
+import { Search, RefreshCw, ChevronLeft, ChevronRight, AlertTriangle, X, Trash2 } from 'lucide-react';
 import AdminLayout from '../../features/admin/AdminLayout.jsx';
 import CountNumber from '../../features/admin/ui/CountNumber.jsx';
 import AdminDialog from '../../features/admin/AdminDialog.jsx';
@@ -10,6 +10,8 @@ import {
   getAdminOrders,
   updateOrderFulfillment,
   cancelAdminOrder,
+  deleteAdminOrder,
+  deleteAdminOrders,
 } from '../../api/orders.js';
 import { normalizeError } from '../../api/client.js';
 import toast from 'react-hot-toast';
@@ -30,6 +32,9 @@ export default function AdminOrders() {
   const [updatingId, setUpdatingId] = useState(null);
   const [cancellingOrder, setCancellingOrder] = useState(null);
   const [isCancelling, setIsCancelling] = useState(false);
+  // { mode: 'one', order } | { mode: 'filtered' } | null
+  const [deleting, setDeleting] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
 
   const limit = 15;
@@ -114,6 +119,35 @@ export default function AdminOrders() {
     }
   };
 
+  const handleConfirmDelete = async () => {
+    if (!deleting || isDeleting) return;
+    setIsDeleting(true);
+    try {
+      if (deleting.mode === 'one') {
+        await deleteAdminOrder(deleting.order.id);
+        toast.success(`Pesanan ${deleting.order.order_code} dihapus`);
+      } else {
+        const params = {};
+        if (statusFilter) params.status = statusFilter;
+        if (typeFilter) params.fulfillment_type = typeFilter;
+        if (fulfillmentFilter) params.fulfillment_status = fulfillmentFilter;
+        if (debouncedQuery) params.q = debouncedQuery;
+        const result = await deleteAdminOrders(params);
+        toast.success(`${result.deleted || 0} pesanan dihapus`);
+      }
+      const lastOnPage = deleting.mode === 'one' && orders.length === 1 && page > 1;
+      const resetPage = deleting.mode === 'filtered' && page !== 1;
+      setDeleting(null);
+      if (lastOnPage) setPage((value) => value - 1);
+      else if (resetPage) setPage(1);
+      else fetchOrders();
+    } catch (err) {
+      toast.error(normalizeError(err).message || 'Gagal menghapus riwayat pesanan');
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   const resetFilters = () => {
     setSearchInput('');
     setDebouncedQuery('');
@@ -124,6 +158,9 @@ export default function AdminOrders() {
   };
 
   const hasFilter = Boolean(searchInput || statusFilter || typeFilter || fulfillmentFilter);
+  const hasAppliedFilter = Boolean(debouncedQuery || statusFilter || typeFilter || fulfillmentFilter);
+  const searchPending = searchInput.trim() !== debouncedQuery;
+  const canDelete = !loading && !error && total > 0 && !searchPending;
   const totalPages = Math.ceil(total / limit) || 1;
   const activePaidCount = orders.filter(
     (o) => o.status === 'paid' && (o.fulfillment_status || 'waiting') !== 'completed'
@@ -247,6 +284,16 @@ export default function AdminOrders() {
               Reset
             </button>
           )}
+          {canDelete && (
+            <button
+              type="button"
+              onClick={() => setDeleting({ mode: 'filtered' })}
+              className="adm-btn shrink-0 md:ml-auto"
+            >
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
+              {hasAppliedFilter ? 'Hapus yang tampil' : 'Hapus semua'}
+            </button>
+          )}
         </div>
 
         {error && !loading && <ErrorMessage tone="night" message={error} onRetry={() => fetchOrders()} />}
@@ -338,6 +385,10 @@ export default function AdminOrders() {
           setCancellingOrder(selectedOrder);
           setSelectedId(null);
         }}
+        onDelete={() => {
+          setDeleting({ mode: 'one', order: selectedOrder });
+          setSelectedId(null);
+        }}
       />
 
       <AdminDialog
@@ -355,6 +406,35 @@ export default function AdminOrders() {
             Pesanan <strong className="text-foam">{cancellingOrder.order_code}</strong> atas nama{' '}
             <strong className="text-foam">{cancellingOrder.customer_name}</strong> yang masih
             menunggu pembayaran akan ditandai sebagai dibatalkan.
+          </p>
+        )}
+      </AdminDialog>
+
+      <AdminDialog
+        open={Boolean(deleting)}
+        onClose={() => !isDeleting && setDeleting(null)}
+        title={
+          deleting?.mode === 'one'
+            ? 'Hapus pesanan ini?'
+            : hasAppliedFilter
+              ? `Hapus ${total} pesanan yang tampil?`
+              : `Hapus semua ${total} pesanan?`
+        }
+        confirmLabel={isDeleting ? 'Menghapus...' : 'Ya, hapus'}
+        busy={isDeleting}
+        onConfirm={handleConfirmDelete}
+      >
+        {deleting?.mode === 'one' ? (
+          <p>
+            Pesanan <strong className="text-foam">{deleting.order.order_code}</strong> atas nama{' '}
+            <strong className="text-foam">{deleting.order.customer_name}</strong> akan dihapus permanen
+            dari database. Tindakan ini tidak dapat dibatalkan.
+          </p>
+        ) : (
+          <p>
+            Sebanyak <strong className="text-foam">{total} pesanan</strong>
+            {hasAppliedFilter ? ' yang cocok dengan filter saat ini' : ' (termasuk pesanan yang masih aktif)'} akan
+            dihapus permanen dari database. Tindakan ini tidak dapat dibatalkan.
           </p>
         )}
       </AdminDialog>
