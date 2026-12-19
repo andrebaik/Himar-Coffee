@@ -186,8 +186,9 @@ const h = vi.hoisted(() => {
     auth: { getUser },
   };
   const createTransaction = vi.fn();
+  const midtransStatus = vi.fn();
 
-  return { state, supabaseAdmin, createTransaction, getUser };
+  return { state, supabaseAdmin, createTransaction, midtransStatus, getUser };
 });
 
 vi.mock('../src/config/supabase.js', () => ({
@@ -197,6 +198,7 @@ vi.mock('../src/config/supabase.js', () => ({
 
 vi.mock('../src/config/midtrans.js', () => ({
   getSnapClient: () => ({ createTransaction: h.createTransaction }),
+  getCoreClient: () => ({ transaction: { status: h.midtransStatus } }),
 }));
 
 // Nilai env ditetapkan sebelum import app agar config deterministik.
@@ -437,7 +439,11 @@ describe('POST /api/v1/orders (Checkout Midtrans)', () => {
 });
 
 describe('GET /api/v1/orders/:code', () => {
-  beforeEach(seedState);
+  beforeEach(() => {
+    seedState();
+    h.midtransStatus.mockReset();
+    h.midtransStatus.mockRejectedValue(new Error('tidak dipanggil pada tes ini'));
+  });
 
   it('mengembalikan status pesanan yang ada', async () => {
     h.state.orders.push({
@@ -467,6 +473,71 @@ describe('GET /api/v1/orders/:code', () => {
     const res = await request(app).get('/api/v1/orders/HIMAR-TIDAKADA');
     expect(res.status).toBe(404);
     expect(res.body.error.code).toBe('NOT_FOUND');
+  });
+
+  it('sinkron status settlement dari Midtrans bila webhook tidak sampai', async () => {
+    h.state.orders.push({
+      order_code: 'HIMAR-TEST0002',
+      customer_name: 'Sari',
+      customer_phone: '081234567890',
+      fulfillment_type: 'pickup',
+      delivery_address: null,
+      note: null,
+      items: [],
+      subtotal: 32000,
+      delivery_fee: 0,
+      total: 32000,
+      status: 'pending',
+      midtrans_payment_type: null,
+      created_at: new Date().toISOString(),
+      paid_at: null,
+    });
+    h.midtransStatus.mockResolvedValue({
+      order_id: 'HIMAR-TEST0002',
+      gross_amount: '32000.00',
+      transaction_status: 'settlement',
+      fraud_status: 'accept',
+      transaction_id: 'trx-sync-1',
+      payment_type: 'qris',
+    });
+
+    const res = await request(app).get('/api/v1/orders/HIMAR-TEST0002');
+    expect(res.status).toBe(200);
+    expect(res.body.data.status).toBe('paid');
+    expect(res.body.data.midtrans_payment_type).toBe('qris');
+    expect(h.state.orders.find((o) => o.order_code === 'HIMAR-TEST0002').status).toBe('paid');
+  });
+
+  it('tidak menandai paid bila nominal status Midtrans tidak cocok', async () => {
+    h.state.orders.push({
+      order_code: 'HIMAR-TEST0003',
+      customer_name: 'Sari',
+      customer_phone: '081234567890',
+      fulfillment_type: 'pickup',
+      delivery_address: null,
+      note: null,
+      items: [],
+      subtotal: 32000,
+      delivery_fee: 0,
+      total: 32000,
+      status: 'pending',
+      midtrans_payment_type: null,
+      created_at: new Date().toISOString(),
+      paid_at: null,
+    });
+    h.midtransStatus.mockResolvedValue({
+      order_id: 'HIMAR-TEST0003',
+      gross_amount: '1000.00',
+      transaction_status: 'settlement',
+      fraud_status: 'accept',
+      transaction_id: 'trx-sync-2',
+      payment_type: 'qris',
+    });
+
+    const res = await request(app).get('/api/v1/orders/HIMAR-TEST0003');
+    expect(res.status).toBe(200);
+    expect(res.body.data.status).toBe('pending');
+    expect(h.state.orders.find((o) => o.order_code === 'HIMAR-TEST0003').status).toBe('pending');
   });
 });
 

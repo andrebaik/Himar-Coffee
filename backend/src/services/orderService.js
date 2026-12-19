@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import { supabaseAdmin } from '../config/supabase.js';
 import { config } from '../config/env.js';
-import { getSnapClient } from '../config/midtrans.js';
+import { getSnapClient, getCoreClient } from '../config/midtrans.js';
 import { AppError } from '../utils/AppError.js';
 import { getDeliverySettings } from './settingsService.js';
 import { findActiveTableByCode, DINE_IN_MIGRATION_MESSAGE } from './tableService.js';
@@ -361,6 +361,59 @@ export const createOrder = async (payload) => {
   };
 };
 
+// Cegah polling tiap 3 detik membanjiri API status Midtrans untuk order yang sama.
+const lastStatusSync = new Map();
+const STATUS_SYNC_MIN_INTERVAL_MS = 3000;
+
+/**
+ * Sinkronkan status order pending langsung ke Midtrans Get Status API.
+ * Webhook tetap jalur utama; ini fallback untuk lokal/ketika notifikasi
+ * tidak sampai. Status paid tetap hanya dipasang setelah nominal & order_id cocok.
+ */
+const syncPendingOrderWithMidtrans = async (order) => {
+  if (!order || order.status !== 'pending') return order;
+  const core = getCoreClient();
+  if (!core) return order;
+
+  const now = Date.now();
+  const last = lastStatusSync.get(order.order_code) || 0;
+  if (now - last < STATUS_SYNC_MIN_INTERVAL_MS) return order;
+  lastStatusSync.set(order.order_code, now);
+
+  try {
+    const status = await core.transaction.status(order.order_code);
+    if (!status || status.order_id !== order.order_code) return order;
+
+    const notifiedAmount = Math.round(parseFloat(status.gross_amount));
+    if (Number.isNaN(notifiedAmount) || notifiedAmount !== order.total) {
+      return order;
+    }
+
+    const nextStatus = mapTransactionStatus(status.transaction_status, status.fraud_status || 'accept');
+    if (nextStatus === order.status) return order;
+
+    const isPaid = nextStatus === 'paid';
+    const { data: updated, error } = await supabaseAdmin
+      .from('orders')
+      .update({
+        status: nextStatus,
+        midtrans_transaction_id: status.transaction_id || null,
+        midtrans_payment_type: status.payment_type || null,
+        paid_at: isPaid ? new Date().toISOString() : null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', order.id)
+      .select('*')
+      .single();
+
+    if (error || !updated) return order;
+    return updated;
+  } catch {
+    // Gagal cek status (mis. offline/404) tidak boleh menggagalkan halaman pesanan.
+    return order;
+  }
+};
+
 /**
  * Ambil status pesanan untuk halaman publik (tanpa data sensitif berlebih).
  */
@@ -375,23 +428,25 @@ export const getOrderByCode = async (orderCode) => {
     throw new AppError('NOT_FOUND', 404, 'Pesanan tidak ditemukan');
   }
 
+  const synced = await syncPendingOrderWithMidtrans(data);
+
   return {
-    order_code: data.order_code,
-    customer_name: data.customer_name,
-    fulfillment_type: data.fulfillment_type,
-    fulfillment_status: data.fulfillment_status || 'waiting',
-    table_number: data.table_number ?? null,
-    delivery_address: data.delivery_address,
-    delivery_map_url: data.delivery_map_url,
-    note: data.note,
-    items: data.items,
-    subtotal: data.subtotal,
-    delivery_fee: data.delivery_fee,
-    total: data.total,
-    status: data.status,
-    midtrans_payment_type: data.midtrans_payment_type,
-    created_at: data.created_at,
-    paid_at: data.paid_at,
+    order_code: synced.order_code,
+    customer_name: synced.customer_name,
+    fulfillment_type: synced.fulfillment_type,
+    fulfillment_status: synced.fulfillment_status || 'waiting',
+    table_number: synced.table_number ?? null,
+    delivery_address: synced.delivery_address,
+    delivery_map_url: synced.delivery_map_url,
+    note: synced.note,
+    items: synced.items,
+    subtotal: synced.subtotal,
+    delivery_fee: synced.delivery_fee,
+    total: synced.total,
+    status: synced.status,
+    midtrans_payment_type: synced.midtrans_payment_type,
+    created_at: synced.created_at,
+    paid_at: synced.paid_at,
   };
 };
 
