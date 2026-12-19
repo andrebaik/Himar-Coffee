@@ -11,6 +11,7 @@ import {
   chatLogDeleteQuerySchema,
   orderIdSchema,
   adminOrderQuerySchema,
+  adminOrderDeleteQuerySchema,
   orderFulfillmentSchema,
   deliverySettingsUpdateSchema,
 } from '../validators/adminValidator.js';
@@ -79,6 +80,16 @@ router.patch(
   '/orders/:id/cancel',
   validate(orderIdSchema, 'params'),
   adminController.cancelOrderHandler
+);
+router.delete(
+  '/orders',
+  validate(adminOrderDeleteQuerySchema, 'query'),
+  adminController.deleteOrdersHandler
+);
+router.delete(
+  '/orders/:id',
+  validate(orderIdSchema, 'params'),
+  adminController.deleteOrderHandler
 );
 
 // Delivery & out-of-town settings

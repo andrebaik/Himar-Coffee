@@ -457,6 +457,31 @@ const normalizeAdminOrder = (row) => ({
   fulfillment_status: row.fulfillment_status || 'waiting',
 });
 
+const applyAdminOrderFilters = (query, { status, fulfillment_type, fulfillment_status, q }) => {
+  let filtered = query;
+
+  if (status) {
+    filtered = filtered.eq('status', status);
+  }
+  if (fulfillment_type) {
+    filtered = filtered.eq('fulfillment_type', fulfillment_type);
+  }
+  if (fulfillment_status) {
+    filtered = filtered.eq('fulfillment_status', fulfillment_status);
+  }
+  if (q && q.trim()) {
+    const trimmed = q.trim();
+    const pattern = `%${escapeIlike(trimmed)}%`;
+    if (/^himar[-_]?/i.test(trimmed)) {
+      filtered = filtered.ilike('order_code', pattern);
+    } else {
+      filtered = filtered.ilike('customer_name', pattern);
+    }
+  }
+
+  return filtered;
+};
+
 /**
  * Daftar pesanan untuk panel Admin dengan filter & paginasi.
  */
@@ -471,25 +496,7 @@ export const getAdminOrders = async ({
   const offset = (page - 1) * limit;
 
   let query = supabaseAdmin.from('orders').select('*', { count: 'exact' });
-
-  if (status) {
-    query = query.eq('status', status);
-  }
-  if (fulfillment_type) {
-    query = query.eq('fulfillment_type', fulfillment_type);
-  }
-  if (fulfillment_status) {
-    query = query.eq('fulfillment_status', fulfillment_status);
-  }
-  if (q && q.trim()) {
-    const trimmed = q.trim();
-    const pattern = `%${escapeIlike(trimmed)}%`;
-    if (/^himar[-_]?/i.test(trimmed)) {
-      query = query.ilike('order_code', pattern);
-    } else {
-      query = query.ilike('customer_name', pattern);
-    }
-  }
+  query = applyAdminOrderFilters(query, { status, fulfillment_type, fulfillment_status, q });
 
   query = query.order('created_at', { ascending: false }).range(offset, offset + limit - 1);
 
@@ -512,6 +519,31 @@ export const getAdminOrders = async ({
     limit,
     total: count || 0,
   };
+};
+
+/**
+ * Hapus riwayat pesanan. `id` = satu pesanan; tanpa id = semua pesanan yang cocok
+ * dengan filter (atau seluruh riwayat bila tanpa filter). Supabase menolak DELETE
+ * tanpa WHERE (safeupdate), jadi hapus-semua memakai filter id IS NOT NULL.
+ */
+export const deleteAdminOrders = async ({ id, status, fulfillment_type, fulfillment_status, q } = {}) => {
+  let query = supabaseAdmin.from('orders').delete().select('id');
+
+  if (id) {
+    query = query.eq('id', id);
+  } else {
+    query = applyAdminOrderFilters(query, { status, fulfillment_type, fulfillment_status, q });
+    if (!status && !fulfillment_type && !fulfillment_status && !(q && q.trim())) {
+      query = query.not('id', 'is', null);
+    }
+  }
+
+  const { data, error } = await query;
+  if (error) {
+    throw new AppError('INTERNAL_ERROR', 500, 'Gagal menghapus riwayat pesanan');
+  }
+
+  return { deleted: Array.isArray(data) ? data.length : 0 };
 };
 
 /**

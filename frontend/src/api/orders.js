@@ -45,6 +45,19 @@ export const cancelAdminOrder = async (orderId) => {
   return res.data.data;
 };
 
+export const deleteAdminOrder = async (orderId) => {
+  const res = await client.delete(`/admin/orders/${orderId}`);
+  return res.data.data;
+};
+
+export const deleteAdminOrders = async (params = {}) => {
+  const cleanParams = Object.fromEntries(
+    Object.entries(params).filter(([, value]) => value !== '' && value != null)
+  );
+  const res = await client.delete('/admin/orders', { params: cleanParams });
+  return res.data.data;
+};
+
 export const getAdminDeliverySettings = async () => {
   const res = await client.get('/admin/settings/delivery');
   return res.data.data;

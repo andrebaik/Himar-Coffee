@@ -119,6 +119,31 @@ export const adminOrderQuerySchema = Joi.object({
   q: Joi.string().trim().max(100).allow('').optional(),
 });
 
+export const adminOrderDeleteQuerySchema = Joi.object({
+  status: Joi.string()
+    .valid('pending', 'paid', 'failed', 'expired', 'cancelled')
+    .allow('')
+    .optional()
+    .messages({
+      'any.only': 'Filter status pembayaran tidak valid',
+    }),
+  fulfillment_type: Joi.string()
+    .valid('pickup', 'delivery', 'out_of_town', 'dine_in')
+    .allow('')
+    .optional()
+    .messages({
+      'any.only': 'Filter tipe pemenuhan harus pickup, delivery, out_of_town, atau dine_in',
+    }),
+  fulfillment_status: Joi.string()
+    .valid('waiting', 'preparing', 'ready', 'delivering', 'completed')
+    .allow('')
+    .optional()
+    .messages({
+      'any.only': 'Filter progres pemenuhan tidak valid',
+    }),
+  q: Joi.string().trim().max(100).allow('').optional(),
+});
+
 export const orderFulfillmentSchema = Joi.object({
   fulfillment_status: Joi.string()
     .valid('waiting', 'preparing', 'ready', 'delivering', 'completed')

@@ -60,7 +60,7 @@ const h = vi.hoisted(() => {
         return { data: q.selectCols ? rows[0] || null : null, error: null };
       }
 
-      const filtered = state.orders.filter((o) => {
+      const matchesFilters = (o) => {
         const eqMatch = Object.entries(q.eqFilters).every(([col, val]) => o[col] === val);
         if (!eqMatch) return false;
         if (q.neqFilters.some(({ col, val }) => o[col] === val)) return false;
@@ -69,8 +69,27 @@ const h = vi.hoisted(() => {
           const fieldVal = String(o[q.ilikeFilter.col] || '').toLowerCase();
           if (!fieldVal.includes(needle)) return false;
         }
+        if (q.notNullCols.some((col) => o[col] === null || o[col] === undefined)) return false;
         return true;
-      });
+      };
+
+      if (q.op === 'delete') {
+        // Meniru safeupdate Supabase: DELETE tanpa filter ditolak.
+        const hasFilter =
+          Object.keys(q.eqFilters).length > 0 ||
+          q.ilikeFilter ||
+          q.notNullCols.length > 0;
+        if (!hasFilter) return { data: null, error: { code: '21000', message: 'DELETE requires a WHERE clause' } };
+        const hit = state.orders.filter(matchesFilters);
+        state.orders = state.orders.filter((o) => !hit.includes(o));
+        return {
+          data: q.selectCols ? hit.map((o) => ({ id: o.id })) : null,
+          count: hit.length,
+          error: null,
+        };
+      }
+
+      const filtered = state.orders.filter(matchesFilters);
 
       if (q.isSingle) {
         return { data: filtered[0] || null, error: null };
@@ -106,6 +125,7 @@ const h = vi.hoisted(() => {
       limitCount: null,
       inFilter: null,
       ilikeFilter: null,
+      notNullCols: [],
       orderBy: null,
       rangeBounds: null,
       selectCols: null,
@@ -134,6 +154,14 @@ const h = vi.hoisted(() => {
       },
       ilike(col, pattern) {
         q.ilikeFilter = { col, pattern };
+        return builder;
+      },
+      not(col, op, val) {
+        if (op === 'is' && val === null) q.notNullCols.push(col);
+        return builder;
+      },
+      delete() {
+        q.op = 'delete';
         return builder;
       },
       order(col, opts = {}) {
@@ -791,6 +819,65 @@ describe('Admin Orders Management (/api/v1/admin/orders)', () => {
 
     expect(cancelPaid.status).toBe(400);
     expect(cancelPaid.body.error.code).toBe('VALIDATION_ERROR');
+  });
+
+  it('menghapus satu pesanan dari riwayat', async () => {
+    const res = await request(app)
+      .delete(`/api/v1/admin/orders/${ORDER_PAID_PICKUP_ID}`)
+      .set('Authorization', 'Bearer admin-token');
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.deleted).toBe(1);
+    expect(h.state.orders).toHaveLength(2);
+    expect(h.state.orders.some((o) => o.id === ORDER_PAID_PICKUP_ID)).toBe(false);
+  });
+
+  it('menghapus satu pesanan: 404 bila tidak ditemukan, 400 bila id bukan UUID, 401 tanpa login', async () => {
+    const notFound = await request(app)
+      .delete(`/api/v1/admin/orders/${crypto.randomUUID()}`)
+      .set('Authorization', 'Bearer admin-token');
+    expect(notFound.status).toBe(404);
+    expect(h.state.orders).toHaveLength(3);
+
+    const invalidId = await request(app)
+      .delete('/api/v1/admin/orders/abc')
+      .set('Authorization', 'Bearer admin-token');
+    expect(invalidId.status).toBe(400);
+
+    const unauth = await request(app).delete(`/api/v1/admin/orders/${ORDER_PAID_DELIVERY_ID}`);
+    expect(unauth.status).toBe(401);
+    expect(h.state.orders).toHaveLength(3);
+  });
+
+  it('menghapus seluruh riwayat pesanan tanpa filter (lolos safeupdate)', async () => {
+    const res = await request(app)
+      .delete('/api/v1/admin/orders')
+      .set('Authorization', 'Bearer admin-token');
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.deleted).toBe(3);
+    expect(h.state.orders).toHaveLength(0);
+  });
+
+  it('menghapus riwayat pesanan sesuai filter sehingga pesanan aktif lain tetap aman', async () => {
+    const res = await request(app)
+      .delete('/api/v1/admin/orders?status=pending')
+      .set('Authorization', 'Bearer admin-token');
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.deleted).toBe(1);
+    expect(h.state.orders.map((o) => o.id)).toEqual([ORDER_PAID_DELIVERY_ID, ORDER_PAID_PICKUP_ID]);
+  });
+
+  it('menolak filter hapus yang tidak valid dan menolak akses tanpa token', async () => {
+    const invalid = await request(app)
+      .delete('/api/v1/admin/orders?status=entah')
+      .set('Authorization', 'Bearer admin-token');
+    expect(invalid.status).toBe(400);
+
+    const unauth = await request(app).delete('/api/v1/admin/orders');
+    expect(unauth.status).toBe(401);
+    expect(h.state.orders).toHaveLength(3);
   });
 });
 
