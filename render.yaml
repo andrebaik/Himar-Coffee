@@ -33,3 +33,15 @@ services:
         sync: false
       - key: AI_TIMEOUT_MS
         value: "20000"
+      - key: MIDTRANS_SERVER_KEY
+        sync: false
+      - key: MIDTRANS_CLIENT_KEY
+        sync: false
+      - key: MIDTRANS_IS_PRODUCTION
+        value: "false"
+      - key: DELIVERY_ENABLED
+        value: "true"
+      - key: DELIVERY_FEE
+        value: "8000"
+      - key: DELIVERY_MIN_ORDER
+        value: "30000"
