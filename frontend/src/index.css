@@ -616,6 +616,19 @@ p {
   display: none;
 }
 
+/* Sembunyikan scrollbar bawaan browser di seluruh aplikasi.
+   Scroll tetap berfungsi lewat roda mouse, trackpad, sentuh, dan keyboard. */
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 .overlay-open {
   overflow: hidden;
 }

@@ -9,6 +9,7 @@ export default function ImageWithFallback({
   fallbackLabel = 'Gambar belum tersedia',
   tone = 'legacy',
   rounded = '',
+  preserveAspect = false,
 }) {
   const night = tone === 'night';
   const [hasError, setHasError] = useState(false);
@@ -41,8 +42,14 @@ export default function ImageWithFallback({
   }
 
   return (
-    <div className={`relative w-full overflow-hidden ${rounded} ${night ? 'bg-crema' : 'bg-[#e6dac6]'} ${aspectRatio}`}>
-      {!isLoaded && <div className={`${night ? 'skeleton-night' : 'skeleton-shimmer'} absolute inset-0`} aria-hidden="true" />}
+    <div
+      className={`relative w-full overflow-hidden ${rounded} ${night ? 'bg-crema' : 'bg-[#e6dac6]'} ${
+        // preserveAspect: bingkai mengikuti rasio asli gambar (tidak ada crop).
+        // Saat gambar belum termuat, pakai aspectRatio sebagai placeholder skeleton.
+        preserveAspect ? (isLoaded ? '' : aspectRatio) : aspectRatio
+      }`}
+    >
+      {!isLoaded && !preserveAspect && <div className={`${night ? 'skeleton-night' : 'skeleton-shimmer'} absolute inset-0`} aria-hidden="true" />}
       <img
         ref={handleImgRef}
         src={src}
@@ -50,9 +57,15 @@ export default function ImageWithFallback({
         loading="lazy"
         onLoad={() => setIsLoaded(true)}
         onError={() => setHasError(true)}
-        className={`h-full w-full object-cover transition-[opacity,transform] duration-700 ease-[var(--ease-out-expo)] ${
-          isLoaded ? 'opacity-100' : 'scale-[1.025] opacity-0'
-        } ${className}`}
+        className={
+          preserveAspect
+            ? `block h-auto w-full transition-opacity duration-700 ease-[var(--ease-out-expo)] ${
+                isLoaded ? 'opacity-100' : 'opacity-0'
+              } ${className}`
+            : `h-full w-full object-cover transition-[opacity,transform] duration-700 ease-[var(--ease-out-expo)] ${
+                isLoaded ? 'opacity-100' : 'scale-[1.025] opacity-0'
+              } ${className}`
+        }
       />
     </div>
   );

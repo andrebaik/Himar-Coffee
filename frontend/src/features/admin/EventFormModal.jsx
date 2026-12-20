@@ -2,21 +2,23 @@ import React, { useEffect, useId, useState } from 'react';
 import { Trash2, Upload, AlertCircle } from 'lucide-react';
 import client, { normalizeError } from '../../api/client.js';
 import Sheet from '../../components/Sheet.jsx';
+import DatePicker from '../../components/DatePicker.jsx';
+import TimePicker from '../../components/TimePicker.jsx';
 import HimarEmblem from '../../components/fx/HimarEmblem.jsx';
 import toast from 'react-hot-toast';
 
 const inputBase = 'adm-input mt-1.5';
 
-// Konversi ISO ke nilai datetime-local WIB (UTC+7).
-const formatIsoToInput = (isoStr) => {
-  if (!isoStr) return '';
+// Ekstrak jam:menit WIB dari ISO string, atau default "18:00".
+const extractTime = (isoStr) => {
+  if (!isoStr) return '18:00';
   try {
     const d = new Date(isoStr);
     const offset = 7 * 60;
     const local = new Date(d.getTime() + (offset + d.getTimezoneOffset()) * 60000);
-    return local.toISOString().slice(0, 16);
+    return local.toISOString().slice(11, 16);
   } catch {
-    return '';
+    return '18:00';
   }
 };
 
@@ -31,7 +33,8 @@ export default function EventFormModal({
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [eventDate, setEventDate] = useState('');
+  const [eventDate, setEventDate] = useState(null);
+  const [eventTime, setEventTime] = useState('18:00');
   const [location, setLocation] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [isPublished, setIsPublished] = useState(true);
@@ -45,7 +48,9 @@ export default function EventFormModal({
     if (!open) return;
     setTitle(event?.title || '');
     setDescription(event?.description || '');
-    setEventDate(formatIsoToInput(event?.event_date));
+    const d = event?.event_date ? new Date(event.event_date) : null;
+    setEventDate(d && !Number.isNaN(d.getTime()) ? d : null);
+    setEventTime(extractTime(event?.event_date));
     setLocation(event?.location || '');
     setImageUrl(event?.image_url || '');
     setIsPublished(event?.is_published ?? true);
@@ -96,7 +101,10 @@ export default function EventFormModal({
       return;
     }
 
-    const isoDate = new Date(eventDate).toISOString();
+    const [hh, mm] = eventTime.split(':').map(Number);
+    const merged = new Date(eventDate);
+    merged.setHours(hh, mm, 0, 0);
+    const isoDate = merged.toISOString();
 
     const payload = {
       title: title.trim(),
@@ -206,24 +214,32 @@ export default function EventFormModal({
         </div>
 
         <div>
-          <label htmlFor="event-date" className="adm-label">
-            Tanggal & waktu (WIB) <span className="text-husk">*</span>
+          <label className="adm-label">
+            Tanggal (WIB) <span className="text-husk">*</span>
           </label>
-          <input
-            id="event-date"
-            type="datetime-local"
+          <DatePicker
             value={eventDate}
-            onChange={(e) => setEventDate(e.target.value)}
-            aria-invalid={Boolean(fieldErrors.event_date)}
-            className={`${inputBase} ${
-              fieldErrors.event_date ? '!border-bara' : ''
-            }`}
+            onChange={setEventDate}
+            error={fieldErrors.event_date}
+            inputBase={inputBase}
           />
           {fieldErrors.event_date && (
             <p className="mt-1 text-xs text-bara" role="alert">
               {fieldErrors.event_date}
             </p>
           )}
+        </div>
+
+        <div>
+          <label htmlFor="event-time" className="adm-label">
+            Jam (WIB) <span className="text-husk">*</span>
+          </label>
+          <TimePicker
+            id="event-time"
+            value={eventTime}
+            onChange={setEventTime}
+            inputBase={inputBase}
+          />
         </div>
 
         <div>
